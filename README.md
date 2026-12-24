@@ -1,13 +1,34 @@
-# MeriBaari
+# Inkterrupt
 
-*Ab meri baari.* My turn at the board.
+Interrupt a Hinglish tutor, point to a step, and try the problem yourself.
 
-MeriBaari is the working name for a Hinglish voice tutor for the Sarvam Year-End Hackathon, Track 04 (Learn a New Skill).
+## Phase 0 voice lab
 
-## First demo
+Use Python 3.11+, uv, and Node 22.12+ with npm. Run from the repository root.
 
-A student interrupts a binary search explanation, clicks the midpoint and asks, "Ye half kyun hata sakte hain?" The tutor gives a hint. The student takes over the board, explains the choice and tries a new array independently. The recap shows which moves needed help.
+```powershell
+uv sync --locked
+npm.cmd --prefix apps/web ci
+npm.cmd --prefix apps/web run build
+uv run pytest -q
+uv run uvicorn apps.api.main:app --host 127.0.0.1 --port 8765
+```
 
-## Status
+Open http://127.0.0.1:8765 in Chrome or Edge. Rebuild after web edits.
+The local connection check works without an API key. It does not verify account access.
 
-Design stage. The [technical spec](docs/technical-spec.md) describes the proposed React and FastAPI implementation and acceptance tests. No app code has been added yet.
+For live sessions get a key at https://indus.sarvam.ai/key-management.
+Put a single line `api_key = YOUR_KEY` in `~/.sarvam/credentials` (no extension).
+Both the API MCP and the local backend read that file. SARVAM_API_KEY takes precedence.
+Keep secrets outside the repo. Restart the MCP client after changing credentials.
+Run `uv run python check_mcp.py` for tool discovery without inference.
+
+Starting the microphone sends audio to Sarvam and can incur charges.
+Use headphones. Ask a short question about binary search and interrupt the answer.
+End the session to stop the microphone. The displayed timing begins at final
+transcription and ends at server receipt of the first speech chunk. It excludes
+speech endpointing and playback. Capture real end-to-end timings separately.
+
+This is a loopback-only prototype. Each question is independent. The energy gate
+can trigger on noise. No lesson state, board, acknowledgement handling or durable
+storage yet. See [design](docs/technical-spec.md) for the planned experience.

@@ -1,9 +1,9 @@
-# MeriBaari — Hackathon project and technical design
+# Inkterrupt — Hackathon project and technical design
 
 **Sarvam Year-End Hackathon · Track 04 · Learn a New Skill**  
 **Design draft v1.0 · 24 December 2026 · Build window 25–30 December**
 
-MeriBaari is a Hinglish voice tutor that lets a student interrupt an explanation, point to the exact part of a diagram that confused them, and take over the board. The student leaves with evidence of what they can solve independently.
+Inkterrupt is a Hinglish voice tutor that lets a student interrupt an explanation, point to the exact part of a diagram that confused them, and take over the board. The student leaves with evidence of what they can solve independently.
 
 This is a build specification. The architecture, contracts and acceptance targets below are proposed. No model quality, latency or learning outcome has been measured yet.
 
@@ -53,7 +53,7 @@ flowchart TD
 | Lesson engine | Python functions, Pydantic schemas, versioned JSON lesson files | Compute valid moves, check model proposals and track practice attempts |
 | Speech recognition | Saaras V4 streaming | Transcribe Hinglish and emit speech boundaries. Test recognition of numbers and technical terms |
 | Teaching | Sarvam 105B Conversations | Choose a hint, analogy, question and delivery style from the permitted next moves |
-| Voice | Bulbul v4 Pro if verified, v4 Flash fallback | Convert approved phrases to audio. Isolate provider-specific controls behind one adapter |
+| Voice | Bulbul v4 Flash | Convert approved phrases to audio. Isolate provider-specific controls behind one adapter |
 | Storage | In-memory session state, local lesson files | Keep one worker for the demo. Reload resets the lesson unless the same live session reconnects |
 
 **Trust boundary.** A model can propose an explanation or a semantic action. Only the lesson engine changes the answer state. The browser draws from a fixed set of components. It never executes model-generated JavaScript, HTML or arbitrary SVG.
@@ -203,7 +203,7 @@ Default to calm delivery. Enable light teasing only by choice. Joke about a choi
 | 70–95 s | Cross out the first four values. Ask why that is safe. Select 23 from the remaining range. |
 | 95–120 s | Hand over [2, 6, 9, 14, 21, 28, 35] with target 6. Show the learner’s independent choices and hints used. |
 
-**Pitch.** “MeriBaari lets you stop a lesson at the exact step you didn’t understand. Then it hands you the chalk to see whether the explanation worked.”
+**Pitch.** “Inkterrupt lets you stop a lesson at the exact step you didn’t understand. Then it hands you the chalk to see whether the explanation worked.”
 
 ## 8. Build order and release checks
 
