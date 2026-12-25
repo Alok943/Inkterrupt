@@ -1,0 +1,226 @@
+/* Scoped Step 06 live coaching presentation layer for .drawing */
+
+.drawing .draw-coach{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  margin-top:14px;
+  padding-top:14px;
+  border-top:1px solid rgba(245,245,244,0.1);
+  min-width:0;
+}
+.drawing .draw-coach[data-live="true"]{
+  border-top-color:rgba(137,240,189,0.32);
+}
+
+/* Idle and live primary controls */
+.drawing .draw-coach .coach-ask,
+.drawing .draw-coach .coach-end{
+  width:100%;
+  min-height:44px;
+  padding:10px 14px;
+  border-radius:10px;
+  font:600 14.5px/1.3 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  text-align:center;
+  cursor:pointer;
+  transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease;
+}
+.drawing .draw-coach .coach-ask{
+  background:rgba(137,240,189,0.1);
+  border:1px solid rgba(137,240,189,0.45);
+  color:#e8f8f0;
+}
+.drawing .draw-coach .coach-ask:hover:enabled{
+  background:rgba(137,240,189,0.18);
+  border-color:#89f0bd;
+}
+.drawing .draw-coach .coach-end{
+  background:#89f0bd;
+  border:1px solid #89f0bd;
+  color:#0c1e17;
+  font-weight:700;
+}
+.drawing .draw-coach .coach-end:hover:enabled{
+  background:#a5f6cf;
+  border-color:#a5f6cf;
+}
+.drawing .draw-coach .coach-ask:focus-visible,
+.drawing .draw-coach .coach-end:focus-visible{
+  outline:3px solid #ffbc42;
+  outline-offset:2px;
+}
+
+/* Helper / denial / failure copy */
+.drawing .draw-coach .coach-note{
+  margin:0;
+  font-size:12.5px;
+  line-height:1.42;
+  color:#b6c2c1;
+  overflow-wrap:anywhere;
+}
+.drawing .draw-coach .coach-note[role="alert"]{
+  padding:8px 11px;
+  border-radius:9px;
+  border-left:3px solid #ff8c82;
+  background:rgba(255,117,109,0.1);
+  color:#ffd6d2;
+  font-size:13px;
+}
+
+/* Embedded TurnPanel (from apps/web/src/turns.tsx) */
+.drawing .draw-coach .turn-panel{
+  min-width:0;
+  padding:11px 12px;
+  border-radius:14px;
+}
+.drawing .draw-coach .turn-main{
+  gap:10px;
+  font-size:13.5px;
+  line-height:1.38;
+}
+.drawing .draw-coach .turn-main > div{
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.drawing .draw-coach .turn-main strong{
+  font-size:clamp(16px,2vw,18px);
+  line-height:1.2;
+  margin-bottom:2px;
+}
+.drawing .draw-coach .turn-icon{
+  width:34px;
+  height:34px;
+  flex:none;
+}
+.drawing .draw-coach .turn-icon svg{
+  width:19px;
+  height:19px;
+  display:block;
+}
+.drawing .draw-coach .checks{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:5px 10px;
+  margin-top:9px;
+  padding-top:9px;
+  font-size:12.5px;
+  line-height:1.35;
+}
+.drawing .draw-coach .checks > span{
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+
+/* Live Q&A transcript below End Q&A */
+.drawing .draw-coach .coach-transcript{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  min-width:0;
+}
+.drawing .draw-coach .coach-transcript:empty{
+  display:none;
+}
+.drawing .draw-coach .coach-transcript p{
+  margin:0;
+  padding:8px 10px;
+  border-radius:10px;
+  background:#101417;
+  border:1px solid rgba(245,245,244,0.09);
+  font-size:13.5px;
+  line-height:1.48;
+  color:#e6edec;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
+
+/* SVG interval highlights — never obscure handles or shift coordinates */
+.drawing .draw-plot svg line.coach-segment{
+  stroke-linecap:round;
+  pointer-events:none;
+}
+.drawing .draw-plot svg line.coach-segment[data-mark="matched"]{
+  stroke:#89f0bd;
+  stroke-width:5px;
+  opacity:0.95;
+}
+.drawing .draw-plot svg line.coach-segment[data-mark="context"]{
+  stroke:#8e9aa0;
+  stroke-width:3.5px;
+  opacity:0.75;
+}
+.drawing .draw-plot svg line.coach-segment[data-mark="focus"]{
+  stroke:#ffbc42;
+  stroke-width:6.5px;
+  stroke-dasharray:10 8;
+  stroke-linecap:butt;
+  filter:drop-shadow(0 0 3px rgba(255,188,66,0.55));
+}
+
+/* Reserved focus label slot below Time (s) to prevent layout shift */
+.drawing .coach-focus{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:30px;
+  margin-top:8px;
+  padding:4px 12px;
+  border-radius:999px;
+  border:1px solid transparent;
+  background:transparent;
+  color:#ffe3a3;
+  font-size:13px;
+  font-weight:600;
+  line-height:1.3;
+  text-align:center;
+  overflow-wrap:anywhere;
+  transition:background-color 140ms ease,border-color 140ms ease;
+}
+.drawing .coach-focus:not(:empty){
+  background:rgba(255,188,66,0.12);
+  border-color:rgba(255,188,66,0.48);
+}
+
+@media(max-width:600px){
+  .drawing .draw-coach{
+    margin-top:12px;
+    padding-top:12px;
+    gap:8px;
+  }
+  .drawing .draw-coach .coach-ask,
+  .drawing .draw-coach .coach-end{
+    font-size:14px;
+    padding:9px 12px;
+  }
+  .drawing .draw-coach .turn-panel{
+    padding:10px;
+  }
+  .drawing .draw-coach .turn-icon{
+    width:32px;
+    height:32px;
+  }
+  .drawing .draw-coach .turn-icon svg{
+    width:18px;
+    height:18px;
+  }
+  .drawing .draw-coach .coach-transcript p{
+    font-size:13.5px;
+    padding:7px 9px;
+  }
+  .drawing .coach-focus{
+    min-height:28px;
+    font-size:12.5px;
+    padding:3px 10px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  .drawing .draw-coach .coach-ask,
+  .drawing .draw-coach .coach-end,
+  .drawing .coach-focus{
+    transition:none;
+  }
+  .drawing .draw-plot svg line.coach-segment[data-mark="focus"]{
+    filter:none;
+  }
+}
