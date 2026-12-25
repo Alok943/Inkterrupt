@@ -25,9 +25,27 @@ The exercise text, axes, actions and feedback work in English, Hindi, Bengali, M
 
 ## How the tutor works
 
-- **Saaras v4** transcribes mixed Hindi and English speech. Interrupting stops playback so you can clarify the question.
-- **Sarvam 105B Conversations** receives lesson facts, the selected interval or drawing, and recent completed turns. The app checks the graph in code, so every one of the 25 point combinations has a consistent result.
-- **Bulbul v4 Flash** streams the spoken answer. Prepared clips let students practise without sending microphone audio. The [open tutor](http://127.0.0.1:8765/?topic=open) also accepts questions beyond the graph.
+Ask “Why is this part flat?” while pointing to the graph. The tutor uses the selected interval to explain what the cyclist is doing. You can interrupt the spoken answer to ask a follow-up.
+
+| Step | Sarvam product | What Inkterrupt sends or receives |
+| --- | --- | --- |
+| Speech to text | **Saaras v4** (`saaras:v4`) | Streams microphone audio in `codemix` mode with `hi-IN` for mixed Hindi and English speech. |
+| Answer generation | **Sarvam 105B Conversations** (`sarvam-105b-conversations`) | Uses the transcript, lesson facts, selected graph interval or drawing, and recent completed turns to generate a reply. |
+| Text to speech | **Bulbul v4 Flash** (`bulbul:v4-flash`) | Streams the spoken Hinglish reply back to the browser. |
+
+The [voice backend](apps/api/main.py) connects these three services. The [drawing exercise](apps/web/src/lesson/drawRide.ts) checks all 25 possible point combinations in code. Prepared audio and [local translations](apps/web/src/lesson/practiceLanguages.ts) let learners practise without a microphone or an API key.
+
+For questions beyond the graph, start the backend and open the [general tutor](http://127.0.0.1:8765/?topic=open).
+
+## Textbook PDFs · work in progress
+
+An offline PyMuPDF tool is being tested on NCERT Class 9 Science chapters. It extracts passages from text-based PDFs, keeps PDF page numbers separate from printed page numbers, and stores worked solutions separately from student exercises. Reviewers can compare extracted lines against page images to catch missing text and formula errors.
+
+The PDFs and extracted passages stay outside Git. The live tutor does not yet search these chapters or cite textbook pages. This workflow uses local PDF processing and makes no Sarvam Document AI calls.
+
+The [Document AI implementation guide](docs/document-ai.md) covers selective OCR, page review, recovery from failed jobs and the planned citation workflow.
+
+## Browser checks
 
 For the browser regression test, install Chrome and Playwright (`npm install --no-save --package-lock=false playwright` in the repository root). After building, run `node tests/practice-languages.cjs`. This starts a temporary local server and checks both 360 px and 1280 px layouts.
 
