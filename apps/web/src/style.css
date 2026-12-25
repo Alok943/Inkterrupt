@@ -1,18 +1,33 @@
-*{box-sizing:border-box}
-body{font:17px/1.5 system-ui;background:#121618;color:#eff2ee}
-main{max-width:850px;margin:auto;padding:4vw}
-header,footer,.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-header{font-size:29px;letter-spacing:-1.6px;font-weight:750;gap:0}
-header small{margin-left:auto}
-span,small,b{color:#adf2bb}
-small{font:13px/1.5 monospace;letter-spacing:.02em}
-section{padding:8vh 0 4vh}
-h1{font-size:clamp(32px,5vw,54px);letter-spacing:-.05em;margin:12px 0}
-p,footer{color:#b7bfbe;font-size:15px}
-.controls{margin-top:28px}
-button{font:600 15px system-ui;padding:13px 19px;border:1px solid #485252;background:none;color:inherit;border-radius:10px;cursor:pointer}
-button:first-child{background:#adf2bb;color:#102419}
-button:disabled{opacity:.5;cursor:default}
-button:hover:enabled{border-color:white}
-article{border-top:1px solid #36413e;display:grid;grid-template-columns:20% auto;padding:26px 0;min-height:100px;overflow-wrap:anywhere}
-footer{justify-content:space-between;border-top:1px solid #36413e;padding-top:20px}
+.voice-lab, .voice-lab *{box-sizing:border-box}
+body:has(.voice-lab){font:17px/1.5 system-ui;background:#121618;color:#eff2ee}
+.voice-lab{max-width:850px;margin:auto;padding:4vw}
+.voice-lab header, .voice-lab footer, .voice-lab .controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.voice-lab header{font-size:29px;letter-spacing:-1.6px;font-weight:750;gap:0}
+.voice-lab header small{margin-left:auto}
+.voice-lab > header span, .voice-lab small, .voice-lab b{color:#adf2bb}
+.voice-lab small{font:13px/1.5 monospace;letter-spacing:.02em}
+.voice-lab > section{padding:3vh 0}
+.voice-lab h1{font-size:clamp(32px,5vw,54px);letter-spacing:-.05em;margin:12px 0}
+.voice-lab p, .voice-lab footer{color:#b7bfbe;font-size:15px}
+.voice-lab .controls{margin-top:28px}
+.voice-lab .controls button{font:600 15px system-ui;padding:13px 19px;border:1px solid #485252;background:none;color:inherit;border-radius:10px;cursor:pointer}
+.voice-lab .controls button:first-child{background:#adf2bb;color:#102419}
+.voice-lab .controls button:disabled{opacity:.5;cursor:default}
+.voice-lab .controls button:hover:enabled{border-color:white}
+.voice-lab article{border-top:1px solid #36413e;display:grid;grid-template-columns:20% auto;padding:26px 0;min-height:100px;overflow-wrap:anywhere}
+.voice-lab footer{justify-content:space-between;border-top:1px solid #36413e;padding-top:20px}
+.voice-lab .live-plot{min-height:0;border:1px solid #303537;border-radius:18px;padding:16px;margin-top:20px}
+.teacher-picker{min-width:0;margin:26px 0 0;padding:18px;border:1px solid #394443;border-radius:16px}
+.teacher-picker legend{padding:0 6px;font-weight:600}
+.teacher-options{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.teacher-options label{display:flex;align-items:center;gap:8px;border:1px solid #485252;border-radius:10px;padding:12px;cursor:pointer}
+.teacher-options input{margin:0;accent-color:#89f0bd}
+.teacher-options label:has(:checked){background:#89f0bd12;color:#89f0bd;border-color:#89f0bd}
+.teacher-options label:focus-within{outline:2px solid #ffbc42;outline-offset:2px}
+.teacher-sample{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;flex-wrap:wrap}
+.teacher-sample audio{display:block;width:min(100%,350px);height:42px;color-scheme:dark}
+@media(max-width:640px){
+  .teacher-options{grid-template-columns:repeat(2,1fr)}
+  .voice-lab article{grid-template-columns:1fr;gap:8px}
+  .voice-lab .live-plot{padding:10px}
+}
