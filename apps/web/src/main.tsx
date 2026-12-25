@@ -6,6 +6,8 @@ import {openSession} from './session'
 import {TurnPanel,emptyProgress,probeSocket,type Phase} from './turns'
 import './classroom/classroom.css'
 import './style.css'
+import {MotionLesson} from './lesson/MotionLesson'
+import './lesson/motion.css'
 
 function voiceName(id:string){
   return id.charAt(0).toUpperCase()+id.slice(1)
@@ -101,6 +103,7 @@ function Lab(){
       </div>
       <h1>Read a distance–time graph.</h1>
       <p>Class 9 Science · Motion · Hinglish</p>
+      {!active && <a className="practice-link" href="?lesson=motion">Try the cyclist experiment · No microphone needed →</a>}
       {!active && <p>Try the teacher’s voice below. Start the microphone to connect, then select AB and ask “Yahaan distance kyun nahi badh raha?”</p>}
       {!active && voice && <fieldset className="teacher-picker">
         <legend>Choose your teacher’s voice</legend>
@@ -143,4 +146,4 @@ function Lab(){
     </details></>}
   </main>
 }
-createRoot(document.getElementById('root')!).render(<Lab/>)
+createRoot(document.getElementById('root')!).render(new URLSearchParams(location.search).get('lesson')==='motion'?<MotionLesson/>:<Lab/>)
