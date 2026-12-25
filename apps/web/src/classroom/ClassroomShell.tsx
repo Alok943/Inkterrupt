@@ -251,6 +251,7 @@ export function ClassroomShell({
   const endSessionBtnRef = useRef<HTMLButtonElement>(null)
   const dialogRef = useRef<HTMLDialogElement>(null)
   const cancelConfirmBtnRef = useRef<HTMLButtonElement>(null)
+  const confirmEndBtnRef = useRef<HTMLButtonElement>(null)
   const restartBtnRef = useRef<HTMLButtonElement>(null)
   const drawerCloseBtnRef = useRef<HTMLButtonElement>(null)
   const textInputRef = useRef<HTMLInputElement>(null)
@@ -348,6 +349,20 @@ export function ClassroomShell({
     setConfirmOpen(false)
     setSidebarOpen(false)
     onEndSession()
+  }
+
+  const handleDialogKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
+    if (event.key !== 'Tab') return
+    const cancelBtn = cancelConfirmBtnRef.current
+    const confirmBtn = confirmEndBtnRef.current
+    if (!cancelBtn || !confirmBtn) return
+    if (event.shiftKey && document.activeElement === cancelBtn) {
+      event.preventDefault()
+      confirmBtn.focus()
+    } else if (!event.shiftKey && document.activeElement === confirmBtn) {
+      event.preventDefault()
+      cancelBtn.focus()
+    }
   }
 
   const handleTextSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -684,6 +699,7 @@ export function ClassroomShell({
         className="ic-modal"
         aria-labelledby="ic-confirm-title"
         aria-describedby="ic-confirm-desc"
+        onKeyDown={handleDialogKeyDown}
         onCancel={(event) => {
           event.preventDefault()
           handleCancelConfirm()
@@ -711,6 +727,7 @@ export function ClassroomShell({
               Cancel
             </button>
             <button
+              ref={confirmEndBtnRef}
               type="button"
               className="ic-modal-btn ic-modal-btn--danger"
               onClick={handleConfirmEnd}

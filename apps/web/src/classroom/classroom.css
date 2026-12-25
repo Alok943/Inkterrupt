@@ -1,6 +1,7 @@
 /* Scoped Inkterrupt classroom styles (.ic-* shell, .dtg-* distance-time graph) */
 
-.ic-body {
+body.ic-body {
+  display: block;
   margin: 0;
   background: #0c0e10;
   color: #f5f5f4;
@@ -192,8 +193,8 @@
   cursor: default;
 }
 
-/* Body layout */
-.ic-body {
+/* Body layout (scoped to shell child so it never collides with body.ic-body) */
+.ic-shell > .ic-body {
   flex: 1 1 auto;
   display: flex;
   min-width: 0;
