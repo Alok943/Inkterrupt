@@ -12,3 +12,4 @@ coverage/
 
 .sarvam-output/
 *.tsbuildinfo
+/apps/web/public/narration/
