@@ -50,14 +50,14 @@ export function openSession(voice:string, view:View, snapshot?:{at:number,predic
     if(context) void context.close()
     view.end(message,failed)
   }
-  function interrupt(selection?:Selection){
+  function interrupt(selection?:Selection, reason:'cancel'|'interrupt'='cancel'){
     if(closed || !live || socket?.readyState!==WebSocket.OPEN) return
     silence()
     pending++
     update({transcript:false,text:false,audio:false})
     if(selection) view.select(selection.selected_id)
     listen()
-    socket.send(selection ? JSON.stringify({type:'board.select',...selection}) : 'interrupt')
+    socket.send(selection ? JSON.stringify({type:'board.select',...selection}) : reason)
   }
   function listen(){
     cue('listen')
@@ -136,7 +136,7 @@ export function openSession(voice:string, view:View, snapshot?:{at:number,predic
         if(data.speech){
           if(!progress.mic) update({mic:true})
           lastSpeech=data.frameTime
-          if(playing.size || waiting) interrupt()
+          if(playing.size || waiting) interrupt(undefined,'interrupt')
           if(progress.transcript) update({transcript:false,text:false,audio:false})
           hearing()
         }

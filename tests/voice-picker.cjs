@@ -85,7 +85,7 @@ async function main(){
         await audio()
         assert.equal(await page.locator('.turn-panel').getAttribute('data-phase'),'listen')
         assert.equal(await ab.getAttribute('aria-pressed'),'true')
-        assert.equal(await page.evaluate(()=>sent),'interrupt')
+        assert.equal(await page.evaluate(()=>sent),'cancel')
         assert(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth))
         await page.getByText('End session').click()
         assert(await option.isChecked())

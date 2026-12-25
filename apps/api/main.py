@@ -258,29 +258,44 @@ async def session(ws, client, stt, step="reading-graphs", revision=1, speaker=No
     turn = 0
     current = None
     lock = asyncio.Lock()
+    # A pause can split one question into two finals. Hold the unanswered part briefly.
+    hold_seconds, hold_chars = 4, 500
+    held = None
+
+    def release(number):
+        nonlocal held
+        if held and held["turn"] == number:
+            held = None
 
     async def emit(kind, data="", expected=None):
         async with lock:
             if expected is None or expected == turn:
                 await ws.send_json({"type": kind, "turn": turn, "data": data})
+                return True
+        return False
 
     async def respond(text, number, target):
         async def send(kind, value):
-            await emit(kind, value, number)
+            if await emit(kind, value, number) and kind == "audio":
+                release(number)
         try:
             async with asyncio.timeout(95 if os.getenv("INKTERRUPT_HTTP_TTS_MODEL") else 30):
                 await answer(client, text, send, step=step, selected=target, speaker=speaker)
         except Exception:
+            if number == turn:
+                release(number)
             await send("error", "Reply failed. Check model access, voice settings and quota.")
 
     async def receive():
-        nonlocal turn, current, selected
+        nonlocal turn, current, selected, held
         while True:
             event = await ws.receive()
             if event["type"] == "websocket.disconnect":
                 return
             if control := event.get("text"):
-                if control != "interrupt":
+                if control == "cancel":
+                    held = None
+                elif control != "interrupt":
                     try:
                         message = json.loads(control)
                     except ValueError:
@@ -293,6 +308,13 @@ async def session(ws, client, stt, step="reading-graphs", revision=1, speaker=No
                         await emit("invalidSelection")
                         continue
                     selected = message["selected_id"]
+                    held = None
+                elif held:
+                    # Speech interrupts a pending question once. A repeat is a deliberate cancel.
+                    if held["interrupted"]:
+                        held = None
+                    else:
+                        held["interrupted"] = True
                 turn += 1
                 if current:
                     current.cancel()
@@ -305,18 +327,29 @@ async def session(ws, client, stt, step="reading-graphs", revision=1, speaker=No
                 )
 
     async def listen():
-        nonlocal turn, current
+        nonlocal turn, current, held
         async for event in stt:
+            now = perf_counter()
+            if held and now >= held["until"]:
+                held = None
             if event.event == "transcript.partial":
+                if held and event.text.strip():
+                    held["until"] = now + hold_seconds
                 await emit("partial", event.text)
             elif event.event == "transcript.final" and event.text.strip():
+                question = event.text
+                if held and len(held["text"]) + 1 + len(question) <= hold_chars:
+                    question = held["text"].strip() + " " + question.strip()
                 turn += 1
                 if current:
                     current.cancel()
                 number = turn
-                await emit("question", event.text, number)
+                held = None
+                if len(question) <= hold_chars:
+                    held = {"turn": number, "text": question, "until": now + hold_seconds, "interrupted": False}
+                await emit("question", question, number)
                 if number == turn:
-                    current = group.create_task(respond(event.text, number, selected))
+                    current = group.create_task(respond(question, number, selected))
             elif event.event == "error":
                 raise RuntimeError("STT failed")
 
