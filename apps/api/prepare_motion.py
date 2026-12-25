@@ -19,15 +19,15 @@ CLIPS = {
 }
 
 
-def main():
+def prepare(clips, folder):
     model = os.environ["INKTERRUPT_NARRATION_MODEL"]
     token = key()
     if not token:
         raise RuntimeError("Missing Sarvam credentials")
-    out = Path(__file__).resolve().parents[1] / "web/public/narration/motion"
+    out = Path(__file__).resolve().parents[1] / "web/public/narration" / folder
     out.mkdir(parents=True, exist_ok=True)
     with httpx.Client(timeout=90, headers={"api-subscription-key": token}) as client:
-        for name, text in CLIPS.items():
+        for name, text in clips.items():
             start = perf_counter()
             response = client.post("https://api.sarvam.ai/text-to-speech/stream", json={
                 "model": model, "text": text, "language_code": "hi-IN", "speaker": VOICES["mohit"],
@@ -46,4 +46,11 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--draw", action="store_true", help="Prepare drawing feedback only")
+    if parser.parse_args().draw:
+        from .draw_clips import CLIPS as drawing
+        prepare(drawing, "draw")
+    else:
+        prepare(CLIPS, "motion")
