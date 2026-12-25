@@ -1,0 +1,558 @@
+/* Scoped styles for BinarySearchBoard (prefixed .bsb-*) and standalone preview (.bp-*) */
+
+.bsb-board {
+  --bsb-bg: #171c1f;
+  --bsb-surface: #1d2427;
+  --bsb-surface-hover: #242d31;
+  --bsb-border: #36413e;
+  --bsb-border-strong: #556360;
+  --bsb-text: #eff2ee;
+  --bsb-muted: #b0bab8;
+  --bsb-mint: #adf2bb;
+  --bsb-mint-glow: rgba(173, 242, 187, 0.2);
+  --bsb-emphasis-bg: #3b2f16;
+  --bsb-emphasis-bg-hover: #47391b;
+  --bsb-emphasis-text: #fff3d6;
+  --bsb-emphasis-accent: #f3c86a;
+  --bsb-elim-bg: #131719;
+  --bsb-elim-border: #2b3332;
+  --bsb-elim-text: #8c9896;
+  --bsb-elim-stroke: #d48276;
+  --bsb-focus: #84d3ff;
+  --bsb-gap: 14px;
+  --bsb-cell-min: 62px;
+
+  background: var(--bsb-bg);
+  border: 1px solid var(--bsb-border);
+  border-radius: 16px;
+  padding: 20px 20px 16px;
+  color: var(--bsb-text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.bsb-board *,
+.bsb-board *::before,
+.bsb-board *::after {
+  box-sizing: border-box;
+}
+
+/* Header with target above array and compact visual legend */
+.bsb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #262e2c;
+}
+
+.bsb-target {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  background: #121618;
+  border: 1px solid var(--bsb-border);
+  border-radius: 10px;
+  padding: 7px 14px;
+}
+
+.bsb-target-label {
+  font: 500 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bsb-muted);
+}
+
+.bsb-target-value {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--bsb-mint);
+  font-variant-numeric: tabular-nums;
+}
+
+.bsb-legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--bsb-muted);
+}
+
+.bsb-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.bsb-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.bsb-swatch--emphasis {
+  background: var(--bsb-emphasis-bg);
+  border: 1px solid var(--bsb-emphasis-accent);
+}
+
+.bsb-swatch--selected {
+  background: var(--bsb-surface);
+  border: 2px solid var(--bsb-mint);
+}
+
+.bsb-swatch--eliminated {
+  position: relative;
+  background: var(--bsb-elim-bg);
+  border: 1px solid var(--bsb-elim-border);
+  background-image: linear-gradient(
+    to top right,
+    transparent calc(50% - 1px),
+    var(--bsb-elim-stroke) calc(50% - 0.5px),
+    var(--bsb-elim-stroke) calc(50% + 0.5px),
+    transparent calc(50% + 1px)
+  );
+}
+
+/* Horizontal scroll wrapper confined strictly to the board */
+.bsb-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-color: #3e4a47 transparent;
+  scrollbar-width: thin;
+}
+
+.bsb-track {
+  min-width: fit-content;
+  width: 100%;
+  padding: 10px 12px 6px;
+}
+
+.bsb-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--bsb-count, 1), minmax(var(--bsb-cell-min), 1fr));
+  gap: var(--bsb-gap);
+  align-items: center;
+}
+
+/* Reserved midpoint label row */
+.bsb-mid-row {
+  min-height: 66px;
+  align-items: end;
+}
+
+.bsb-mid-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.bsb-mid-button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 68px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--bsb-border-strong);
+  background: var(--bsb-surface);
+  color: var(--bsb-text);
+  font: 600 13px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, color 120ms ease;
+}
+
+.bsb-mid-button:hover {
+  background: var(--bsb-surface-hover);
+  border-color: #82928e;
+}
+
+.bsb-mid-button.is-highlighted {
+  background: var(--bsb-emphasis-bg);
+  color: var(--bsb-emphasis-text);
+  border-color: var(--bsb-emphasis-accent);
+}
+
+.bsb-mid-button.is-highlighted:hover {
+  background: var(--bsb-emphasis-bg-hover);
+}
+
+.bsb-mid-button.is-selected {
+  border-color: var(--bsb-mint);
+  box-shadow: 0 0 0 2.5px var(--bsb-mint), 0 0 0 5px var(--bsb-mint-glow);
+}
+
+.bsb-mid-button:focus-visible {
+  outline: 2.5px solid var(--bsb-focus);
+  outline-offset: 5px;
+}
+
+.bsb-mid-pointer {
+  display: block;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--bsb-muted);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 120ms ease;
+}
+
+.bsb-mid-pointer.is-highlighted {
+  stroke: var(--bsb-emphasis-accent);
+}
+
+.bsb-mid-pointer.is-selected {
+  stroke: var(--bsb-mint);
+}
+
+/* Subtle active-range bracket (no index numbers) */
+.bsb-rail-row {
+  height: 10px;
+  align-items: center;
+  margin-bottom: 2px;
+}
+
+.bsb-range-rail {
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(173, 242, 187, 0.52);
+  pointer-events: none;
+}
+
+/* Array cell row */
+.bsb-cells-row {
+  padding: 2px 0;
+}
+
+.bsb-cell {
+  position: relative;
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: var(--bsb-cell-min);
+  min-height: 62px;
+  padding: 0 8px;
+  border-radius: 12px;
+  border: 1.5px solid var(--bsb-border);
+  background: var(--bsb-surface);
+  color: var(--bsb-text);
+  font: 700 22px/1 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, color 120ms ease;
+}
+
+.bsb-cell:hover {
+  background: var(--bsb-surface-hover);
+  border-color: #7c8d89;
+}
+
+.bsb-cell-value {
+  position: relative;
+  z-index: 2;
+}
+
+/* Eliminated cell: crossed out and visually muted, yet still clearly legible and selectable */
+.bsb-cell.is-eliminated {
+  background: var(--bsb-elim-bg);
+  border-color: var(--bsb-elim-border);
+  border-style: dashed;
+  color: var(--bsb-elim-text);
+}
+
+.bsb-cell.is-eliminated:hover {
+  background: #1b2124;
+  border-color: #6b7976;
+  color: #cbd4d2;
+}
+
+.bsb-elim-mark {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.bsb-elim-mark line {
+  stroke: var(--bsb-elim-stroke);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.72;
+}
+
+/* Teacher emphasis: distinct warm fill */
+.bsb-cell.is-highlighted {
+  background: var(--bsb-emphasis-bg);
+  color: var(--bsb-emphasis-text);
+  border-color: #8f7235;
+}
+
+.bsb-cell.is-highlighted:hover {
+  background: var(--bsb-emphasis-bg-hover);
+}
+
+/* Learner selection: distinct solid mint outline ring (stays legible on top of emphasis fill) */
+.bsb-cell.is-selected {
+  border-color: var(--bsb-mint);
+  border-style: solid;
+  box-shadow: 0 0 0 2.5px var(--bsb-mint), 0 0 0 5px var(--bsb-mint-glow);
+}
+
+/* Keyboard focus: distinct outer sky-blue outline separated from the selection ring */
+.bsb-cell:focus-visible {
+  outline: 2.5px solid var(--bsb-focus);
+  outline-offset: 5px;
+}
+
+/* Reserved index label row beneath the array */
+.bsb-indices-row {
+  min-height: 28px;
+  margin-top: 8px;
+  align-items: center;
+}
+
+.bsb-index {
+  display: block;
+  text-align: center;
+  min-height: 18px;
+  font: 500 13px/18px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  color: #c2ccca;
+}
+
+.bsb-index.is-eliminated {
+  color: #7c8987;
+}
+
+/* Narrow mobile adjustments */
+@media (max-width: 600px) {
+  .bsb-board {
+    --bsb-gap: 12px;
+    --bsb-cell-min: 56px;
+    padding: 16px 14px 14px;
+    border-radius: 14px;
+  }
+
+  .bsb-cell {
+    min-height: 56px;
+    font-size: 20px;
+  }
+
+  .bsb-mid-button {
+    min-width: 64px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+}
+
+/* Standalone preview page styles (matching voice lab dark charcoal & mint theme) */
+.bp-body {
+  margin: 0;
+  background: #121618;
+  color: #eff2ee;
+  font: 16px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  min-height: 100vh;
+}
+
+.bp-page {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 28px 20px 44px;
+  box-sizing: border-box;
+}
+
+.bp-page *,
+.bp-page *::before,
+.bp-page *::after {
+  box-sizing: border-box;
+}
+
+.bp-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #2b3432;
+}
+
+.bp-brand {
+  font-size: 26px;
+  font-weight: 750;
+  letter-spacing: -0.05em;
+  color: #eff2ee;
+}
+
+.bp-brand-dot {
+  color: #adf2bb;
+}
+
+.bp-badge {
+  font: 500 13px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.02em;
+  color: #adf2bb;
+}
+
+.bp-intro {
+  padding: 24px 0 20px;
+}
+
+.bp-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.bp-rev {
+  font: 600 13px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #adf2bb;
+  font-variant-numeric: tabular-nums;
+}
+
+.bp-meta {
+  font: 400 13px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #a9b4b2;
+  font-variant-numeric: tabular-nums;
+}
+
+.bp-title {
+  margin: 0;
+  font-size: clamp(24px, 4vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: #eff2ee;
+}
+
+.bp-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.bp-btn {
+  appearance: none;
+  font: 600 14px/1 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  border: 1px solid #485252;
+  background: transparent;
+  color: #eff2ee;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.bp-btn:hover:enabled {
+  border-color: #eff2ee;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.bp-btn:focus-visible {
+  outline: 2.5px solid #84d3ff;
+  outline-offset: 3px;
+}
+
+.bp-btn--primary {
+  background: #adf2bb;
+  border-color: #adf2bb;
+  color: #102419;
+}
+
+.bp-btn--primary:hover:enabled {
+  background: #c1f7cc;
+  border-color: #c1f7cc;
+}
+
+.bp-btn--reset {
+  margin-left: auto;
+}
+
+.bp-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.bp-readout {
+  margin-top: 22px;
+  border-top: 1px solid #2b3432;
+  padding-top: 18px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+}
+
+.bp-readout-label {
+  font: 500 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #a9b4b2;
+  flex-shrink: 0;
+}
+
+.bp-readout-code {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #2e3836;
+  background: #171c1f;
+  color: #adf2bb;
+  font: 500 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  overflow-x: auto;
+  max-width: 100%;
+  flex: 1 1 280px;
+}
+
+.bp-readout-code.is-empty {
+  color: #9ba7a5;
+}
+
+@media (max-width: 480px) {
+  .bp-page {
+    padding: 20px 14px 32px;
+  }
+
+  .bp-btn--reset {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bsb-mid-button,
+  .bsb-mid-pointer,
+  .bsb-cell,
+  .bp-btn {
+    transition: none;
+  }
+}
