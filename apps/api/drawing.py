@@ -25,11 +25,13 @@ class Drawing:
         elif a != 40:
             hint = "Explain the wait, then ask them to check the first height."
         elif b == 40:
-            hint = "Both points match. Confirm the change in words: बीस सेकंड पर दूरी चालीस मीटर थी। चालीस सेकंड पर भी दूरी चालीस मीटर रही क्योंकि साइकिल रुकी थी।"
+            hint = "Both points match. Explain in one sentence: बीस और चालीस सेकंड, दोनों समय दूरी चालीस मीटर ही रही क्योंकि साइकिल रुकी थी।"
         elif b < 40:
             hint = "Distinguish speed dropping to zero from total distance already travelled."
         else:
             hint = "Ask how much extra distance stationary wheels add as time passes."
+        advice = (" The graph is correct. Confirm it without asking for changes." if a == b == 40 else
+                  " Invite one correction without dictating both points.")
         previous = "" if (a, b) == self.first else (
             f" Earlier submission at the same times: {self.first[0]} m then {self.first[1]} m."
         )
@@ -40,7 +42,7 @@ class Drawing:
             f"Student's submitted total distance graph: 0 m at 0 s, {a} m at 20 s, {b} m at 40 s. "
             f"Their second line {trend}. The sketch is their answer, not the actual motion."
             + previous + " For questions about the drawing, refer to the current points. " + hint +
-            " Do not guess their intent. For a mismatch, invite one correction without dictating both points."
+            " Do not guess their intent." + advice
         )
 
 

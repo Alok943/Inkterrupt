@@ -17,6 +17,7 @@ def test_plot(a, b):
     prompt = main.tutor_prompt(step, None, "why?")
     assert f"{a} m at 20 s, {b} m at 40 s" in prompt
     assert ("Both points match" in prompt) == (a == b == 40)
+    assert ("Invite one correction" in prompt) == (a != 40 or b != 40)
     assert ("Earlier submission" in prompt) == ((a, b) != (40, 0))
     assert "bus" in main.tutor_prompt(step, None, "Why study motion?")
 
