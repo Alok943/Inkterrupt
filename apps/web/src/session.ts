@@ -14,7 +14,7 @@ type View = {
   playbackTime:(ms:number)=>void
 }
 
-export function openSession(voice:string, view:View, snapshot?:{at:number,prediction:string|null}){
+export function openSession(voice:string, view:View, snapshot?:{at:number,prediction:string|null,answer:number|null}){
   let mic:MediaStream|undefined, socket:WebSocket|undefined, context:AudioContext
   let closed=false, live=false, until=0, turn=-1, pending=0
   let lastSpeech=-1, endpoint=-1, waiting=false, measured=false, response=false
@@ -125,6 +125,7 @@ export function openSession(voice:string, view:View, snapshot?:{at:number,predic
       if(snapshot){
         params.set('at',String(snapshot.at))
         if(snapshot.prediction) params.set('prediction',snapshot.prediction)
+        if(snapshot.answer!==null) params.set('answer',String(snapshot.answer))
       }
       socket=new WebSocket('/ws?'+params)
       socket.onclose=e=>end(e.code===4401?'Missing API key. Configure Sarvam and recheck.':

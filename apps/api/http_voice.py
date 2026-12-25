@@ -8,15 +8,17 @@ import httpx
 log = logging.getLogger(__name__)
 
 
-async def stream_reply(phrases, send, mark, secret, model, speaker, *, transport=None):
+async def stream_reply(phrases, send, mark, secret, model, speaker, *, transport=None, upbeat=False):
     # One request keeps the hint and question together without inter-clip pauses.
     parts = []
     while (part := await phrases.get()) is not None:
         parts.append(part)
     text = re.sub(r"<[^>]*>|\[[^\]]*\]", "", " ".join(parts)).strip()
-    if not text or len(text) > 500:
+    # Only server-selected styles reach synthesis. Keep captions plain.
+    spoken = f"<happy>{text}</happy>" if upbeat and len(text) <= 485 else text
+    if not text or len(spoken) > 500:
         raise ValueError("Invalid spoken reply length")
-    payload = dict(model=model, text=text, speaker=speaker, language_code="hi-IN",
+    payload = dict(model=model, text=spoken, speaker=speaker, language_code="hi-IN",
                    output_audio_codec="linear16", speech_sample_rate=24000)
     await send("text", text)
     async with httpx.AsyncClient(timeout=90, transport=transport) as client:

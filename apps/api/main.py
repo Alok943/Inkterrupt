@@ -54,10 +54,21 @@ SEGMENTS = {f"graph.segment.{i}": name for i, name in enumerate(("OA", "AB", "BC
 STEPS = ("reading-graphs", "distance", "at-rest", "practice")
 
 
+def asks_purpose(question):
+    text = question.casefold()
+    return bool(
+        re.search(r"motion|मोशन|गति|चाल", text)
+        and (re.search(r"purpose|importance|useful|real.life|applications?|फ़?ायदा|काम आता|ज़रूरी|जरूरी|महत्व", text)
+             or (re.search(r"why|क्यों|क्यूँ|ky[ou]+n?", text)
+                 and re.search(r"study|learn|need|पढ़|पढ़|पढ|सीख|padh|padht|important", text)))
+    )
+
+
 def guided_step(params):
     times = params.getlist("at")
     guesses = params.getlist("prediction")
-    if not times and not guesses:
+    answers = params.getlist("answer")
+    if not times and not guesses and not answers:
         return None
     if len(times) != 1 or not re.fullmatch(r"[0-9]{1,3}", times[0]) or len(guesses) > 1:
         raise ValueError
@@ -65,13 +76,25 @@ def guided_step(params):
     guess = guesses[0] if guesses else None
     if t > 40 or (guesses and (t < 20 or guess not in ("Rises", "Falls", "Stays flat"))) or (t > 20 and not guesses):
         raise ValueError
-    return t, guess
+    if answers and (t != 40 or len(answers) != 1 or answers[0] not in ("0", "3", "12")):
+        raise ValueError
+    return t, guess, int(answers[0]) if answers else None
 
 
-def tutor_prompt(step, selected):
+def tutor_prompt(step, selected, question=""):
     if isinstance(step, tuple):
-        t, guess = step
-        task = "Explain the visible ride only. Do not predict what happens next."
+        t, guess, choice = step
+        style = (
+            "Teach Class 9 motion in warm spoken Hinglish using Devanagari Hindi. "
+            "Answer the actual question directly in one or two short sentences. "
+            "Under 25 words. No filler, automatic praise, labels or markdown. "
+        )
+        if asks_purpose(question):
+            return style + (
+                "Start with a vivid everyday example. Why study motion? Imagine predicting "
+                "a bus arrival from speed and distance. Explain why that helps in simple spoken Hinglish."
+            )
+        task = "Do not predict what happens next."
         if t == 20 and not guess:
             task = "The cyclist will wait 20 seconds. Ask about wheel motion. Do not reveal the line direction or speed."
         elif guess:
@@ -81,11 +104,26 @@ def tutor_prompt(step, selected):
                 "Actual: साइकिल बीस सेकंड पर लाल बत्ती के कारण रुकी। अतिरिक्त दूरी शून्य है, कुल दूरी साठ मीटर है।"
             )
             if t == 40:
-                task += " New cyclist: 90 to 120 metres in 10 seconds. Hint without giving the speed."
+                task += (
+                    " Second cyclist: 90 to 120 metres in 10 seconds. "
+                    "If which cyclist is genuinely ambiguous, ask first or second. "
+                )
+                if choice is None:
+                    task += "Hint without giving the speed or final calculation."
+                else:
+                    feedback = {
+                        0: "Only the first cyclist stopped. The second travelled another 30 metres.",
+                        3: "Correct. Explain why using the change in distance works.",
+                        12: "120 is the final reading. Subtract the initial 90 before dividing.",
+                    }
+                    task += (
+                        f"Student chose {choice} m/s for the second cyclist. {feedback[choice]} "
+                        "Feedback already visible: 30 metres in 10 seconds gives 3 m/s."
+                    )
         return (
-            "Class 9 bicycle ride. Answer directly in spoken Hinglish, Devanagari Hindi, under 20 words. "
-            "No greetings, assumptions or filler. Visible distance-time graph only. "
-            f"Clock {t:g} s, cumulative distance {min(t*3, 60):g} m, starting at zero. " + task
+            style + "For general science questions, explain the concept with a relevant everyday example. "
+            "Use this optional board context ONLY for questions about the ride, graph or exercise. "
+            f"First cyclist: clock {t:g} s, cumulative distance {min(t*3, 60):g} m, starting at zero. " + task
         )
     return (
         "Teach Class 9 Science in friendly spoken Hinglish. Use Devanagari for Hindi, "
@@ -103,6 +141,21 @@ def spoken_phrase(text):
     return re.sub(r"(?i)(?:^|(?<=\s))(?:hint|question|संकेत|सवाल|प्रश्न)\s*[:：]\s*", "", text).strip()
 
 
+def protect_answer(step, text):
+    """Reduce common spoilers. Only gate unanswered checkpoints."""
+    t, guess, choice = step
+    if t == 20 and not guess and re.search(
+        r"horizontal|flat|level line|सपाट|समतल|क्षैतिज|एक ही ऊँचाई|स्थिर|नहीं बढ़|नहीं बदले|"
+        r"stays? (?:the )?same|constant|zero|शून्य|जीरो|ज़ीरो|(?<!\d)0(?!\d)", text, re.I
+    ):
+        return "पहियों पर ध्यान दो। जब वे रुकते हैं, तो क्या साइकिल और दूरी तय करती है?"
+    if t == 40 and choice is None and re.search(
+        r"(?<![\d.])[3३](?!\d)|\bthree\b|तीन|\bteen\b|30\s*[/÷]\s*10", text, re.I
+    ):
+        return "दूसरी साइकिल की शुरुआती reading को अंतिम reading से घटाओ। अब इस दूरी को समय से कैसे जोड़ोगे?"
+    return text
+
+
 async def answer(client, question, send, *, step="reading-graphs", selected=None, speaker=None):
     start = perf_counter()
 
@@ -113,9 +166,13 @@ async def answer(client, question, send, *, step="reading-graphs", selected=None
         stream = await client.chat.completions_v2(
             model="sarvam-105b-conversations", stream=True, max_tokens=120,
             messages=[
-                {"role": "system", "content": tutor_prompt(step, selected)},
+                {"role": "system", "content": tutor_prompt(step, selected, question)},
                 {"role": "user", "content": question},
             ],
+        )
+        # Check the complete guided reply before either captions or synthesis.
+        gated = isinstance(step, tuple) and (
+            (step[0] == 20 and not step[1]) or (step[0] == 40 and step[2] is None)
         )
         phrase = ""
         first = True
@@ -129,22 +186,34 @@ async def answer(client, question, send, *, step="reading-graphs", selected=None
                 await mark("firstText")
                 first = False
             phrase += token
-            if phrase.rstrip().endswith((".", "?", "!", "।")):
+            if isinstance(step, tuple):
+                # Provider chunks may contain several sentences or split a decimal.
+                sentences = list(re.finditer(r"[।?!]+|\.(?!\d)(?=\s)", phrase))
+                if len(sentences) >= 2:
+                    phrase = phrase[:sentences[1].end()]
+                    break
+                if sentences and len(phrase[:sentences[0].end()].split()) >= 24:
+                    phrase = phrase[:sentences[0].end()]
+                    break
+            elif phrase.rstrip().endswith((".", "?", "!", "।")):
                 if cleaned := spoken_phrase(phrase):
                     await queue.put(cleaned)
                 phrase = ""
         if first:
             raise RuntimeError("Empty model response")
         if cleaned := spoken_phrase(phrase):
-            await queue.put(cleaned)
+            await queue.put(protect_answer(step, cleaned) if gated else cleaned)
         await queue.put(None)
 
     async with asyncio.TaskGroup() as tasks:
         phrases = asyncio.Queue()
         tasks.create_task(generate(phrases))
-        if model := os.getenv("INKTERRUPT_HTTP_TTS_MODEL"):
+        expressive = isinstance(step, tuple) and asks_purpose(question)
+        expressive_model = os.getenv("INKTERRUPT_EXPRESSIVE_MODEL") if expressive else None
+        if model := expressive_model or os.getenv("INKTERRUPT_HTTP_TTS_MODEL"):
             await stream_reply(phrases, send, mark, key(), model,
-                               speaker or os.getenv("INKTERRUPT_SPEAKER", "shruti_hi_edtech"))
+                               speaker or os.getenv("INKTERRUPT_SPEAKER", "shruti_hi_edtech"),
+                               upbeat=bool(expressive_model))
             return
         async with client.text_to_speech_streaming.connect(
             model="bulbul:v4-flash", send_completion_event="true"

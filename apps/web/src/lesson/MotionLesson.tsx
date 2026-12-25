@@ -189,7 +189,7 @@ export function MotionLesson({guided=false}:{guided?:boolean}){
   const [answer,setAnswer]=useState<number|null>(null)
   const [reduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
   const {seconds:t,running,prediction}=ride
-  const guide=useGuide(ride,dispatch,reduced)
+  const guide=useGuide(ride,dispatch,reduced,answer)
   const predict=t===stop.t&&!prediction
   const done=t===depart.t
   const phase: Phase = done && answer !== null

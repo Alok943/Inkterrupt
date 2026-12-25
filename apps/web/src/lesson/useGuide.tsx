@@ -12,7 +12,7 @@ const labels={
   error:'Audio unavailable. Retry or open silent practice.'
 }
 
-export function useGuide(ride:Ride,dispatch:Dispatch<Action>,reduced:boolean){
+export function useGuide(ride:Ride,dispatch:Dispatch<Action>,reduced:boolean,answer:number|null){
   const track=useRef<Track|null>(null)
   const frame=useRef(0)
   const session=useRef<ReturnType<typeof openSession>|null>(null)
@@ -127,7 +127,7 @@ export function useGuide(ride:Ride,dispatch:Dispatch<Action>,reduced:boolean){
       end:(message,failed)=>{setLive(false);if(failed) setFailure(message)},
       question:setQuestion,reply:part=>setReply(prev=>part?prev+part:''),
       select:()=>{},serverTime:()=>{},playbackTime:setDelay
-    },{at:Math.round(ride.seconds*10),prediction:ride.prediction})
+    },{at:Math.round(ride.seconds*10),prediction:ride.prediction,answer})
   }
   const playing=status==='playing'||status==='loading'
   const controls=<div className="guide">
