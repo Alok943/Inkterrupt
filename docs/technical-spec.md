@@ -1,3 +1,30 @@
+# Inkterrupt · Current implementation direction
+
+Classes 9–12, starting with Class 9 Science. Graphite canvas and Studio navigation.
+Use [Step 02](../ANTIGRAVITY_STEP_02.md) and [its correction brief](../ANTIGRAVITY_STEP_02A.md) for the simulated classroom. Retest before wiring live transport.
+
+The live lab starts in Reading graphs. It streams 16 kHz PCM to the server.
+Use one socket per board lifetime. Step and positive revision are fixed at socket
+creation (default reading-graphs and 1). A future controller must close the old
+socket, discard its callbacks, reset selection and increment revision on navigation.
+The lab accepts the initial revision from the local client and checks every
+board.select against it. It has no authenticated progress or grading.
+The interrupt control clears pending replies and retains selection. The server
+never accepts coordinates, model instructions or answers from board events.
+
+The server maps graph.segment.0/1/2 to OA/AB/BC. On this cumulative distance graph
+OA and BC each add 60 m in 20 s. AB stays at 60 m from 20 to 40 s. Its speed is
+zero. Ask the learner to explain the difference between a horizontal line and a
+straight rising line, then calculate BC independently. Checked grading, a fresh
+transfer problem and a recap remain planned. See [measurements](voice-benchmark.md).
+
+---
+
+## Historical proposal · binary search prototype
+
+The following original draft preserves the architecture rationale and design targets.
+Its audience, examples, schedule and message schemas are historical.
+
 # Inkterrupt — Hackathon project and technical design
 
 **Sarvam Year-End Hackathon · Track 04 · Learn a New Skill**  
