@@ -17,7 +17,11 @@ type View = {
   playbackTime:(ms:number)=>void
 }
 
-export function openSession(voice:string, view:View, snapshot?:{at:number,prediction:string|null,answer:number|null}|{plot:Submission,original:Submission}){
+type TutorOptions = {topic:'motion'|'open',level?:'6'|'7'|'8'|'9'|'10'|'11'|'12'|'college'}
+
+type Snapshot = TutorOptions | {at:number,prediction:string|null,answer:number|null} | {plot:Submission,original:Submission}
+
+export function openSession(voice:string, view:View, snapshot?:Snapshot){
   let mic:MediaStream|undefined, socket:WebSocket|undefined, context:AudioContext
   let closed=false, live=false, until=0, turn=-1, pending=0
   let lastSpeech=-1, endpoint=-1, waiting=false, measured=false, response=false
@@ -133,7 +137,10 @@ export function openSession(voice:string, view:View, snapshot?:{at:number,predic
       timer=window.setTimeout(()=>end('Voice connection timed out. Check the network and try again.'),15000)
       failure='Voice connection unavailable. Check the server and try again.'
       const params=new URLSearchParams({voice,revision:String(INITIAL_BOARD_REVISION)})
-      if(snapshot&&'plot' in snapshot){
+      if(snapshot&&'topic' in snapshot){
+        params.set('topic',snapshot.topic)
+        if(snapshot.level) params.set('level',snapshot.level)
+      }else if(snapshot&&'plot' in snapshot){
         params.set('plot',snapshot.plot.join(','))
         params.set('original',snapshot.original.join(','))
       }else if(snapshot){

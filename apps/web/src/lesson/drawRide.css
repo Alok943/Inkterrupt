@@ -1,33 +1,217 @@
-.motion.drawing{max-width:1000px;padding:18px clamp(14px,3vw,32px) 40px}
-.drawing header,.draw-values,.draw-actions{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.drawing header{margin-bottom:24px;padding-bottom:14px;border-bottom:1px solid #33383b}
-.drawing h1{margin:4px 0 8px;font-size:clamp(28px,4vw,38px);line-height:1.15}
-.drawing p{font-size:17px;line-height:1.5;margin:4px 0 18px;color:#e5e8ea}
-.draw-layout{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
-.draw-board,.draw-help{background:#15191c;border:1px solid #32383e;border-radius:18px;padding:20px}
-.draw-plot{position:relative;height:clamp(196px,33vh,320px);margin:32px 30px 54px 42px;border-left:1px solid #9da6aa;border-bottom:1px solid #9da6aa}
-.draw-row{position:absolute;width:100%;border-top:1px solid #343a3f}
-.draw-row span,.draw-time{position:absolute;color:#ced4d8;font-size:14px;font-variant-numeric:tabular-nums}
-.draw-row span{right:calc(100% + 14px);transform:translateY(-50%)}
-.draw-time{top:calc(100% + 22px);left:0;transform:translateX(-50%)}
-.draw-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.draw-column{position:absolute;top:0;bottom:0;border-left:1px dashed #758188}
-.draw-column input{position:absolute;appearance:none;width:44px;height:44px;margin:0;transform:translate(-50%,50%);cursor:pointer;background:transparent;border:0;border-radius:50%}
-.draw-column input:before,.draw-origin{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:12px;height:12px;border:2px solid #acb9c0;background:#15191c;border-radius:50%}
-.draw-origin{top:100%;left:0;background:#ffbc42;border-color:#ffbc42}
-.draw-column input:hover:before{border-color:#fff}
-.draw-column input:checked:before{background:#ffbc42;border-color:#15191c;box-shadow:0 0 0 2px #ffbc42}
-.draw-column input:focus-visible{outline:2px solid #89f0bd}
-.draw-caption{font-size:14px;color:#bcc5cb;margin-top:6px}
-.draw-board .draw-caption{text-align:center}
-.draw-values{margin-top:12px;color:#ffcd70;font-variant-numeric:tabular-nums}
-.draw-actions{flex-wrap:wrap;justify-content:flex-start;margin:14px 0}
-.drawing .draw-actions button:first-child:enabled{background:#89f0bd;color:#112921}
-@media(max-width:720px){
-  .draw-layout{grid-template-columns:1fr;gap:10px}
-  .drawing header{margin-bottom:12px;padding-bottom:10px}
-  .drawing p{font-size:15px;margin:4px 0 10px}
-  .draw-board,.draw-help{padding:12px}
-  .draw-plot{height:196px;margin:26px 26px 48px 36px}
-  .draw-actions{margin:8px 0}
+.motion.drawing{max-width:1040px;padding:16px clamp(14px,3vw,28px) 40px}
+.drawing .motion-header{margin-bottom:0}
+.drawing .motion-heading{margin:14px 0 8px}
+.drawing h1{margin:3px 0 0;font-size:clamp(24px,3.2vw,34px);line-height:1.15}
+.drawing .draw-story{font-size:17px;line-height:1.5;margin:0 0 16px;color:#e9eeed;max-width:68ch}
+
+.draw-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr);gap:16px;align-items:start}
+.draw-board,.draw-help{
+  background:var(--m-surface,#141619);
+  border:1px solid var(--m-border,rgba(245,245,244,0.1));
+  border-radius:18px;
+  padding:18px 20px;
+  min-width:0;
 }
+.draw-board{
+  background:
+    radial-gradient(rgba(245,245,244,0.065) 1px,transparent 1px) 0 0/22px 22px,
+    #111517;
+  border-color:var(--m-border-strong,rgba(245,245,244,0.18));
+}
+.draw-help{transition:border-color 160ms ease}
+.draw-help.is-correct{border-color:rgba(137,240,189,0.55)}
+.draw-help.is-retry{border-color:rgba(255,188,66,0.55)}
+
+/* Instructions & live readings near the graph */
+.draw-instructions{margin-bottom:10px}
+.drawing .draw-hint{font-size:14.5px;font-weight:600;color:#e6edec;margin:0;line-height:1.4}
+.drawing .draw-kbd-hint{font-size:12.5px;color:#a9b7b6;margin:2px 0 0;line-height:1.35}
+
+.draw-values{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:12px;
+  font-size:13.5px;
+  color:#c8d3d2;
+  font-variant-numeric:tabular-nums;
+}
+.draw-values span{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 11px;
+  border-radius:999px;
+  background:#101417;
+  border:1px solid rgba(255,188,66,0.32);
+}
+.draw-values b{color:#ffcd70;font-weight:700}
+.draw-board.is-correct .draw-values span{border-color:rgba(137,240,189,0.45)}
+.draw-board.is-correct .draw-values b{color:#89f0bd}
+
+/* Coordinate plot */
+.draw-axis-y{font-size:13.5px;font-weight:600;color:#dce4e3;margin:2px 0 0 2px}
+.draw-plot{
+  position:relative;
+  height:clamp(204px,34vh,300px);
+  margin:22px 28px 54px 40px;
+  border-left:2px solid #aebabc;
+  border-bottom:2px solid #aebabc;
+}
+.draw-row{position:absolute;left:0;width:100%;border-top:1px solid #2b3237}
+.draw-row span,.draw-time{
+  position:absolute;
+  color:#ced6d8;
+  font-size:13.5px;
+  font-weight:500;
+  font-variant-numeric:tabular-nums;
+  line-height:1;
+}
+.draw-row span{right:calc(100% + 12px);transform:translateY(-50%)}
+.draw-time{top:calc(100% + 28px);left:0;transform:translateX(-50%)}
+.draw-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+
+/* Zero-width column centered strictly on the plotted coordinate */
+.draw-column{position:absolute;top:0;bottom:0;width:0}
+.draw-column::before{
+  content:"";
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:0;
+  transform:translateX(-50%);
+  border-left:1px dashed #69767d;
+  pointer-events:none;
+}
+.draw-column input{
+  position:absolute;
+  appearance:none;
+  width:44px;
+  height:44px;
+  left:0;
+  margin:0;
+  transform:translate(-50%,50%);
+  cursor:pointer;
+  background:transparent;
+  border:0;
+  border-radius:50%;
+}
+.draw-column input::before,.draw-origin{
+  content:"";
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:13px;
+  height:13px;
+  border:2px solid #aebbc2;
+  background:#111517;
+  border-radius:50%;
+}
+.draw-origin{
+  top:100%;
+  left:0;
+  background:#ffbc42;
+  border-color:#111517;
+  box-shadow:0 0 0 2px #ffbc42;
+}
+.draw-board.is-correct .draw-origin{
+  background:#89f0bd;
+  box-shadow:0 0 0 2px #89f0bd;
+}
+.draw-column input:hover::before{border-color:#fff}
+.draw-column input:checked::before{
+  background:#ffbc42;
+  border-color:#111517;
+  box-shadow:0 0 0 2px #ffbc42;
+}
+.draw-board.is-correct .draw-column input:checked::before{
+  background:#89f0bd;
+  box-shadow:0 0 0 2px #89f0bd;
+}
+.draw-column input:focus-visible{
+  outline:3px solid #89f0bd;
+  outline-offset:-2px;
+}
+
+.draw-caption{font-size:13.5px;color:#b8c3c6;margin-top:6px;line-height:1.4}
+.draw-axis-x{text-align:center;font-weight:600;color:#dce4e3;margin-top:0}
+
+/* Help / feedback card */
+.draw-help small{
+  display:block;
+  font-size:12px;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  font-weight:700;
+  color:#89f0bd;
+}
+.draw-help.is-retry small{color:#ffbc42}
+.drawing .draw-help p{font-size:15px;line-height:1.48;margin:6px 0 0;color:#e6edec;overflow-wrap:anywhere}
+.drawing .draw-comparison{
+  margin-top:10px;
+  padding:9px 11px;
+  border-radius:10px;
+  background:#101417;
+  border:1px solid rgba(137,240,189,0.28);
+  font-size:13.5px;
+  color:#d9e8e1;
+  font-variant-numeric:tabular-nums;
+}
+.draw-actions{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:flex-start;
+  align-items:center;
+  gap:8px;
+  margin:14px 0 10px;
+}
+.drawing .draw-actions button:first-child:enabled{
+  background:#89f0bd;
+  border-color:#89f0bd;
+  color:#0c1e17;
+}
+.drawing .draw-actions button:first-child:enabled:hover{
+  background:#a5f6cf;
+  border-color:#a5f6cf;
+}
+.drawing .draw-audio-btn{background:transparent;width:auto}
+
+@media(max-width:900px){
+  .draw-layout{grid-template-columns:1fr;gap:12px}
+  .draw-plot{height:clamp(204px,34vh,260px)}
+}
+
+@media(max-width:600px){
+  .motion.drawing{padding:10px 12px 32px}
+  .drawing .motion-heading{margin:8px 0 6px}
+  .drawing h1{font-size:22px}
+  .drawing .draw-story{font-size:15px;margin-bottom:10px}
+  .draw-board,.draw-help{padding:12px 13px;border-radius:15px}
+  .draw-instructions{margin-bottom:8px}
+  .drawing .draw-hint{font-size:13.5px}
+  .drawing .draw-kbd-hint{font-size:12px}
+  .draw-values{gap:6px;margin-bottom:10px;font-size:12.5px}
+  .draw-values span{padding:3px 9px}
+  .draw-axis-y{font-size:12.5px}
+  /* 204px height => 51px per 20m step (clears 44px targets without overlap) */
+  .draw-plot{height:204px;margin:20px 26px 52px 34px}
+  .draw-row span,.draw-time{font-size:13px}
+  .draw-row span{right:calc(100% + 9px)}
+  .draw-time{top:calc(100% + 26px)}
+  .draw-actions{margin:10px 0 8px}
+  .drawing .draw-help p{font-size:14px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .draw-help{transition:none}
+}
+
+.drawing .motion-header{flex-wrap:wrap;gap:8px}
+.practice-language{margin-left:auto;border:1px solid #516162;border-radius:10px;padding:7px 10px;background:#182022;color:#eefaf7;font:inherit;max-width:100%}
+.practice-language:focus-visible{outline:2px solid #89f0bd}
+.practice-voice{display:contents}
+.drawing:not(:lang(en)) .draw-actions{flex-wrap:wrap}
+.drawing:not(:lang(en)) h1{line-height:1.4}
+.drawing:not(:lang(en)) .draw-help p{line-height:1.65}

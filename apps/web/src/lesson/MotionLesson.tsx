@@ -15,6 +15,17 @@ const ROAD_SCALE = 4.2
 const STOP_LINE_X = 342
 const SIGNAL_POLE_X = 354
 
+function BrandWaveformIcon(){
+  return <svg className="brand-mark" viewBox="0 0 28 24" width="22" height="19" aria-hidden="true" focusable="false">
+    <rect x="2" y="9" width="2.6" height="6" rx="1.3"/>
+    <rect x="6.5" y="5" width="2.6" height="14" rx="1.3"/>
+    <rect x="11" y="2" width="2.6" height="20" rx="1.3"/>
+    <rect x="15.5" y="6" width="2.6" height="12" rx="1.3"/>
+    <rect x="20" y="3.5" width="2.6" height="17" rx="1.3"/>
+    <rect x="24.5" y="9.5" width="2.2" height="5" rx="1.1"/>
+  </svg>
+}
+
 function Road({metres,red}:{metres:number,red:boolean}){
   const x = ROAD_ORIGIN_X + metres * ROAD_SCALE
   const angle = metres * 180 / Math.PI / 0.35
@@ -88,7 +99,7 @@ function Trace({t,prediction}:{t:number,prediction:Prediction|null}){
     ? `M58 199L${cx} ${cy}`
     : `M58 199L${ax} ${ay}H${cx}`
 
-  return <svg className="trace" viewBox="0 0 600 264" role="img" aria-label={buildTraceDescription(t,prediction)}>
+  return <svg className="trace" viewBox="0 0 600 268" role="img" aria-label={buildTraceDescription(t,prediction)}>
     <text x="58" y="20" textAnchor="start" className="axis-title">Distance (m)</text>
     {[0,20,40,60,80].map(m=><g key={m}>
       <path d={`M58 ${y(m)}H566`} stroke="#2c3338"/>
@@ -96,10 +107,10 @@ function Trace({t,prediction}:{t:number,prediction:Prediction|null}){
     </g>)}
     {[0,10,20,30,40].map(s=><g key={s}>
       <path d={`M${x(s)} 42V199`} stroke="#2c3338"/>
-      <text x={x(s)} y="226" className="axis-tick">{s}</text>
+      <text x={x(s)} y="227" className="axis-tick">{s}</text>
     </g>)}
     <path d="M58 42V199H566" fill="none" stroke="#b8c9c9" strokeWidth="2"/>
-    <text x="312" y="256" className="axis-title">Time (s)</text>
+    <text x="312" y="255" className="axis-title">Time (s)</text>
 
     {/* Subtle guide crosshair for the live playhead */}
     <path d={`M58 ${cy}H${cx}V199`} stroke="#ffbc42" strokeOpacity="0.65" strokeDasharray="4 5" fill="none"/>
@@ -187,11 +198,14 @@ function Trace({t,prediction}:{t:number,prediction:Prediction|null}){
 export function MotionLesson({guided=false}:{guided?:boolean}){
   const [ride,dispatch]=useReducer(advance,initial)
   const [answer,setAnswer]=useState<number|null>(null)
+  const [showChecks,setShowChecks]=useState(false)
+  const [resetCount,setResetCount]=useState(0)
   const [reduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
   const {seconds:t,running,prediction}=ride
   const guide=useGuide(ride,dispatch,reduced,answer)
   const predict=t===stop.t&&!prediction
   const done=t===depart.t
+  const drawBlocked=guided&&(guide.live||guide.playing)
   const phase: Phase = done && answer !== null
     ? 'feedback'
     : done
@@ -202,12 +216,14 @@ export function MotionLesson({guided=false}:{guided?:boolean}){
           ? 'test'
           : 'observe'
 
+  const guideDockRef = useRef<HTMLDivElement>(null)
   const primaryBtnRef = useRef<HTMLButtonElement>(null)
   const stepBtnRef = useRef<HTMLButtonElement>(null)
   const firstPredictBtnRef = useRef<HTMLButtonElement>(null)
   const firstAnswerBtnRef = useRef<HTMLButtonElement>(null)
   const tryAgainBtnRef = useRef<HTMLButtonElement>(null)
   const prevPhaseRef = useRef<Phase>(phase)
+  const prevLiveRef = useRef(guide.live)
   const resetFocusPendingRef = useRef(false)
 
   useEffect(()=>{
@@ -224,15 +240,23 @@ export function MotionLesson({guided=false}:{guided?:boolean}){
     return ()=>{cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',pause)}
   },[running])
 
-  // Move keyboard focus only on meaningful phase transitions (never per frame or stealing from unrelated controls)
+  // Collapse connection checks disclosure whenever live Q&A ends.
   useEffect(()=>{
-    const prev = prevPhaseRef.current
-    prevPhaseRef.current = phase
-    if(prev === phase) return
+    if(!guide.live && showChecks) setShowChecks(false)
+  },[guide.live,showChecks])
 
-    if(phase === 'observe' && resetFocusPendingRef.current){
+  // Return keyboard focus only on reset, Q&A start/end, or discrete phase transitions (never per frame).
+  useEffect(()=>{
+    const prevPhase = prevPhaseRef.current
+    const prevLive = prevLiveRef.current
+    prevPhaseRef.current = phase
+    prevLiveRef.current = guide.live
+
+    if(resetFocusPendingRef.current){
       resetFocusPendingRef.current = false
-      if(!reduced){
+      if(guided){
+        guideDockRef.current?.querySelector<HTMLButtonElement>('.guide .btn-primary')?.focus()
+      } else if(!reduced){
         primaryBtnRef.current?.focus()
       } else {
         stepBtnRef.current?.focus()
@@ -240,33 +264,60 @@ export function MotionLesson({guided=false}:{guided?:boolean}){
       return
     }
 
+    if(guided && prevLive !== guide.live){
+      if(guide.live){
+        guideDockRef.current?.querySelector<HTMLButtonElement>('.guide .btn-primary')?.focus()
+      } else {
+        const primary = guideDockRef.current?.querySelector<HTMLButtonElement>('.guide .btn-primary')
+        if(phase === 'predict'){
+          firstPredictBtnRef.current?.focus()
+        } else if(phase === 'challenge'){
+          firstAnswerBtnRef.current?.focus()
+        } else if(phase === 'feedback'){
+          tryAgainBtnRef.current?.focus()
+        } else if(primary){
+          primary.focus()
+        } else {
+          guideDockRef.current?.querySelector<HTMLButtonElement>('.guide button:not(:disabled)')?.focus()
+        }
+      }
+      return
+    }
+
+    if(prevPhase === phase) return
+
     const active = document.activeElement
     const insideFlow =
       active === null ||
       active === document.body ||
       Boolean(active.closest('.ride-buttons')) ||
+      Boolean(active.closest('.guide-dock')) ||
       Boolean(active.closest('.motion-task'))
 
     if(!insideFlow) return
 
     if(phase === 'predict'){
-      firstPredictBtnRef.current?.focus()
+      if(!(guided && guide.live)) firstPredictBtnRef.current?.focus()
     } else if(phase === 'test'){
-      if(!reduced){
+      if(guided){
+        guideDockRef.current?.querySelector<HTMLButtonElement>('.guide .btn-primary')?.focus()
+      } else if(!reduced){
         primaryBtnRef.current?.focus()
       } else {
         stepBtnRef.current?.focus()
       }
     } else if(phase === 'challenge'){
-      firstAnswerBtnRef.current?.focus()
+      if(!(guided && guide.live)) firstAnswerBtnRef.current?.focus()
     } else if(phase === 'feedback'){
-      tryAgainBtnRef.current?.focus()
+      if(!(guided && guide.live)) tryAgainBtnRef.current?.focus()
     }
-  },[phase,reduced])
+  },[phase,guide.live,resetCount,guided,reduced])
 
   const handleReset = () => {
     guide.reset()
+    setShowChecks(false)
     resetFocusPendingRef.current = true
+    setResetCount(c => c + 1)
     dispatch({type:'reset'})
     setAnswer(null)
   }
@@ -298,9 +349,20 @@ export function MotionLesson({guided=false}:{guided?:boolean}){
         : 'Paused mid-test. Select Resume or +5 seconds to continue to 40 s.'
 
   return <main className="motion">
-    <header><strong>inkterrupt<span>.</span></strong><a href={guided?'/?lesson=motion':'/?lesson=guided'}>{guided?'Silent practice':'Learn with Mohit'}</a><a href="/">Voice lab ↗</a></header>
-    <div className="motion-meta">Class 9 Science · Motion · {guided?'Guided lesson · Mohit':'Local silent exercise'}</div>
-    <h1>What happens at the red light?</h1>
+    <header className="motion-header">
+      <div className="motion-brand">
+        <BrandWaveformIcon/>
+        <strong>inkterrupt<span>.</span></strong>
+      </div>
+      <nav className="header-links" aria-label="Lesson navigation">
+        <a className="header-pill" href={guided?'/?lesson=motion':'/?lesson=guided'}>{guided?'Silent practice':'Learn with Mohit'}</a>
+        <a className="header-link" href="/">Voice lab ↗</a>
+      </nav>
+    </header>
+    <div className="motion-heading">
+      <div className="motion-meta">Class 9 Science · Motion · {guided?'Guided lesson · Mohit':'Local silent exercise'}</div>
+      <h1>What happens at the red light?</h1>
+    </div>
     <div className="motion-layout">
       <section className="motion-stage" aria-label="Cyclist and distance–time graph">
         <div className="motion-readings">
@@ -324,7 +386,27 @@ export function MotionLesson({guided=false}:{guided?:boolean}){
         {prediction && <p className="sketch-note">
           Dashed line sketches direction from A toward 40 s, not a numerical answer.
         </p>}
-        {guided?guide.controls:<div className="ride-buttons">
+        {guided?<div
+          ref={guideDockRef}
+          className={`guide-dock${guide.live?' is-live':''}${showChecks?' is-checks-open':''}`}
+        >
+          {guide.controls}
+          <button className="btn-reset" onClick={handleReset}>Reset</button>
+          {guide.live && <button
+            type="button"
+            className="checks-toggle"
+            aria-expanded={showChecks}
+            onClick={()=>setShowChecks(open=>!open)}
+          >
+            <span aria-hidden="true">{showChecks?'▾':'▸'}</span>
+            {showChecks?'Hide connection checks':'Connection checks'}
+          </button>}
+          {!guide.live && <p className="guide-hint">
+            {t===0
+              ?'Mohit teaches in Hinglish. Microphone is optional.'
+              :'Ask Mohit opens your microphone for live Q&A.'}
+          </p>}
+        </div>:<div className="ride-buttons">
           {!reduced && !predict && !done && <button
             ref={primaryBtnRef}
             className="btn-primary"
@@ -342,7 +424,6 @@ export function MotionLesson({guided=false}:{guided?:boolean}){
           </button>}
           <button className="btn-reset" onClick={handleReset}>Reset</button>
         </div>}
-        {guided&&<button className="btn-reset" onClick={handleReset}>Reset</button>}
       </section>
       <section className={`motion-task${predict?' is-awaiting':''}`}>
         <div aria-live="polite">
@@ -387,7 +468,17 @@ export function MotionLesson({guided=false}:{guided?:boolean}){
         </div>}
         {done&&answer!==null&&<div role="status"><h2>{answer===correctSpeed?'Correct on the new case.':'You chose '+answer+' m/s.'}</h2>
           <p>{answer===12?'Use the extra distance, not the final reading. ':answer===0?'This cyclist is moving. ':''}The distance increased by 30 m in 10 seconds. That gives {correctSpeed} m/s.</p>
-          <button ref={tryAgainBtnRef} onClick={handleReset}>Try again</button></div>}
+          <p className="draw-handoff-context">Now turn a new story into a graph.</p>
+          <div className="feedback-actions">
+            {drawBlocked
+              ?<span className="draw-handoff-link is-disabled" aria-disabled="true">Draw her ride →</span>
+              :<a className="draw-handoff-link" href="/?lesson=draw">Draw her ride →</a>}
+            <button ref={tryAgainBtnRef} className="btn-secondary" onClick={handleReset}>Try again</button>
+          </div>
+          {drawBlocked&&<p className="draw-handoff-note">
+            {guide.live?'Finish live Q&A to continue to drawing.':'Available when Mohit finishes speaking.'}
+          </p>}
+        </div>}
       </section>
     </div>
   </main>

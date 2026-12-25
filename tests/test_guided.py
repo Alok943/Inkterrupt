@@ -46,7 +46,7 @@ def test_challenge_feedback():
 @pytest.mark.parametrize("question", ["Why do we study motion?", "हम motion क्यों पढ़ते हैं?", "motion kyu padhte hain"])
 def test_purpose_not_ride(question):
     prompt = tutor_prompt(guided_step(QueryParams("at=230&prediction=Falls")), None, question)
-    assert "bus" in prompt and "cyclist" not in prompt and "60 m" not in prompt
+    assert "practical everyday example" in prompt and "cyclist" not in prompt and "60 m" not in prompt
 
 
 def test_hint_gate():

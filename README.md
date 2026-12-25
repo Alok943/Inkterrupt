@@ -1,6 +1,35 @@
 # Inkterrupt
 
-Interrupt a Hinglish tutor, point to a step, and try the problem yourself.
+**If a cyclist stops, does the graph fall to zero?** Draw your answer, check it, and ask the tutor about the exact point you picked. Inkterrupt is an interruptible voice tutor built around a shared graph. Our first lesson covers Class 9 science.
+
+[Watch the 38-second demo](docs/inkterrupt-demo.mp4) · [Setup and live voice](#local-voice-lab) · [Voice measurements](docs/guided-benchmark.md)
+
+The video shows a local exercise with prepared Hinglish audio. It demonstrates a wrong answer, a language change and a successful retry. Live microphone Q&A is separate.
+
+## Try the exercise without a key
+
+Use Node 22.12+ and npm. From the repository root run
+
+```sh
+npm --prefix apps/web ci
+npm --prefix apps/web run build
+npm --prefix apps/web run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+1. Open [Draw her ride](http://127.0.0.1:5173/?lesson=draw). Choose **Hear the task** or read the story.
+2. Mark **40 m at 20 s** and **0 m at 40 s**. Choose **Check graph**. The feedback asks what happens to the distance already covered.
+3. Switch languages. The graph and first attempt stay in place. Move the second point to **40 m** and check again. Compare the two attempts. The horizontal line means time passes while total distance stays constant.
+4. For live questions, follow the backend setup below and use [the backend-hosted exercise](http://127.0.0.1:8765/?lesson=draw). After a check, ask Mohit why your line is wrong. Moving a point ends the conversation so the tutor cannot keep explaining a stale graph.
+
+The exercise text, axes, actions and feedback work in English, Hindi, Bengali, Marathi, Gujarati, Punjabi, Tamil, Telugu, Kannada, Malayalam and Odia. The surrounding navigation is English. Narration and live tutoring are Hinglish. The translations are awaiting native-speaker review.
+
+## How the tutor works
+
+- **Saaras v4** transcribes mixed Hindi and English speech. Interrupting stops playback so you can clarify the question.
+- **Sarvam 105B Conversations** receives lesson facts, the selected interval or drawing, and recent completed turns. The app checks the graph in code, so every one of the 25 point combinations has a consistent result.
+- **Bulbul v4 Flash** streams the spoken answer. Prepared clips let students practise without sending microphone audio. The [open tutor](http://127.0.0.1:8765/?topic=open) also accepts questions beyond the graph.
+
+For the browser regression test, install Chrome and Playwright (`npm install --no-save --package-lock=false playwright` in the repository root). After building, run `node tests/practice-languages.cjs`. This starts a temporary local server and checks both 360 px and 1280 px layouts.
 
 ## Class 9 Science · Motion
 
@@ -15,7 +44,7 @@ The samples are Flash recordings. HTTP synthesis may sound different.
 ### Guided ride
 
 Open [Learn with Mohit](http://127.0.0.1:8765/?lesson=guided) after building the app.
-The narration files are local. To generate them, set INKTERRUPT_NARRATION_MODEL
+Prepared narration is included. To generate them, set INKTERRUPT_NARRATION_MODEL
 to an expressive Bulbul model available to your account, then run
 `python -m apps.api.prepare_motion` from the project root in the activated environment
 before the web build. This makes seven billable synthesis calls and replaces the local clips.

@@ -14,7 +14,9 @@ function voiceName(id:string){
   return id.charAt(0).toUpperCase()+id.slice(1)
 }
 
-function Lab(){
+const levels=['6','7','8','9','10','11','12','college'] as const
+function Lab({open}:{open:boolean}){
+  const [level,setLevel]=useState<typeof levels[number]>('9')
   const [status, setStatus] = useState('Checking backend…')
   const [ready, setReady] = useState(false)
   const [active, setActive] = useState(false)
@@ -94,7 +96,7 @@ function Lab(){
         setActive(false);connect(false);fail(error);setStatus(message)
         ask('');say('');metric(0);playback(0);select('')
       }
-    })
+    },open?{topic:'open',level}:undefined)
   }
   return <main className="voice-lab">
     <header>inkterrupt<span>.</span><small>01 / Voice lab</small></header>
@@ -102,11 +104,21 @@ function Lab(){
       <div className="connection" data-state={failed?'error':connected?'live':checking||active?'busy':'local'} role="status">
         {status}
       </div>
+      {open?<><h1>Ask any topic</h1>
+        <p>Ask a school or college question in Hinglish. AI answers can be wrong.</p>
+        <label>Level <select disabled={active} value={level}
+          onChange={e=>setLevel(levels[e.currentTarget.selectedIndex])}>
+          {levels.map(value=><option key={value} value={value}>{value==='college'?'College':'Class '+value}</option>)}
+        </select></label>
+        {!active&&<a className="practice-link" href="/">Back to motion</a>}
+      </>:<>
       <h1>Read a distance–time graph.</h1>
+      {!active&&<a className="practice-link" href="?topic=open">Ask any topic</a>}
       <p>Class 9 Science · Motion · Hinglish</p>
       {!active && <a className="practice-link" href="?lesson=guided">Learn with Mohit · Guided ride →</a>}
       {!active && <a className="practice-link" href="?lesson=motion">Try the cyclist experiment · No microphone needed →</a>}
       {!active && <p>Try the teacher’s voice below. Start the microphone to connect, then select AB and ask “Yahaan distance kyun nahi badh raha?”</p>}
+      </>}
       {!active && voice && <fieldset className="teacher-picker">
         <legend>Choose your teacher’s voice</legend>
         <div className="teacher-options">
@@ -131,7 +143,7 @@ function Lab(){
       </div>
       </div>
       {!active && <p>The connection check verifies the server, socket and presence of a key. Starting the mic sends speech to Sarvam and may use credits.</p>}
-      {connected && <div className="ic-shell live-plot">
+      {!open && connected && <div className="ic-shell live-plot">
         <DistanceTimeGraph points={DISTANCE_TIME_POINTS} segments={DISTANCE_TIME_SEGMENTS}
           selectedId={selected || null} boardRevision={INITIAL_BOARD_REVISION}
           helperText="Select a segment to interrupt and ask about it."
@@ -151,5 +163,5 @@ function Lab(){
 const lesson=new URLSearchParams(location.search).get('lesson')
 createRoot(document.getElementById('root')!).render(
   lesson==='draw'?<DrawRide/>:
-  lesson==='motion'||lesson==='guided'?<MotionLesson guided={lesson==='guided'}/>:<Lab/>
+  lesson==='motion'||lesson==='guided'?<MotionLesson guided={lesson==='guided'}/>:<Lab open={new URLSearchParams(location.search).get('topic')==='open'}/>
 )

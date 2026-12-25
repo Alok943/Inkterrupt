@@ -1,99 +1,431 @@
 body:has(.motion){background:#0c0e10;color:#f5f5f4;font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
 .motion,.motion *{box-sizing:border-box}
-.motion{max-width:1140px;margin:auto;padding:20px 4vw 48px}
-.motion header,.motion-readings,.ride-buttons{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.motion header{border-bottom:1px solid #313638;padding-bottom:14px}
-.motion strong{font-size:25px;letter-spacing:-0.04em}
-.motion strong span,.motion a,.motion small,.motion-task button span{color:#89f0bd}
-.motion a{font-size:14px;font-weight:500;text-decoration:none}
+.motion{
+  --m-bg:#0c0e10;
+  --m-surface:#141619;
+  --m-elevated:#1a1d21;
+  --m-border:rgba(245,245,244,0.1);
+  --m-border-strong:rgba(245,245,244,0.18);
+  --m-text:#f5f5f4;
+  --m-muted:#aeb7b9;
+  --m-mint:#89f0bd;
+  --m-mint-soft:rgba(137,240,189,0.12);
+  --m-mint-border:rgba(137,240,189,0.34);
+  --m-amber:#ffbc42;
+  --m-amber-soft:rgba(255,188,66,0.12);
+  max-width:1180px;
+  margin:auto;
+  padding:16px 24px 44px;
+}
+
+/* Header (Graphite + Studio direction) */
+.motion-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px 16px;
+  flex-wrap:wrap;
+  border-bottom:1px solid var(--m-border);
+  padding-bottom:12px;
+}
+.motion-brand{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  flex-shrink:0;
+}
+.brand-mark{display:block;fill:var(--m-mint);flex-shrink:0}
+.motion strong{font-size:22px;font-weight:750;letter-spacing:-0.04em;line-height:1}
+.motion strong span,.motion a,.motion small,.motion-task button span{color:var(--m-mint)}
+.header-links{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.motion a{font-size:13.5px;font-weight:600;text-decoration:none;white-space:nowrap}
 .motion a:hover{text-decoration:underline;text-underline-offset:3px}
-.motion-meta{color:#b4c3c1;font-size:13.5px;margin-top:20px}
-.motion h1{font-size:clamp(24px,3.8vw,40px);letter-spacing:-0.035em;line-height:1.18;margin:6px 0 20px}
-.motion-layout{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(275px,1fr);gap:18px;align-items:start}
-.motion-stage,.motion-task{background:#14181b;border:1px solid #333b40;border-radius:20px;padding:18px 20px;min-width:0}
-.motion-stage{background:radial-gradient(rgba(245,245,244,0.065) 1px,transparent 1px) 0 0/22px 22px,#111517}
+.motion .header-pill{
+  display:inline-flex;
+  align-items:center;
+  padding:5px 11px;
+  border-radius:999px;
+  border:1px solid var(--m-mint-border);
+  background:var(--m-mint-soft);
+  color:var(--m-mint);
+}
+.motion .header-pill:hover{background:rgba(137,240,189,0.18);text-decoration:none}
+.motion .header-link{color:#c9d3d2;font-weight:500}
+.motion .header-link:hover{color:var(--m-text)}
+
+/* Title block */
+.motion-heading{
+  margin:14px 0 16px;
+  padding-left:12px;
+  border-left:3px solid var(--m-mint);
+}
+.motion-meta{color:var(--m-muted);font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.motion h1{font-size:clamp(22px,3vw,34px);letter-spacing:-0.03em;line-height:1.15;margin:3px 0 0}
+
+/* Main two-column workspace */
+.motion-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1.9fr) minmax(290px,1fr);
+  gap:16px;
+  align-items:start;
+}
+.motion-stage,.motion-task{
+  background:var(--m-surface);
+  border:1px solid var(--m-border);
+  border-radius:18px;
+  padding:16px 18px;
+  min-width:0;
+}
+.motion-stage{
+  background:
+    radial-gradient(rgba(245,245,244,0.065) 1px,transparent 1px) 0 0/22px 22px,
+    #111517;
+  border-color:var(--m-border-strong);
+}
 .motion-task{transition:border-color 160ms ease,box-shadow 160ms ease}
-.motion-task.is-awaiting{border-color:rgba(255,188,66,0.72);box-shadow:0 0 0 1px rgba(255,188,66,0.22)}
-.motion-readings{font-size:13.5px;color:#bac8c7;font-variant-numeric:tabular-nums;margin-bottom:8px}
-.motion-readings b{display:block;font-size:clamp(19px,2vw,24px);color:#fff;line-height:1.2}
-.motion-readings span:last-child{color:#89f0bd;background:#1a342b;border:1px solid rgba(137,240,189,0.28);border-radius:999px;padding:4px 12px;font-weight:600;font-size:13px}
-.motion-readings span.red:last-child{color:#ffaaa2;background:#3d2322;border-color:rgba(255,117,109,0.34)}
-.motion svg{display:block;width:100%;height:auto;text-anchor:middle}
+.motion-task.is-awaiting{
+  border-color:rgba(255,188,66,0.72);
+  box-shadow:0 0 0 1px rgba(255,188,66,0.22);
+}
+
+/* Readings strip */
+.motion-readings{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px 14px;
+  flex-wrap:wrap;
+  font-size:13px;
+  color:#bac8c7;
+  font-variant-numeric:tabular-nums;
+  margin-bottom:8px;
+}
+.motion-readings b{display:block;font-size:clamp(18px,1.9vw,23px);color:#fff;line-height:1.18}
+.motion-readings span:last-child{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  color:var(--m-mint);
+  background:#172f27;
+  border:1px solid rgba(137,240,189,0.28);
+  border-radius:999px;
+  padding:4px 12px;
+  font-weight:600;
+  font-size:12.5px;
+}
+.motion-readings span:last-child::before{
+  content:"";
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--m-amber);
+  flex-shrink:0;
+}
+.motion-readings span.red:last-child{
+  color:#ffaaa2;
+  background:#3a2120;
+  border-color:rgba(255,117,109,0.34);
+}
+.motion-readings span.red:last-child::before{background:#ff756d}
+
+/* Graphics (scoped strictly to road/trace so header and TurnPanel icons keep intrinsic sizes) */
+.motion .road,.motion .trace{display:block;width:100%;height:auto;text-anchor:middle}
+.motion .brand-mark{display:block;width:22px;height:19px;fill:var(--m-mint);flex-shrink:0}
 .motion .road{border-radius:12px;overflow:hidden}
 .motion text{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#cfdbdc}
 .motion .road-label{font-size:14.5px;font-weight:500;font-variant-numeric:tabular-nums;fill:#bccac9}
 .motion .axis-title{font-size:15px;font-weight:600;fill:#e9eeed}
 .motion .axis-tick{font-size:15px;font-weight:500;font-variant-numeric:tabular-nums;fill:#c5d2d3}
 .motion .milestone-label{font-size:16px;font-weight:700;fill:#f5f5f4}
-.motion .pred-label-text{font-size:13px;font-weight:700;fill:#ffbc42;text-anchor:middle}
-.motion .trace{margin:14px 0 6px;border-top:1px solid #2b3237;padding-top:12px}
+.motion .pred-label-text{font-size:13px;font-weight:700;fill:var(--m-amber);text-anchor:middle}
+.motion .trace{margin:10px 0 6px;border-top:1px solid rgba(245,245,244,0.08);padding-top:10px}
 
 /* Trace legend & sketch note */
-.trace-legend{display:flex;align-items:center;justify-content:flex-start;gap:8px 18px;flex-wrap:wrap;margin:2px 0 6px;font-size:13px;color:#cdd7d8}
+.trace-legend{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:6px 16px;
+  flex-wrap:wrap;
+  margin:2px 0 4px;
+  font-size:13px;
+  color:#cdd7d8;
+}
 .legend-item{display:inline-flex;align-items:center;gap:8px}
 .legend-mobile{display:none}
 .swatch{display:inline-block;flex-shrink:0}
-.swatch-actual{width:22px;height:4px;border-radius:999px;background:#89f0bd}
-.swatch-pred{width:22px;height:0;border-top:3px dashed #ffbc42}
-.swatch-pred-flat{width:24px;height:10px;border-radius:2px;border-top:3px dashed #ffbc42;border-bottom:3px dashed #ffbc42;background:linear-gradient(to bottom,transparent 2px,#89f0bd 2px,#89f0bd 5px,transparent 5px)}
-.sketch-note{margin:0 0 10px;font-size:12.5px;color:#a8b5b7;line-height:1.4}
+.swatch-actual{width:22px;height:4px;border-radius:999px;background:var(--m-mint)}
+.swatch-pred{width:22px;height:0;border-top:3px dashed var(--m-amber)}
+.swatch-pred-flat{
+  width:24px;
+  height:10px;
+  border-radius:2px;
+  border-top:3px dashed var(--m-amber);
+  border-bottom:3px dashed var(--m-amber);
+  background:linear-gradient(to bottom,transparent 2px,var(--m-mint) 2px,var(--m-mint) 5px,transparent 5px);
+}
+.sketch-note{margin:2px 0 6px;font-size:12.5px;color:#a8b5b7;line-height:1.4}
 
-.motion h2{font-size:22px;letter-spacing:-0.025em;line-height:1.25;margin:10px 0 8px}
-.motion-task p{color:#c1ccce;font-size:14.5px;margin:8px 0}
+/* Guided dock: normal flow directly below the graph, Reset inline with transport controls */
+.guide-dock{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px 10px;
+  margin-top:10px;
+  padding-top:10px;
+  border-top:1px solid rgba(245,245,244,0.09);
+  min-width:0;
+}
+.guide-dock .guide{display:contents}
+.guide-dock .guide > p[role="status"]{
+  order:1;
+  flex:1 0 100%;
+  margin:0;
+  font-size:13.5px;
+  font-weight:600;
+  color:#e6edec;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+.guide-dock .guide > .turn-panel{
+  order:1;
+  flex:1 0 100%;
+  min-width:0;
+  padding:12px 14px;
+}
+.guide-dock .guide > .ride-buttons{
+  order:2;
+  flex:0 1 auto;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  margin-top:0;
+}
+.guide-dock > .btn-reset{
+  order:2;
+  margin-left:auto;
+  background:transparent;
+  color:#d8e1e0;
+}
+.guide-dock > .checks-toggle{
+  display:none;
+  order:3;
+  align-items:center;
+  gap:6px;
+  background:rgba(245,245,244,0.04);
+  border-color:var(--m-border-strong);
+  color:#d4dfdf;
+  font-size:13px;
+  min-height:40px;
+  padding:6px 12px;
+}
+.guide-dock .guide > p:not([role="status"]){
+  order:4;
+  flex:1 0 100%;
+  margin:0;
+  padding:6px 10px;
+  border-radius:10px;
+  background:rgba(245,245,244,0.04);
+  border:1px solid rgba(245,245,244,0.07);
+  font-size:13.5px;
+  color:#dce5e4;
+  line-height:1.45;
+  overflow-wrap:anywhere;
+}
+.guide-dock .guide > small{
+  order:5;
+  flex:1 0 100%;
+  font-size:12px;
+  color:#a8b6b5;
+  overflow-wrap:anywhere;
+}
+.guide-hint{
+  order:6;
+  flex:1 0 100%;
+  margin:0;
+  font-size:12.5px;
+  color:#a8b7b6;
+  line-height:1.38;
+  overflow-wrap:anywhere;
+}
+
+/* Task panel */
+.motion h2{font-size:21px;letter-spacing:-0.025em;line-height:1.25;margin:8px 0 6px}
+.motion-task p{color:#c4cfcf;font-size:14.5px;margin:7px 0;overflow-wrap:anywhere}
 .motion-task small{display:block;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;font-weight:700}
 
-.falls-note{margin:10px 0;padding:10px 12px;border-radius:10px;border-left:3px solid #ffbc42;background:rgba(255,188,66,0.08);color:#e6dfd0 !important;font-size:13.5px;line-height:1.45}
+.falls-note{
+  margin:10px 0;
+  padding:10px 12px;
+  border-radius:10px;
+  border-left:3px solid var(--m-amber);
+  background:rgba(255,188,66,0.08);
+  color:#e6dfd0 !important;
+  font-size:13.5px;
+  line-height:1.45;
+}
 .motion .falls-note strong{font-size:inherit;letter-spacing:0;color:#ffdf9c}
 
-.compare-summary{display:flex;flex-direction:column;gap:6px;margin:10px 0;padding:10px 12px;border-radius:12px;border:1px solid #30383e;background:#101417;font-size:13.5px;color:#d6dfdf}
+.compare-summary{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  margin:10px 0;
+  padding:10px 12px;
+  border-radius:12px;
+  border:1px solid var(--m-border);
+  background:#101417;
+  font-size:13.5px;
+  color:#d6dfdf;
+}
 .compare-summary div{display:flex;align-items:center;gap:8px}
-.compare-summary b{color:#f5f5f4}
+.compare-summary b{color:var(--m-text)}
 
-.motion button{background:#20262a;border:1px solid #404b51;border-radius:10px;color:inherit;font:600 14.5px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:44px;padding:10px 16px;cursor:pointer;transition:border-color 140ms ease,background-color 140ms ease}
-.motion button:focus-visible,.motion a:focus-visible{outline:3px solid #ffbc42;outline-offset:2px}
-.motion button:hover:enabled{border-color:#89f0bd;background:#262e33}
+/* Buttons & focus */
+.motion button{
+  background:#1f2529;
+  border:1px solid #404b51;
+  border-radius:10px;
+  color:inherit;
+  font:600 14.5px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  min-height:44px;
+  padding:9px 15px;
+  cursor:pointer;
+  transition:border-color 140ms ease,background-color 140ms ease;
+}
+.motion button:focus-visible,.motion a:focus-visible{
+  outline:3px solid var(--m-amber);
+  outline-offset:2px;
+}
+.motion button:hover:enabled{border-color:var(--m-mint);background:#262e33}
 .motion button:disabled{opacity:0.45;cursor:default}
+
+.motion .btn-primary:enabled{
+  background:var(--m-mint);
+  border-color:var(--m-mint);
+  color:#0c1e17;
+}
+.motion .btn-primary:enabled:hover{
+  background:#a5f6cf;
+  border-color:#a5f6cf;
+}
 
 .choice-group{display:flex;flex-direction:column;gap:7px;margin-top:12px}
 .motion-task button{width:100%;text-align:left;margin:0}
 .motion-task button span{margin-right:8px}
 
-.ride-buttons{justify-content:flex-start;margin-top:10px}
-.ride-buttons .btn-primary:enabled{background:#89f0bd;border-color:#89f0bd;color:#0d1f18}
-.ride-buttons .btn-primary:enabled:hover{background:#a5f6cf;border-color:#a5f6cf}
+.ride-buttons{display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap;margin-top:10px}
 .ride-buttons .btn-reset{margin-left:auto;background:transparent}
-.motion .math{font:600 15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#ffbc42;margin:8px 0}
-.voice-lab .practice-link{color:#89f0bd;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.motion .math{font:600 15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--m-amber);margin:8px 0}
+.motion-task .draw-handoff-context{margin:12px 0 8px;color:#e6edec;font-weight:500}
+.feedback-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.motion .draw-handoff-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  padding:10px 16px;
+  border-radius:10px;
+  border:1px solid var(--m-mint);
+  background:var(--m-mint);
+  color:#0c1e17;
+  font:600 14.5px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  text-decoration:none;
+  white-space:nowrap;
+  transition:background-color 140ms ease,border-color 140ms ease;
+}
+.motion .draw-handoff-link:hover:not(.is-disabled){
+  background:#a5f6cf;
+  border-color:#a5f6cf;
+  text-decoration:none;
+}
+.motion .draw-handoff-link.is-disabled{
+  background:rgba(137,240,189,0.1);
+  border-color:rgba(137,240,189,0.28);
+  color:#a8bfb3;
+  cursor:not-allowed;
+}
+.motion-task .feedback-actions button{width:auto;text-align:center;flex:0 0 auto;background:transparent}
+.motion-task .draw-handoff-note{margin:6px 0 0;font-size:12.5px;color:#b7c2c1;line-height:1.4}
+.voice-lab .practice-link{color:var(--m-mint);font-size:15px;text-decoration:underline;text-underline-offset:3px}
 
-@media(max-width:760px){
-  .motion{padding:12px 14px 36px}
-  .motion header{padding-bottom:10px}
-  .motion strong{font-size:21px}
-  .motion-meta{font-size:12.5px;margin-top:12px}
-  .motion h1{font-size:25px;margin:4px 0 12px}
+/* Scoped TurnPanel adjustments for the guided classroom */
+.motion .turn-panel .turn-main{gap:11px;font-size:14px}
+.motion .turn-panel .turn-main strong{font-size:clamp(17px,2.2vw,20px);margin-bottom:2px}
+.motion .turn-panel .turn-icon{width:36px;height:36px}
+.motion .turn-panel .turn-icon svg{width:20px;height:20px;display:block}
+.motion .turn-panel .checks{margin-top:10px;padding-top:9px;gap:5px 14px;font-size:12.5px}
+
+/* Tablet / 768px and 200% zoom: stack task immediately below full-width graph so axes stay crisp */
+@media(max-width:900px){
+  .motion{padding:14px 18px 36px}
   .motion-layout{grid-template-columns:1fr;gap:12px}
-  .motion-stage,.motion-task{padding:14px;border-radius:16px}
-  .motion-readings{font-size:12.5px;margin-bottom:6px}
-  .motion-readings b{font-size:18px}
-  .motion .trace{margin:10px 0 6px;padding-top:10px}
-  /* Sized for >= 12 rendered CSS px at 390 px viewport (332 / 600 = 0.553 scale) */
-  .motion .road-label{font-size:22.5px}
-  .motion .axis-title{font-size:23px}
-  .motion .axis-tick{font-size:23px}
+  .motion .road-label{font-size:16px}
+  .motion .axis-title{font-size:16px}
+  .motion .axis-tick{font-size:16px}
+  .motion .milestone-label{font-size:17px}
+  .choice-group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .motion-task .choice-group button{text-align:center;padding:10px 8px;font-size:14px}
+  .motion-task button span{margin-right:4px}
+}
+
+/* Narrow screens: compact vertical rhythm + disclosure for voice checks */
+@media(max-width:760px){
+  .motion .guide-dock .turn-panel .checks{display:none}
+  .motion .guide-dock.is-checks-open .turn-panel .checks{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:5px 10px;
+  }
+  .guide-dock > .checks-toggle{display:inline-flex}
+}
+
+/* Phone (390×844): keep readings, cyclist, graph, teacher cue, primary action & choices visible together */
+@media(max-width:600px){
+  .motion{padding:10px 12px 28px}
+  .motion-header{padding-bottom:8px;gap:6px 10px}
+  .motion strong{font-size:19px}
+  .motion .brand-mark{width:19px;height:16px}
+  .motion a{font-size:12.5px}
+  .motion .header-pill{padding:4px 9px}
+  .motion-heading{margin:8px 0 10px;padding-left:10px}
+  .motion-meta{font-size:12px}
+  .motion h1{font-size:21px;margin-top:2px}
+  .motion-layout{gap:10px}
+  .motion-stage,.motion-task{padding:11px 12px;border-radius:15px}
+  .motion-readings{font-size:12px;margin-bottom:4px;gap:4px 10px}
+  .motion-readings b{font-size:17px}
+  .motion-readings span:last-child{padding:3px 10px;font-size:12px}
+  .motion .trace{margin:6px 0 4px;padding-top:6px}
+  /* Sized for >= 12 rendered CSS px at 390 px viewport (~340 / 600 = 0.567 scale) */
+  .motion .road-label{font-size:22px}
+  .motion .axis-title{font-size:22.5px}
+  .motion .axis-tick{font-size:22.5px}
   .motion .milestone-label{font-size:24px}
-  /* Hide tiny SVG pill on narrow screens; readable HTML legend conveys sketch direction */
+  /* Hide SVG pill on narrow screens; readable HTML legend conveys sketch direction */
   .motion .pred-label-group{display:none}
   .legend-desktop{display:none}
   .legend-mobile{display:inline}
-  .trace-legend{font-size:13px;gap:6px 14px}
-  .sketch-note{font-size:12.5px;margin-bottom:8px}
-  .motion h2{font-size:20px;margin:6px 0}
-  .motion-task p{margin:6px 0;font-size:14px}
-  .ride-buttons{gap:6px;margin-top:8px}
-  .ride-buttons button{font-size:14px;padding:9px 13px}
-  .choice-group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-  .motion-task .choice-group button{text-align:center;padding:9px 6px;font-size:13.5px}
-  .motion-task button span{margin-right:3px}
+  .trace-legend{font-size:12.5px;gap:4px 12px;margin:2px 0}
+  .sketch-note{font-size:12px;margin:2px 0 4px}
+  .guide-dock{gap:6px 8px;margin-top:6px;padding-top:8px}
+  .guide-dock .guide > p[role="status"]{font-size:13px}
+  .guide-dock .guide > .turn-panel{padding:9px 11px}
+  .motion .turn-panel .turn-main{gap:9px;font-size:13px}
+  .motion .turn-panel .turn-main strong{font-size:16px}
+  .motion .turn-panel .turn-icon{width:32px;height:32px}
+  .motion .turn-panel .turn-icon svg{width:18px;height:18px}
+  .motion button{font-size:13.5px;min-height:42px;padding:8px 12px}
+  .guide-dock .guide > .ride-buttons{gap:6px}
+  .guide-dock > .checks-toggle{min-height:38px;padding:5px 10px;font-size:12.5px}
+  .guide-hint{font-size:12px}
+  .motion h2{font-size:18px;margin:4px 0}
+  .motion-task p{margin:4px 0;font-size:13.5px;line-height:1.4}
+  .choice-group{gap:6px;margin-top:8px}
+  .motion-task .choice-group button{padding:9px 5px;font-size:13px}
+  .motion-task button span{margin-right:2px}
 }
 
 @media(prefers-reduced-motion:reduce){

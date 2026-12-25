@@ -19,7 +19,7 @@ def test_plot(a, b):
     assert ("Both points match" in prompt) == (a == b == 40)
     assert ("Invite one correction" in prompt) == (a != 40 or b != 40)
     assert ("Earlier submission" in prompt) == ((a, b) != (40, 0))
-    assert "bus" in main.tutor_prompt(step, None, "Why study motion?")
+    assert "practical everyday example" in main.tutor_prompt(step, None, "Why study motion?")
 
 
 @pytest.mark.parametrize("query", [
