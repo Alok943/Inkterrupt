@@ -32,6 +32,7 @@ Run `node tests/guided.cjs` with Chrome, Playwright and the local server running
 This accelerates narration and simulates denied mic access. For live benchmarking,
 append a synthetic 24 kHz mono signed 16-bit little-endian raw PCM file path
 and repeat count. The live option sends the synthetic question to Sarvam.
+For startup, quiet turns and fresh sessions, see the [guided benchmark](docs/guided-benchmark.md).
 See [Step 04](ANTIGRAVITY_STEP_04.md) for the classroom design brief.
 
 ## Local voice lab
@@ -65,7 +66,11 @@ estimates the gap from the last locally detected speech frame to scheduled outpu
 See [voice measurements and reproduction](docs/voice-benchmark.md).
 
 This loopback prototype has a simple energy gate. Noise and acknowledgements can
-cancel speech. Answers are independent and ungraded. No durable learning history.
+cancel speech. Until the first reply audio is sent, the server can join consecutive
+transcripts within four seconds of transcript activity (500 characters combined).
+Unrelated questions can merge in this window. The voice lab Interrupt button
+discards the held question immediately. This is temporary speech repair only.
+There is no durable learning history.
 
 ### Optional HTTP speech transport
 
