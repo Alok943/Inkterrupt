@@ -76,6 +76,14 @@ export function openSession(voice:string, view:View, snapshot?:{at:number,predic
     cue('thinking')
     timer=window.setTimeout(()=>view.cue('thinking','Taking longer than usual. You can interrupt and try again.'),6000)
   }
+  // Confirm a completed reply only after the final scheduled source has drained.
+  function drained(){
+    if(snapshot && measured && socket?.readyState===WebSocket.OPEN){
+      socket.send(JSON.stringify({type:'playback.done',turn}))
+    }
+    response=false
+    listen()
+  }
   function play(data:string){
     const samples=new Int16Array(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer)
     const buffer=context.createBuffer(1,samples.length,24000)
@@ -89,7 +97,7 @@ export function openSession(voice:string, view:View, snapshot?:{at:number,predic
       if(waiting){
         // Avoid changing speakers between closely spaced network packets.
         timer=window.setTimeout(()=>cue('thinking','Waiting for the rest of the audio…'),650)
-      }else {response=false;listen()}
+      }else drained()
     }
     until=Math.max(context.currentTime,until)
     node.start(until)
@@ -200,7 +208,7 @@ export function openSession(voice:string, view:View, snapshot?:{at:number,predic
           if(type==='complete'){
             waiting=false
             if(!measured){silence();cue('retry','No audible reply received. Ask again or restart.')}
-            else if(!playing.size){response=false;listen()}
+            else if(!playing.size) drained()
           }
         }catch{end('Could not play the teacher response. Restart the session.')}
       }

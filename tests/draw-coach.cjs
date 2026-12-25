@@ -46,9 +46,11 @@ async function run(){
       assert.equal(await page.locator('[data-mark=focus]').getAttribute('y2'),index===0?'80':'40')
       assert.equal(await page.locator('[data-mark=matched]').count(),1)
       console.log(await page.locator('.coach-transcript').innerText())
+      if(!live) assert.equal(await page.evaluate(()=>sockets.at(-1).played),undefined)
       if(live||index===1){
         await page.locator('[data-phase=listen]').waitFor()
         assert.equal(await page.locator('.coach-segment').count(),0)
+        if(!live) assert.equal(await page.evaluate(()=>sockets.at(-1).played),1)
       }
     }
     await point(0,40)
@@ -59,6 +61,17 @@ async function run(){
     await ask()
     assert.ok(await page.evaluate(()=>getTrack().paused))
     await speak(0)
+    if(live&&process.argv[4]){
+      // Optional follow-up about the same line in the first session.
+      const pcm=fs.readFileSync(process.argv[4]).toString('base64')
+      await page.evaluate(b64=>{
+        const data=new Int16Array(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)).buffer)
+        window.speak(Float32Array.from(data,n=>n/32768),24000,data.length/24000)
+      },pcm)
+      await page.locator('[data-phase=speaking]').waitFor()
+      await page.locator('[data-phase=listen]').waitFor()
+      console.log('Follow-up',await page.locator('.coach-transcript').innerText())
+    }
     await point(1,40)
     assert.equal(await page.evaluate(()=>mic.readyState),'ended')
     assert.equal(await page.locator('.coach-segment').count(),0)

@@ -14,6 +14,7 @@ from sarvamai.types.realtime_audio_input import RealtimeAudioInput
 
 from .drawing import Drawing, drawing_step
 from .http_voice import stream_reply
+from .turn_memory import TurnMemory
 
 app = FastAPI()
 
@@ -159,7 +160,7 @@ def protect_answer(step, text):
     return text
 
 
-async def answer(client, question, send, *, step="reading-graphs", selected=None, speaker=None):
+async def answer(client, question, send, *, step="reading-graphs", selected=None, speaker=None, history=()):
     start = perf_counter()
 
     async def mark(name):
@@ -172,6 +173,7 @@ async def answer(client, question, send, *, step="reading-graphs", selected=None
             model="sarvam-105b-conversations", stream=True, max_tokens=120,
             messages=[
                 {"role": "system", "content": tutor_prompt(step, selected, question)},
+                *history,
                 {"role": "user", "content": question},
             ],
         )
@@ -263,6 +265,8 @@ async def session(ws, client, stt, step="reading-graphs", revision=1, speaker=No
     turn = 0
     current = None
     lock = asyncio.Lock()
+    memory = TurnMemory()
+    complete_turn = None
     # A pause can split one question into two finals. Hold the unanswered part briefly.
     hold_seconds, hold_chars = 4, 500
     held = None
@@ -280,12 +284,26 @@ async def session(ws, client, stt, step="reading-graphs", revision=1, speaker=No
         return False
 
     async def respond(text, number, target):
+        audio_sent = False
+
         async def send(kind, value):
-            if await emit(kind, value, number) and kind == "audio":
+            nonlocal complete_turn, audio_sent
+            if not await emit(kind, value, number) or number != turn:
+                return
+            if kind == "audio":
+                audio_sent = True
                 release(number)
+            elif kind == "text":
+                memory.append(number, value)
+            elif kind == "complete" and audio_sent:
+                complete_turn = number
+            elif kind == "error":
+                memory.cancel(number)
         try:
             async with asyncio.timeout(95 if os.getenv("INKTERRUPT_HTTP_TTS_MODEL") else 30):
-                await answer(client, text, send, step=step, selected=target, speaker=speaker)
+                history = memory.messages()
+                await answer(client, text, send, step=step, selected=target, speaker=speaker,
+                             **({"history": history} if history else {}))
         except Exception:
             if number == turn:
                 release(number)
@@ -305,6 +323,11 @@ async def session(ws, client, stt, step="reading-graphs", revision=1, speaker=No
                         message = json.loads(control)
                     except ValueError:
                         message = None
+                    if isinstance(message, dict) and message.get("type") == "playback.done":
+                        ack = message.get("turn")
+                        if type(ack) is int and ack == turn == complete_turn:
+                            memory.complete(turn)
+                        continue
                     if isinstance(step, Drawing) or not (isinstance(message, dict) and message.get("type") == "board.select"
                             and type(message.get("board_revision")) is int
                             and message["board_revision"] == revision
@@ -312,6 +335,7 @@ async def session(ws, client, stt, step="reading-graphs", revision=1, speaker=No
                             and message["selected_id"] in SEGMENTS):
                         await emit("invalidSelection")
                         continue
+                    memory.clear()
                     selected = message["selected_id"]
                     held = None
                 elif held:
@@ -320,6 +344,7 @@ async def session(ws, client, stt, step="reading-graphs", revision=1, speaker=No
                         held = None
                     else:
                         held["interrupted"] = True
+                memory.cancel(turn)
                 turn += 1
                 if current:
                     current.cancel()
@@ -352,6 +377,7 @@ async def session(ws, client, stt, step="reading-graphs", revision=1, speaker=No
                 held = None
                 if len(question) <= hold_chars:
                     held = {"turn": number, "text": question, "until": now + hold_seconds, "interrupted": False}
+                memory.begin(number, question)
                 await emit("question", question, number)
                 if number == turn:
                     current = group.create_task(respond(question, number, selected))

@@ -93,6 +93,11 @@ function installFakes({voice,denied=false,live=false}){
     drop(){this.readyState=3;this.onclose?.({code:1011})}
     close(){this.readyState=3}
     send(frame){
+      if(typeof frame==='string'&&frame.startsWith('{')){
+        const control=JSON.parse(frame)
+        if(control.type==='playback.done') this.played=control.turn
+        return
+      }
       if(frame==='interrupt'||frame==='cancel'){this.turn++;this.emit('stopped');return}
       const pcm=new Int16Array(frame)
       if(Math.sqrt(pcm.reduce((sum,v)=>sum+v*v,0)/pcm.length)>200){this.loud=true;this.quiet=0;return}
