@@ -52,11 +52,13 @@ export function useGuide(ride:Ride,dispatch:Dispatch<Action>,reduced:boolean,ans
     function hide(){
       if(document.hidden){pause();close()}
     }
+    // Back can restore this page with the ride intact, so keep the matching clip and position.
+    function leave(){pause();close()}
     document.addEventListener('visibilitychange',hide)
-    window.addEventListener('pagehide',reset)
+    window.addEventListener('pagehide',leave)
     return ()=>{
       document.removeEventListener('visibilitychange',hide)
-      window.removeEventListener('pagehide',reset)
+      window.removeEventListener('pagehide',leave)
       reset()
     }
   },[])
