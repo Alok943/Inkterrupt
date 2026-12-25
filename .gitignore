@@ -13,3 +13,16 @@ coverage/
 .sarvam-output/
 *.tsbuildinfo
 /apps/web/public/narration/
+
+# Private development notes and agent instructions
+AGENTS.md
+CLAUDE.md
+ANTIGRAVITY.md
+/ANTIGRAVITY_STEP_*.md
+/CLAUDE_STEP_*.md
+/HANDOFF.md
+/docs/document-ai.md
+/docs/motion-p0.md
+/docs/technical-spec.md
+/docs/language-lessons.md
+/docs/private/

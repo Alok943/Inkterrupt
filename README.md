@@ -43,8 +43,6 @@ An offline PyMuPDF tool is being tested on NCERT Class 9 Science chapters. It ex
 
 The PDFs and extracted passages stay outside Git. The live tutor does not yet search these chapters or cite textbook pages. This workflow uses local PDF processing and makes no Sarvam Document AI calls.
 
-The [Document AI implementation guide](docs/document-ai.md) covers selective OCR, page review, recovery from failed jobs and the planned citation workflow.
-
 ## Browser checks
 
 For the browser regression test, install Chrome and Playwright (`npm install --no-save --package-lock=false playwright` in the repository root). After building, run `node tests/practice-languages.cjs`. This starts a temporary local server and checks both 360 px and 1280 px layouts.
@@ -52,8 +50,6 @@ For the browser regression test, install Chrome and Playwright (`npm install --n
 ## Class 9 Science · Motion
 
 Inkterrupt is for Classes 9–12. The first lesson uses a distance–time graph.
-The Graphite + Studio [classroom preview](ANTIGRAVITY_STEP_02.md) is simulated.
-See the [classroom review](ANTIGRAVITY_STEP_02B.md) for remaining UI work.
 The live voice lab reuses the distance–time graph and opens on Reading graphs.
 Choose Mohit, Kalpit, Ishita or Ritu and play a local AI voice sample before
 starting the microphone. End the session to switch voices. Reload resets to Mohit.
@@ -80,7 +76,6 @@ This accelerates narration and simulates denied mic access. For live benchmarkin
 append a synthetic 24 kHz mono signed 16-bit little-endian raw PCM file path
 and repeat count. The live option sends the synthetic question to Sarvam.
 For startup, quiet turns and fresh sessions, see the [guided benchmark](docs/guided-benchmark.md).
-See [Step 04](ANTIGRAVITY_STEP_04.md) for the classroom design brief.
 
 ## Local voice lab
 
