@@ -22,3 +22,5 @@ def test_visible_only():
     assert "Do not reveal" in prompt("at=200")
     assert "60 m" in prompt("at=230&prediction=Falls")
     assert "90 to 120" in prompt("at=400&prediction=Stays+flat")
+    assert "Falls" not in prompt("at=230&prediction=Falls")
+    assert "negative" in prompt("at=230&prediction=Falls")

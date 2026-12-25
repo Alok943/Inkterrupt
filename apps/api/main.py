@@ -75,12 +75,16 @@ def tutor_prompt(step, selected):
         if t == 20 and not guess:
             task = "The cyclist will wait 20 seconds. Ask about wheel motion. Do not reveal the line direction or speed."
         elif guess:
-            task = f"Student predicted: {guess}. Cyclist stopped at 20 s. Distinguish total from extra distance."
+            slope = {"Falls": "negative", "Rises": "positive", "Stays flat": "zero"}[guess]
+            task = (
+                f"Predicted graph slope (hypothesis only): {slope}. "
+                "Actual: साइकिल बीस सेकंड पर लाल बत्ती के कारण रुकी। अतिरिक्त दूरी शून्य है, कुल दूरी साठ मीटर है।"
+            )
             if t == 40:
                 task += " New cyclist: 90 to 120 metres in 10 seconds. Hint without giving the speed."
         return (
-            "Teach Class 9 in spoken Hinglish with Devanagari Hindi. Answer directly in under 25 words. "
-            "No greetings, filler, markdown or labels. Use only the visible distance-time graph. "
+            "Class 9 bicycle ride. Answer directly in spoken Hinglish, Devanagari Hindi, under 20 words. "
+            "No greetings, assumptions or filler. Visible distance-time graph only. "
             f"Clock {t:g} s, cumulative distance {min(t*3, 60):g} m, starting at zero. " + task
         )
     return (
