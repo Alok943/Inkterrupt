@@ -15,10 +15,11 @@ export function distance(seconds:number){
   return finish.d
 }
 
-type Action={type:'play'|'pause'|'reset'|'step'} | {type:'tick',elapsed:number} | {type:'predict',choice:Prediction}
+export type Action={type:'sync',seconds:number} | {type:'play'|'pause'|'reset'|'step'} | {type:'tick',elapsed:number} | {type:'predict',choice:Prediction}
 export function advance(ride:Ride,action:Action):Ride{
   const limit=ride.prediction?depart.t:stop.t
   switch(action.type){
+    case 'sync': return {...ride,seconds:Math.min(limit,Math.max(ride.seconds,action.seconds))}
     case 'reset': return initial
     case 'pause': return {...ride,running:false}
     case 'predict':

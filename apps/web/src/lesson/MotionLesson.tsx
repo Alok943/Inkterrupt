@@ -1,3 +1,4 @@
+import {useGuide} from './useGuide'
 import {useEffect,useReducer,useRef,useState} from 'react'
 import {advance,challenge,correctSpeed,depart,distance,initial,predictions,stop,type Prediction} from './motion'
 
@@ -183,11 +184,12 @@ function Trace({t,prediction}:{t:number,prediction:Prediction|null}){
   </svg>
 }
 
-export function MotionLesson(){
+export function MotionLesson({guided=false}:{guided?:boolean}){
   const [ride,dispatch]=useReducer(advance,initial)
   const [answer,setAnswer]=useState<number|null>(null)
   const [reduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
   const {seconds:t,running,prediction}=ride
+  const guide=useGuide(ride,dispatch,reduced)
   const predict=t===stop.t&&!prediction
   const done=t===depart.t
   const phase: Phase = done && answer !== null
@@ -263,6 +265,7 @@ export function MotionLesson(){
   },[phase,reduced])
 
   const handleReset = () => {
+    guide.reset()
     resetFocusPendingRef.current = true
     dispatch({type:'reset'})
     setAnswer(null)
@@ -295,15 +298,15 @@ export function MotionLesson(){
         : 'Paused mid-test. Select Resume or +5 seconds to continue to 40 s.'
 
   return <main className="motion">
-    <header><strong>inkterrupt<span>.</span></strong><a href="/">Voice lab ↗</a></header>
-    <div className="motion-meta">Class 9 Science · Motion · Local silent exercise</div>
+    <header><strong>inkterrupt<span>.</span></strong><a href={guided?'/?lesson=motion':'/?lesson=guided'}>{guided?'Silent practice':'Learn with Mohit'}</a><a href="/">Voice lab ↗</a></header>
+    <div className="motion-meta">Class 9 Science · Motion · {guided?'Guided lesson · Mohit':'Local silent exercise'}</div>
     <h1>What happens at the red light?</h1>
     <div className="motion-layout">
       <section className="motion-stage" aria-label="Cyclist and distance–time graph">
         <div className="motion-readings">
           <span>Time <b>{t.toFixed(1)} s</b></span>
           <span>Distance <b>{distance(t).toFixed(1)} m</b></span>
-          <span className={t>=stop.t?'red':''}>{t>=stop.t?'Stopped':running?'Riding':t?'Paused':'Ready'}</span>
+          <span className={t>=stop.t?'red':''}>{t>=stop.t?'Stopped':running||guide.playing?'Riding':t?'Paused':'Ready'}</span>
         </div>
         <Road metres={distance(t)} red={t>=stop.t}/>
         <Trace t={t} prediction={prediction}/>
@@ -321,7 +324,7 @@ export function MotionLesson(){
         {prediction && <p className="sketch-note">
           Dashed line sketches direction from A toward 40 s, not a numerical answer.
         </p>}
-        <div className="ride-buttons">
+        {guided?guide.controls:<div className="ride-buttons">
           {!reduced && !predict && !done && <button
             ref={primaryBtnRef}
             className="btn-primary"
@@ -338,16 +341,17 @@ export function MotionLesson(){
             +5 seconds
           </button>}
           <button className="btn-reset" onClick={handleReset}>Reset</button>
-        </div>
+        </div>}
+        {guided&&<button className="btn-reset" onClick={handleReset}>Reset</button>}
       </section>
       <section className={`motion-task${predict?' is-awaiting':''}`}>
         <div aria-live="polite">
           <small>{done?'03 / Try a new case':t>=stop.t?'02 / Predict':'01 / Observe'}</small>
-          {t<stop.t&&<><h2>Watch the two views.</h2><p>Follow the cyclist and the amber dot. The ride stops at the red light (20 s, 60 m).</p><p>{observeGuidance}</p></>}
+          {t<stop.t&&<><h2>Watch the two views.</h2><p>Follow the cyclist and the amber dot. The ride stops at the red light (20 s, 60 m).</p>{!guided&&<p>{observeGuidance}</p>}</>}
           {predict&&<><h2>Your turn</h2><p>The cyclist waits here for 20 seconds. Which direction will the distance line take next?</p></>}
           {prediction&&!done&&<>
             <h2>You chose “{prediction}”.</h2>
-            <p>{testGuidance}</p>
+            <p>{guided?'Compare the dashed sketch with the solid line.':testGuidance}</p>
           </>}
           {done&&<><h2>{prediction==='Stays flat'?'Prediction matched.':'Compare your prediction.'}</h2>
             <div className="compare-summary">
@@ -368,7 +372,8 @@ export function MotionLesson(){
           {predictions.map((label,i)=><button
             key={label}
             ref={i===0?firstPredictBtnRef:undefined}
-            onClick={()=>dispatch({type:'predict',choice:label})}
+            disabled={guided&&guide.live}
+            onClick={()=>{dispatch({type:'predict',choice:label});if(guided) guide.start('test')}}
           >
             <span aria-hidden="true">{['↗','→','↘'][i]}</span> {label}</button>)}
         </div>}
@@ -376,7 +381,8 @@ export function MotionLesson(){
           {[0,3,12].map((n,i)=><button
             key={n}
             ref={i===0?firstAnswerBtnRef:undefined}
-            onClick={()=>setAnswer(n)}
+            disabled={guided&&guide.live}
+            onClick={()=>{setAnswer(n);if(guided) guide.start(n===correctSpeed?'correct':n===0?'zero':'total')}}
           >{n} m/s</button>)}
         </div>}
         {done&&answer!==null&&<div role="status"><h2>{answer===correctSpeed?'Correct on the new case.':'You chose '+answer+' m/s.'}</h2>

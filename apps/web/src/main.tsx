@@ -103,6 +103,7 @@ function Lab(){
       </div>
       <h1>Read a distance–time graph.</h1>
       <p>Class 9 Science · Motion · Hinglish</p>
+      {!active && <a className="practice-link" href="?lesson=guided">Learn with Mohit · Guided ride →</a>}
       {!active && <a className="practice-link" href="?lesson=motion">Try the cyclist experiment · No microphone needed →</a>}
       {!active && <p>Try the teacher’s voice below. Start the microphone to connect, then select AB and ask “Yahaan distance kyun nahi badh raha?”</p>}
       {!active && voice && <fieldset className="teacher-picker">
@@ -146,4 +147,7 @@ function Lab(){
     </details></>}
   </main>
 }
-createRoot(document.getElementById('root')!).render(new URLSearchParams(location.search).get('lesson')==='motion'?<MotionLesson/>:<Lab/>)
+const lesson=new URLSearchParams(location.search).get('lesson')
+createRoot(document.getElementById('root')!).render(
+  lesson==='motion'||lesson==='guided'?<MotionLesson guided={lesson==='guided'}/>:<Lab/>
+)
