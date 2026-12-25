@@ -12,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from sarvamai import AsyncSarvamAI
 from sarvamai.types.realtime_audio_input import RealtimeAudioInput
 
+from .drawing import Drawing, drawing_step
 from .http_voice import stream_reply
 
 app = FastAPI()
@@ -82,8 +83,7 @@ def guided_step(params):
 
 
 def tutor_prompt(step, selected, question=""):
-    if isinstance(step, tuple):
-        t, guess, choice = step
+    if isinstance(step, (tuple, Drawing)):
         style = (
             "Teach Class 9 motion in warm spoken Hinglish using Devanagari Hindi. "
             "Answer the actual question directly in one or two short sentences. "
@@ -94,6 +94,9 @@ def tutor_prompt(step, selected, question=""):
                 "Start with a vivid everyday example. Why study motion? Imagine predicting "
                 "a bus arrival from speed and distance. Explain why that helps in simple spoken Hinglish."
             )
+        if isinstance(step, Drawing):
+            return step.prompt(question)
+        t, guess, choice = step
         task = "Do not predict what happens next."
         if t == 20 and not guess:
             task = "The cyclist will wait 20 seconds. Ask about wheel motion. Do not reveal the line direction or speed."
@@ -163,6 +166,8 @@ async def answer(client, question, send, *, step="reading-graphs", selected=None
         await send(name, round((perf_counter() - start) * 1000))
 
     async def generate(queue):
+        if isinstance(step, Drawing) and not asks_purpose(question):
+            await send("drawFocus", step.focus(question))
         stream = await client.chat.completions_v2(
             model="sarvam-105b-conversations", stream=True, max_tokens=120,
             messages=[
@@ -186,7 +191,7 @@ async def answer(client, question, send, *, step="reading-graphs", selected=None
                 await mark("firstText")
                 first = False
             phrase += token
-            if isinstance(step, tuple):
+            if isinstance(step, (tuple, Drawing)):
                 # Provider chunks may contain several sentences or split a decimal.
                 sentences = list(re.finditer(r"[।?!]+|\.(?!\d)(?=\s)", phrase))
                 if len(sentences) >= 2:
@@ -208,7 +213,7 @@ async def answer(client, question, send, *, step="reading-graphs", selected=None
     async with asyncio.TaskGroup() as tasks:
         phrases = asyncio.Queue()
         tasks.create_task(generate(phrases))
-        expressive = isinstance(step, tuple) and asks_purpose(question)
+        expressive = isinstance(step, (tuple, Drawing)) and asks_purpose(question)
         expressive_model = os.getenv("INKTERRUPT_EXPRESSIVE_MODEL") if expressive else None
         if model := expressive_model or os.getenv("INKTERRUPT_HTTP_TTS_MODEL"):
             await stream_reply(phrases, send, mark, key(), model,
@@ -300,7 +305,7 @@ async def session(ws, client, stt, step="reading-graphs", revision=1, speaker=No
                         message = json.loads(control)
                     except ValueError:
                         message = None
-                    if not (isinstance(message, dict) and message.get("type") == "board.select"
+                    if isinstance(step, Drawing) or not (isinstance(message, dict) and message.get("type") == "board.select"
                             and type(message.get("board_revision")) is int
                             and message["board_revision"] == revision
                             and isinstance(message.get("selected_id"), str)
@@ -386,7 +391,7 @@ async def websocket(ws: WebSocket):
         await ws.close(code=1008)
         return
     try:
-        step = guided_step(ws.query_params) or step
+        step = drawing_step(ws.query_params) or guided_step(ws.query_params) or step
     except ValueError:
         await ws.close(code=1008)
         return

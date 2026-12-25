@@ -2,7 +2,10 @@ import type {Selection} from './classroom/types'
 import {INITIAL_BOARD_REVISION} from './classroom/motionFixture'
 import {emptyProgress,type Phase,type Progress} from './turns'
 
+import type {Submission} from './lesson/drawRide'
+
 type View = {
+  drawFocus?:(interval:'first'|'second')=>void
   cue:(phase:Phase,notice?:string)=>void
   checks:(value:Progress)=>void
   connected:()=>void
@@ -14,7 +17,7 @@ type View = {
   playbackTime:(ms:number)=>void
 }
 
-export function openSession(voice:string, view:View, snapshot?:{at:number,prediction:string|null,answer:number|null}){
+export function openSession(voice:string, view:View, snapshot?:{at:number,prediction:string|null,answer:number|null}|{plot:Submission,original:Submission}){
   let mic:MediaStream|undefined, socket:WebSocket|undefined, context:AudioContext
   let closed=false, live=false, until=0, turn=-1, pending=0
   let lastSpeech=-1, endpoint=-1, waiting=false, measured=false, response=false
@@ -122,7 +125,10 @@ export function openSession(voice:string, view:View, snapshot?:{at:number,predic
       timer=window.setTimeout(()=>end('Voice connection timed out. Check the network and try again.'),15000)
       failure='Voice connection unavailable. Check the server and try again.'
       const params=new URLSearchParams({voice,revision:String(INITIAL_BOARD_REVISION)})
-      if(snapshot){
+      if(snapshot&&'plot' in snapshot){
+        params.set('plot',snapshot.plot.join(','))
+        params.set('original',snapshot.original.join(','))
+      }else if(snapshot){
         params.set('at',String(snapshot.at))
         if(snapshot.prediction) params.set('prediction',snapshot.prediction)
         if(snapshot.answer!==null) params.set('answer',String(snapshot.answer))
@@ -180,6 +186,7 @@ export function openSession(voice:string, view:View, snapshot?:{at:number,predic
             thinking()
           }
           if(!response || id!==turn) return
+          if(type==='drawFocus'&&(data==='first'||data==='second')) view.drawFocus?.(data)
           if(type==='text'){
             if(!progress.text) update({text:true})
             view.reply(data)
