@@ -31,3 +31,35 @@ body:has(.voice-lab){font:17px/1.5 system-ui;background:#121618;color:#eff2ee}
   .voice-lab article{grid-template-columns:1fr;gap:8px}
   .voice-lab .live-plot{padding:10px}
 }
+.connection{display:flex;align-items:center;gap:9px;color:#c8d0d6;font-size:14px;font-weight:600}
+.connection:before{content:"";width:9px;height:9px;flex:none;border-radius:50%;background:currentColor}
+.connection[data-state=live]{color:#89f0bd}
+.connection[data-state=error]{color:#ffad98}
+.connection[data-state=busy]{color:#ffbc42}
+.live-controls{position:sticky;top:0;z-index:5;background:#121618;padding:10px 0 12px}
+.live-controls .controls{margin-top:12px}
+.turn-panel{--accent:#89f0bd;border:1px solid #35463e;border-radius:16px;background:#171e1c;padding:16px}
+.turn-panel:is([data-phase=thinking],[data-phase=speaking]){--accent:#ffbc42;background:#211e17;border-color:#504128}
+.turn-panel:is([data-phase=opening],[data-phase=linking]){--accent:#ccd8ea;background:#181d24;border-color:#36404f}
+.turn-panel[data-phase=retry]{--accent:#ffad98;background:#261d1a;border-color:#5b3930}
+.turn-main{display:flex;align-items:center;gap:14px;font-size:15px;color:#d6dbdc}
+.turn-main strong{display:block;color:var(--accent);font-size:clamp(19px,3vw,24px);line-height:1.2;margin-bottom:4px}
+.turn-icon{display:grid;place-items:center;border-radius:50%;height:48px;width:48px;flex:none;background:var(--accent);color:#121618;font-weight:700}
+.checks{display:flex;gap:6px 20px;flex-wrap:wrap;margin-top:14px;border-top:1px solid #ffffff24;padding-top:12px;font-size:13px;color:#b8c0c3}
+.checks .passed{color:#89f0bd}
+.sr-only{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.voice-lab summary{cursor:pointer;padding:16px 0;color:#b8c0c3}
+.voice-lab footer{padding:10px 0}
+.voice-lab .live-plot{margin-top:6px}
+.voice-lab .controls{margin-top:16px}
+@media(max-width:560px){
+  .checks{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  .turn-panel{padding:12px}
+  .turn-icon{height:36px;width:36px}
+  .turn-main{gap:10px;font-size:14px}
+  .voice-lab .controls button{padding:12px}
+  .voice-lab header{font-size:24px}
+}
+@media(max-height:600px){.live-controls{position:static}}
+.turn-panel .verified{display:block;margin-top:8px;font:500 13px/1.4 system-ui}
+.voice-lab h1{line-height:1.15}
