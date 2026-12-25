@@ -1,7 +1,9 @@
 """Local Phase 0 transport. Each socket owns one cancellable voice session."""
 import asyncio
 import base64
+import json
 import os
+import re
 from pathlib import Path
 from time import perf_counter
 
@@ -9,6 +11,8 @@ from fastapi import FastAPI, WebSocket
 from fastapi.staticfiles import StaticFiles
 from sarvamai import AsyncSarvamAI
 from sarvamai.types.realtime_audio_input import RealtimeAudioInput
+
+from .http_voice import stream_reply
 
 app = FastAPI()
 
@@ -32,55 +36,124 @@ async def health():
     return {"keyPresent": bool(key())}
 
 
-async def answer(client, question, send):
+# Only these public IDs are selectable. Keep provider IDs on the server.
+VOICES = {
+    "mohit": "mohit_hi_conversational",
+    "kalpit": "kalpit_en_edtech",
+    "ishita": "ishita_hi_edtech",
+    "ritu": "ritu_hi_edtech",
+}
+
+
+@app.get("/api/voices")
+async def voices():
+    return list(VOICES)
+
+
+SEGMENTS = {f"graph.segment.{i}": name for i, name in enumerate(("OA", "AB", "BC"))}
+STEPS = ("reading-graphs", "distance", "at-rest", "practice")
+
+
+def tutor_prompt(step, selected):
+    return (
+        "Teach Class 9 Science in friendly spoken Hinglish. Use Devanagari for Hindi, "
+        "no markdown. Give one short hint and one question, under 25 words. No headings, greetings or labels. "
+        "Distance-time graph (seconds, metres): O(0,0), A(20,60), B(40,60), C(60,120). "
+        "OA and BC both have speed 3 metres per second. AB is horizontal (समतल), never call it just straight or सीधी. During AB distance stays "
+        "60 metres for 20 seconds, so speed is zero. During AB the additional distance is zero. Explicitly distinguish total from additional distance. "
+        "For practice ask for a calculation without giving the result. "
+        "If the reference is ambiguous ask which segment. "
+        f"Step: {step}. Selected segment: {SEGMENTS.get(selected, 'none')}."
+    )
+
+
+def spoken_phrase(text):
+    return re.sub(r"(?i)(?:^|(?<=\s))(?:hint|question|संकेत|सवाल|प्रश्न)\s*[:：]\s*", "", text).strip()
+
+
+async def answer(client, question, send, *, step="reading-graphs", selected=None, speaker=None):
     start = perf_counter()
-    async with client.text_to_speech_streaming.connect(
-        model="bulbul:v4-flash", send_completion_event="true"
-    ) as voice:
-        await voice.configure(target_language_code="hi-IN", speaker="shubh_hi_ecomm",
-                              output_audio_codec="linear16", speech_sample_rate=24000)
+
+    async def mark(name):
+        await send(name, round((perf_counter() - start) * 1000))
+
+    async def generate(queue):
         stream = await client.chat.completions_v2(
             model="sarvam-105b-conversations", stream=True, max_tokens=120,
             messages=[
-                {"role": "system", "content": "Tutor binary search in conversational Hinglish. Use Hindi script for Hindi. Give one brief spoken hint, then ask a question. No markdown."},
+                {"role": "system", "content": tutor_prompt(step, selected)},
                 {"role": "user", "content": question},
             ],
         )
+        phrase = ""
+        first = True
+        async for chunk in stream:
+            if not chunk.choices:
+                continue
+            token = chunk.choices[0].delta.content or ""
+            if not token:
+                continue
+            if first:
+                await mark("firstText")
+                first = False
+            phrase += token
+            if phrase.rstrip().endswith((".", "?", "!", "।")):
+                if cleaned := spoken_phrase(phrase):
+                    await queue.put(cleaned)
+                phrase = ""
+        if first:
+            raise RuntimeError("Empty model response")
+        if cleaned := spoken_phrase(phrase):
+            await queue.put(cleaned)
+        await queue.put(None)
 
-        async def speak():
-            phrase = ""
-            async for chunk in stream:
-                if not chunk.choices:
-                    continue
-                token = chunk.choices[0].delta.content or ""
-                if not token:
-                    continue
-                await send("text", token)
-                phrase += token
-                if phrase.rstrip().endswith((".", "?", "!", "।")):
+    async with asyncio.TaskGroup() as tasks:
+        phrases = asyncio.Queue()
+        tasks.create_task(generate(phrases))
+        if model := os.getenv("INKTERRUPT_HTTP_TTS_MODEL"):
+            await stream_reply(phrases, send, mark, key(), model,
+                               speaker or os.getenv("INKTERRUPT_SPEAKER", "shruti_hi_edtech"))
+            return
+        async with client.text_to_speech_streaming.connect(
+            model="bulbul:v4-flash", send_completion_event="true"
+        ) as voice:
+            await voice.configure(target_language_code="hi-IN", speaker=speaker or os.getenv("INKTERRUPT_SPEAKER", "shubh_hi_ecomm"),
+                                  output_audio_codec="linear16", speech_sample_rate=24000)
+            await mark("voiceReady")
+
+            async def speak():
+                initial = True
+                while (phrase := await phrases.get()) is not None:
+                    if initial:
+                        await mark("firstPhrase")
+                        initial = False
+                    await send("text", phrase + " ")
                     await voice.convert(phrase)
-                    phrase = ""
-            if phrase.strip():
-                await voice.convert(phrase)
-            await voice.flush()
+                if initial:
+                    raise RuntimeError("No speakable text")
+                await voice.flush()
 
-        async with asyncio.TaskGroup() as group:
-            group.create_task(speak())
-            first = True
-            async for packet in voice:
-                if packet.type == "audio":
-                    if first:
-                        await send("firstAudio", round((perf_counter() - start) * 1000))
-                        first = False
-                    await send("audio", packet.data.audio)
-                elif packet.type == "event" and packet.data.event_type == "final":
-                    return
-                elif packet.type == "error":
-                    raise RuntimeError("TTS failed")
-            raise RuntimeError("TTS disconnected")
+            async with asyncio.TaskGroup() as group:
+                group.create_task(speak())
+                first = True
+                async for packet in voice:
+                    if packet.type == "audio" and packet.data.audio:
+                        if first:
+                            await mark("firstAudio")
+                            first = False
+                        await send("audio", packet.data.audio)
+                    elif packet.type == "event" and packet.data.event_type == "final":
+                        if first:
+                            raise RuntimeError("Empty voice response")
+                        await send("complete", True)
+                        return
+                    elif packet.type == "error":
+                        raise RuntimeError("TTS failed")
+                raise RuntimeError("TTS disconnected")
 
 
-async def session(ws, client, stt):
+async def session(ws, client, stt, step="reading-graphs", revision=1, speaker=None):
+    selected = None
     turn = 0
     current = None
     lock = asyncio.Lock()
@@ -90,22 +163,35 @@ async def session(ws, client, stt):
             if expected is None or expected == turn:
                 await ws.send_json({"type": kind, "turn": turn, "data": data})
 
-    async def respond(text, number):
+    async def respond(text, number, target):
         async def send(kind, value):
             await emit(kind, value, number)
         try:
-            async with asyncio.timeout(30):
-                await answer(client, text, send)
+            async with asyncio.timeout(95 if os.getenv("INKTERRUPT_HTTP_TTS_MODEL") else 30):
+                await answer(client, text, send, step=step, selected=target, speaker=speaker)
         except Exception:
             await send("error", "Reply failed. Check model access, voice settings and quota.")
 
     async def receive():
-        nonlocal turn, current
+        nonlocal turn, current, selected
         while True:
             event = await ws.receive()
             if event["type"] == "websocket.disconnect":
                 return
-            if event.get("text") == "interrupt":
+            if control := event.get("text"):
+                if control != "interrupt":
+                    try:
+                        message = json.loads(control)
+                    except ValueError:
+                        message = None
+                    if not (isinstance(message, dict) and message.get("type") == "board.select"
+                            and type(message.get("board_revision")) is int
+                            and message["board_revision"] == revision
+                            and isinstance(message.get("selected_id"), str)
+                            and message["selected_id"] in SEGMENTS):
+                        await emit("invalidSelection")
+                        continue
+                    selected = message["selected_id"]
                 turn += 1
                 if current:
                     current.cancel()
@@ -129,7 +215,7 @@ async def session(ws, client, stt):
                 number = turn
                 await emit("question", event.text, number)
                 if number == turn:
-                    current = group.create_task(respond(event.text, number))
+                    current = group.create_task(respond(event.text, number, selected))
             elif event.event == "error":
                 raise RuntimeError("STT failed")
 
@@ -153,6 +239,18 @@ async def websocket(ws: WebSocket):
         await ws.send_json({"type": "ready"})
         await ws.close()
         return
+    # Each lesson change opens a fresh socket so pending STT finals cannot cross steps.
+    step = ws.query_params.get("step", "reading-graphs")
+    voice_ids = ws.query_params.getlist("voice")
+    if voice_ids and (len(voice_ids) != 1 or voice_ids[0] not in VOICES):
+        await ws.close(code=1008)
+        return
+    speaker = VOICES[voice_ids[0]] if voice_ids else None
+    raw_revision = ws.query_params.get("revision", "1")
+    if (step not in STEPS or not raw_revision.isascii() or not raw_revision.isdecimal()
+            or len(raw_revision) > 9 or int(raw_revision) < 1):
+        await ws.close(code=1008)
+        return
     secret = key()
     if not secret:
         await ws.close(code=4401)
@@ -160,10 +258,11 @@ async def websocket(ws: WebSocket):
     client = AsyncSarvamAI(api_subscription_key=secret)
     try:
         async with client.speech_to_text_realtime_streaming.connect(
-            language_code="hi-IN", model="saaras:v4", mode="codemix",
+            language_code="hi-IN", model="saaras:v4", mode="codemix", stream_type="fast",
+            endpointing="vad", silence_duration_ms="350",
             encoding="linear16", sample_rate="16000",
         ) as stt:
-            await session(ws, client, stt)
+            await session(ws, client, stt, step, int(raw_revision), speaker)
     except Exception:
         if ws.client_state.name == "CONNECTED":
             await ws.close(code=1011)
