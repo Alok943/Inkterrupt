@@ -14,7 +14,7 @@ type View = {
   playbackTime:(ms:number)=>void
 }
 
-export function openSession(voice:string, view:View){
+export function openSession(voice:string, view:View, snapshot?:{at:number,prediction:string|null}){
   let mic:MediaStream|undefined, socket:WebSocket|undefined, context:AudioContext
   let closed=false, live=false, until=0, turn=-1, pending=0
   let lastSpeech=-1, endpoint=-1, waiting=false, measured=false, response=false
@@ -122,6 +122,10 @@ export function openSession(voice:string, view:View){
       timer=window.setTimeout(()=>end('Voice connection timed out. Check the network and try again.'),15000)
       failure='Voice connection unavailable. Check the server and try again.'
       const params=new URLSearchParams({voice,revision:String(INITIAL_BOARD_REVISION)})
+      if(snapshot){
+        params.set('at',String(snapshot.at))
+        if(snapshot.prediction) params.set('prediction',snapshot.prediction)
+      }
       socket=new WebSocket('/ws?'+params)
       socket.onclose=e=>end(e.code===4401?'Missing API key. Configure Sarvam and recheck.':
         'Voice disconnected. Check the server, network and Sarvam access.')

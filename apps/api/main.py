@@ -54,7 +54,35 @@ SEGMENTS = {f"graph.segment.{i}": name for i, name in enumerate(("OA", "AB", "BC
 STEPS = ("reading-graphs", "distance", "at-rest", "practice")
 
 
+def guided_step(params):
+    times = params.getlist("at")
+    guesses = params.getlist("prediction")
+    if not times and not guesses:
+        return None
+    if len(times) != 1 or not re.fullmatch(r"[0-9]{1,3}", times[0]) or len(guesses) > 1:
+        raise ValueError
+    t = int(times[0]) / 10
+    guess = guesses[0] if guesses else None
+    if t > 40 or (guesses and (t < 20 or guess not in ("Rises", "Falls", "Stays flat"))) or (t > 20 and not guesses):
+        raise ValueError
+    return t, guess
+
+
 def tutor_prompt(step, selected):
+    if isinstance(step, tuple):
+        t, guess = step
+        task = "Explain the visible ride only. Do not predict what happens next."
+        if t == 20 and not guess:
+            task = "The cyclist will wait 20 seconds. Ask about wheel motion. Do not reveal the line direction or speed."
+        elif guess:
+            task = f"Student predicted: {guess}. Cyclist stopped at 20 s. Distinguish total from extra distance."
+            if t == 40:
+                task += " New cyclist: 90 to 120 metres in 10 seconds. Hint without giving the speed."
+        return (
+            "Teach Class 9 in spoken Hinglish with Devanagari Hindi. Answer directly in under 25 words. "
+            "No greetings, filler, markdown or labels. Use only the visible distance-time graph. "
+            f"Clock {t:g} s, cumulative distance {min(t*3, 60):g} m, starting at zero. " + task
+        )
     return (
         "Teach Class 9 Science in friendly spoken Hinglish. Use Devanagari for Hindi, "
         "no markdown. Give one short hint and one question, under 25 words. No headings, greetings or labels. "
@@ -249,6 +277,11 @@ async def websocket(ws: WebSocket):
     raw_revision = ws.query_params.get("revision", "1")
     if (step not in STEPS or not raw_revision.isascii() or not raw_revision.isdecimal()
             or len(raw_revision) > 9 or int(raw_revision) < 1):
+        await ws.close(code=1008)
+        return
+    try:
+        step = guided_step(ws.query_params) or step
+    except ValueError:
         await ws.close(code=1008)
         return
     secret = key()
