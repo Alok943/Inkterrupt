@@ -12,6 +12,28 @@ Choose Mohit, Kalpit, Ishita or Ritu and play a local AI voice sample before
 starting the microphone. End the session to switch voices. Reload resets to Mohit.
 The samples are Flash recordings. HTTP synthesis may sound different.
 
+### Guided ride
+
+Open [Learn with Mohit](http://127.0.0.1:8765/?lesson=guided) after building the app.
+The narration files are local. To generate them, set INKTERRUPT_NARRATION_MODEL
+to an expressive Bulbul model available to your account, then run
+`python -m apps.api.prepare_motion` from the project root in the activated environment
+before the web build. This makes seven billable synthesis calls and replaces the local clips.
+Silent practice works without generation.
+
+Start lesson plays prepared Hinglish narration with the mic off. The animation
+uses the audio clock and jumps between checkpoints for reduced motion.
+Choose a prediction at 20 simulated seconds. Ask Mohit freezes the ride and
+opens live voice Q&A using the current graph readings. End Q&A closes the
+microphone and returns to the lesson. Live questions use the voice lab backend.
+Follow the same adult testing and privacy precautions as the voice lab.
+
+Run `node tests/guided.cjs` with Chrome, Playwright and the local server running.
+This accelerates narration and simulates denied mic access. For live benchmarking,
+append a synthetic 24 kHz mono signed 16-bit little-endian raw PCM file path
+and repeat count. The live option sends the synthetic question to Sarvam.
+See [Step 04](ANTIGRAVITY_STEP_04.md) for the classroom design brief.
+
 ## Local voice lab
 
 Use Python 3.11+, uv, and Node 22.12+ with npm. Run from the repository root.
