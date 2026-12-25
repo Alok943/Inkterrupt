@@ -6,6 +6,7 @@ import {openSession} from './session'
 import {TurnPanel,emptyProgress,probeSocket,type Phase} from './turns'
 import './classroom/classroom.css'
 import './style.css'
+import {DrawRide} from './lesson/RideDrawing'
 import {MotionLesson} from './lesson/MotionLesson'
 import './lesson/motion.css'
 
@@ -149,5 +150,6 @@ function Lab(){
 }
 const lesson=new URLSearchParams(location.search).get('lesson')
 createRoot(document.getElementById('root')!).render(
+  lesson==='draw'?<DrawRide/>:
   lesson==='motion'||lesson==='guided'?<MotionLesson guided={lesson==='guided'}/>:<Lab/>
 )
