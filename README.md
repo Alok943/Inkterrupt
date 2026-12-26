@@ -1,12 +1,22 @@
 # Inkterrupt
 
-**If a cyclist stops, does the graph fall to zero?** Draw your answer, check it, and ask the tutor about the exact point you picked. Inkterrupt is an interruptible voice tutor built around a shared graph. Our first lesson covers Class 9 science.
+**Point to the part you don’t understand. Interrupt the tutor. Ask “Yeh kaise hua?”** Inkterrupt lets learners ask questions in Hinglish while they work on a shared board. In the Class 9 motion lesson, draw a cyclist’s journey and ask why the line stays flat when she stops.
 
-[Watch the 38-second demo](docs/inkterrupt-demo.mp4) · [Setup and live voice](#local-voice-lab) · [Voice measurements](docs/guided-benchmark.md)
+[Watch the 38-second demo](docs/inkterrupt-demo.mp4) · [Try the board](#try-the-board-without-a-key) · [Setup and live voice](#local-voice-lab) · [Voice measurements](docs/guided-benchmark.md)
 
 The video shows a local exercise with prepared Hinglish audio. It demonstrates a wrong answer, a language change and a successful retry. Live microphone Q&A is separate.
 
-## Try the exercise without a key
+## 26 December 2026 · From a graph to a shared board
+
+**Available here** — Explore [interactive board components](apps/web/src/studio/visuals) with sample questions and diagrams. Select a step in a process, compare two quantities or follow an equation line by line. The preview runs locally with English and Hindi examples, without a microphone or API key.
+
+**In development** — The voice playground builds a board as the tutor answers. Tap a step to interrupt and ask about it. We also improved follow-up context and buffered speech to reduce audio breaks. In a live trial, speech flowed more smoothly, but some words were mispronounced and board timing still needs work. The live playground is separate from the preview in this repository.
+
+![A three-step cloud formation diagram with Water vapour condenses selected](docs/playground-example.png)
+
+*Scripted example from the development build. The learner can ask about condensation without repeating the whole question.*
+
+## Try the board without a key
 
 Use Node 22.12+ and npm. From the repository root run
 
@@ -15,6 +25,12 @@ npm --prefix apps/web ci
 npm --prefix apps/web run build
 npm --prefix apps/web run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
+
+Open the [board preview](http://127.0.0.1:5173/src/studio/visuals/preview.html). Select **Air cools** in the cloud diagram, then use the arrow keys and Enter to select the next step. Try **Redraw** and **Pause** in the simulator to see how a new explanation appears.
+
+## Try the Class 9 exercise
+
+With the same server running, try the distance–time graph.
 
 1. Open [Draw her ride](http://127.0.0.1:5173/?lesson=draw). Choose **Hear the task** or read the story.
 2. Mark **40 m at 20 s** and **0 m at 40 s**. Choose **Check graph**. The feedback asks what happens to the distance already covered.
@@ -45,7 +61,9 @@ The PDFs and extracted passages stay outside Git. The live tutor does not yet se
 
 ## Browser checks
 
-For the browser regression test, install Chrome and Playwright (`npm install --no-save --package-lock=false playwright` in the repository root). After building, run `node tests/practice-languages.cjs`. This starts a temporary local server and checks both 360 px and 1280 px layouts.
+For the browser checks, install Chrome and Playwright (`npm install --no-save --package-lock=false playwright` in the repository root). After building, run `node tests/practice-languages.cjs`. This starts a temporary local server and checks both 360 px and 1280 px layouts.
+
+Run `node tests/playground-visuals.cjs` to check the board preview at 320, 390, 768 and 1280 px. The test starts its own Vite server and checks keyboard selection, layout, maths formatting and simulated interruptions.
 
 ## Class 9 Science · Motion
 
@@ -89,7 +107,7 @@ uv run pytest -q
 uv run uvicorn apps.api.main:app --host 127.0.0.1 --port 8765
 ```
 
-Open http://127.0.0.1:8765 in Chrome or Edge. Rebuild after web edits.
+Open the [motion voice lab](http://127.0.0.1:8765/) in Chrome or Edge. Rebuild after web edits.
 The local connection check works without an API key. It does not verify account access.
 
 For live sessions get a key at https://indus.sarvam.ai/key-management.
