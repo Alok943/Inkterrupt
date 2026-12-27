@@ -1,0 +1,33 @@
+.guided10 { padding:14px 4%; border-bottom:1px solid var(--line); background:#fffdf6; color:#192f52 }
+.guided10 .g-head,.guided10 .g-buttons,.guided10 form { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:10px 0 }
+.guided10 .g-head { justify-content:space-between; font-size:14px }
+.guided10 p { font:19px/1.45 Georgia,serif; margin:14px 0 }
+.guided10 small { color:#514960 }
+.guided10 button,.guided10 input { padding:10px 15px; min-height:44px; border:1px solid #cabb9d; border-radius:12px; color:#192f52; background:#fff; font:600 15px system-ui; cursor:pointer }
+.guided10 input { flex:1; min-width:0; width:100%; cursor:text; font-weight:400 }
+.guided10 .g-primary,.guided10 button:hover { background:#192f52; color:white }
+.guided10 [role=status] { color:#146449 }
+.guided10 [role=alert] { color:#912911 }
+.live-page.guided-page .live-sheet { min-height:0; padding:12px 5% }
+.live-page.guided-page .live-layout { align-items:start }
+.live-page.guided-page .live-intro { position:sticky; top:14px }
+@media(max-width:850px){
+  .live-page.guided-page .live-intro { position:static }
+  .live-page.guided-page .live-intro h1 { font-size:28px }
+  .live-page.guided-page .live-intro>p { display:none }
+  .live-page.guided-page .live-layout { gap:10px; padding-top:10px }
+  .live-page.guided-page .voice-actions { position:fixed; bottom:0; left:0; right:0; z-index:5; background:#f7f2e5; padding:8px 0 }
+  .live-page.guided-page { padding-bottom:104px }
+  .guided10 p { font-size:17px }
+}
+
+@media(max-width:850px){
+  .guided-page .live-intro .voice-hint:not(:has(button)) { font-size:12px; margin:2px auto }
+  .guided-page .live-intro .talk[data-phase=off] .voice-hint:not(:has(button)) { display:none }
+  .guided-page .live-intro .live-langs,.guided-page .live-intro .live-ask { margin:6px auto }
+  .guided-page .live-intro .talk[data-phase=off] { margin:0; min-height:0 }
+  .guided-page .live-tools:not(:has(button)) { display:none }
+  .guided-page .guided10 { padding:6px 3% 12px }
+  .guided-page .voice-actions button { min-height:42px }
+  .guided-page .guided10 button,.guided-page .guided10 input { scroll-margin-bottom:120px }
+}

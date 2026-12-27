@@ -14,6 +14,8 @@ export type InputState = 'idle'|'holding'|'forwarded'|'submitted'|'confirmed'
 export type Language = 'hinglish'|'en'|'hi'
 
 type View = {
+  dictation?:()=>((spoken:string)=>void)|undefined
+  lesson?:()=>import('./studio/curated/Practice').LessonRef|undefined
   board?:(cue?:BoardCue)=>void
   speaking?:(index:number|null)=>void
   language?:(lang:Language)=>void
@@ -33,7 +35,7 @@ type View = {
   playbackTime:(ms:number)=>void
 }
 
-type TutorOptions = {playground?:boolean,lang?:Language,filterBoard?:boolean,filterFocus?:Focus,filterGuess?:import('./lesson/FilterLab').Guess,topic:'motion'|'open',level?:'6'|'7'|'8'|'9'|'10'|'11'|'12'|'college'}
+type TutorOptions = {initialText?:string,playground?:boolean,lang?:Language,filterBoard?:boolean,filterFocus?:Focus,filterGuess?:import('./lesson/FilterLab').Guess,topic:'motion'|'open',level?:'6'|'7'|'8'|'9'|'10'|'11'|'12'|'college'}
 
 type Snapshot = TutorOptions | {at:number,prediction:string|null,answer:number|null} | {plot:Submission,original:Submission}
 
@@ -87,6 +89,10 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
   const manual=dynamic||!!(snapshot&&'topic' in snapshot&&snapshot.filterBoard)
   let focus:string|null=null
   let quizId:string|null=null
+  let dictate:((spoken:string)=>void)|undefined
+  let spokenAnswer:string|null=null
+  let visible:string[]=[]
+  let enableMic:()=>Promise<boolean>=async()=>false
   let reviewing=false
   function reviewBoard(action:'reveal'|'point'|'clear'|'pause'|'resume'|'interrupt',id?:string){
     if(!dynamic || !reviewing || closed || socket?.readyState!==WebSocket.OPEN)return
@@ -130,9 +136,10 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
     while(cues.length && (done || (cues[0].atSample===undefined
       ? cues[0].offset*80<=played : cues[0].atSample<=sample))){
       const item=cues.shift()!
-      if(boardDirty){quizId=null;boardDirty=false;keepOnDrain=false;view.board?.()}
+      if(boardDirty){visible=[];quizId=null;boardDirty=false;keepOnDrain=false;view.board?.()}
       revealed.push({index:item.index,atSample:item.atSample,offset:item.offset})
       if(item.kind==='quiz')quizId=item.ids[0]
+      else if(item.ids[0])visible.push(item.ids[0])
       ink.start(item,played)
       view.board?.(item)
       reviewBoard('reveal',item.ids[0])
@@ -168,6 +175,16 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
     socket.send(JSON.stringify(answer===undefined
       ? {type:'playground.check',focus:id}
       : {type:'playground.answer',focus:id,answer}))
+    return true
+  }
+  function askText(text:string,more=false){
+    if(!dynamic||spent||!live||closed||held||submitted||socket?.readyState!==WebSocket.OPEN)return false
+    if(!more&&(!text.trim()||text.trim().length>400))return false
+    if(response)interrupt()
+    preserveQuiz=false
+    submitted=true
+    view.input?.('submitted')
+    socket.send(JSON.stringify({type:'playground.ask',text:text.trim(),more,focus,visible,lesson:view.lesson?.()}))
     return true
   }
   function setLanguage(next:Language){
@@ -259,7 +276,7 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
     }
   }
   // Only the shared board uses push-to-talk. Other lessons still stream continuously.
-  function press(){
+  function press(answerId?:string){
     const track=mic?.getAudioTracks()[0]
     if(!manual||spent||held||submitted||!live||closed||!track||socket?.readyState!==WebSocket.OPEN)return false
     if(playing.size||waiting||response)interrupt()
@@ -268,7 +285,9 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
       if(clock.state!=='running')void clock.resume().catch(()=>end('Audio paused. Reconnect to enable playback.'))
     }
     held=true
-    preserveQuiz=!!quizId && (!focus || focus.split(":").slice(0,2).join(":")===quizId.split(":").slice(0,2).join(":"))
+    dictate=view.dictation?.()
+    spokenAnswer=answerId && answerId===quizId ? answerId : null
+    preserveQuiz=!!spokenAnswer
     sent=false
     peak=0
     pressedAt=context.currentTime
@@ -308,7 +327,7 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
       if(rms<.0001)return
       sent=true
       update({mic:true})
-      socket.send(dynamic?JSON.stringify({type:'playground.start',focus:focus??quizId}):'speech_start')
+      socket.send(dynamic?JSON.stringify({type:'playground.start',focus:spokenAnswer??focus,lesson:view.lesson?.(),...(dictate?{dictate:true}:{}),...(visible.length?{visible}:{})}):'speech_start')
     }
     if(socket.bufferedAmount>64000)return end('Network too slow. Reconnect and try again.')
     lastSpeech=data.frameTime
@@ -328,7 +347,7 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
       reveal(true)
       if(boardDirty){
         boardDirty=false
-        if(!keepOnDrain){quizId=null;view.board?.()}
+        if(!keepOnDrain){visible=[];quizId=null;view.board?.()}
         keepOnDrain=false
       }
     }
@@ -418,18 +437,66 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
       }else output=context
       await Promise.all(output===context?[context.resume()]:[context.resume(),output.resume()])
       if(closed) return
-      failure='Microphone unavailable. Allow microphone access and check your input device.'
-      mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}})
-      if(closed){mic.getTracks().forEach(t=>t.stop());return}
-      const track=mic.getAudioTracks()[0]
-      if(manual)track.enabled=false
-      track.onended=()=>end('Microphone disconnected. Reconnect it and start again.')
-      failure='Audio capture could not start. Reload the page and try again.'
-      await context.audioWorklet.addModule('/capture.js?v=3')
-      if(closed) return
-      const capture=new AudioWorkletNode(context,'capture')
-      capture.onprocessorerror=()=>end('Microphone processing failed. Restart the session.')
-      const source=context.createMediaStreamSource(mic)
+      const initialText=dynamic&&snapshot&&'topic' in snapshot?snapshot.initialText:undefined
+      let attach=()=>{}
+      let requesting=false
+      async function prepareMic(){
+        failure='Microphone unavailable. Allow microphone access and check your input device.'
+        mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}})
+        if(closed){mic.getTracks().forEach(t=>t.stop());return}
+        const track=mic.getAudioTracks()[0]
+        if(manual)track.enabled=false
+        track.onended=()=>end('Microphone disconnected. Reconnect it and start again.')
+        failure='Audio capture could not start. Reload the page and try again.'
+        await context.audioWorklet.addModule('/capture.js?v=3')
+        if(closed) return
+        const capture=new AudioWorkletNode(context,'capture')
+        capture.onprocessorerror=()=>end('Microphone processing failed. Restart the session.')
+        const source=context.createMediaStreamSource(mic)
+        capture.port.onmessage=({data})=>{
+          if(closed || !live) return
+          lastFrame=performance.now()
+          if(manual){inputFrame(data);return}
+          if(data.speech){
+            if(!progress.mic) update({mic:true})
+            lastSpeech=data.frameTime
+            if(playing.size || waiting) interrupt(undefined,'interrupt')
+            if(progress.transcript) update({transcript:false,text:false,audio:false})
+            hearing()
+          }
+          if(socket?.readyState===WebSocket.OPEN){
+            if(socket.bufferedAmount>64000) return end('Network too slow. Reconnect and try again.')
+            socket.send(data.frame)
+          }
+        }
+        attach=()=>{
+            source.connect(capture).connect(context.destination)
+            lastFrame=performance.now()
+            captureTimer=window.setInterval(()=>{
+              if(manual&&!held)return
+              if(track.muted || track.readyState==='ended' || performance.now()-lastFrame>5000)
+                end('Microphone input stopped. Check your device and restart.')
+            },2000)
+        }
+      }
+      enableMic=async()=>{
+        if(requesting||closed||mic)return false
+        requesting=true
+        try{
+          await prepareMic()
+          if(closed)return false
+          attach()
+          return true
+        }catch{
+          const failedMic=mic as MediaStream|undefined
+          failedMic?.getTracks().forEach(t=>t.stop())
+          mic=undefined
+          view.cue('retry','Microphone unavailable. You can still type.')
+          return false
+        }finally{requesting=false}
+      }
+      if(!initialText)await prepareMic()
+      if(closed)return
       cue('linking')
       timer=window.setTimeout(()=>end('Voice connection timed out. Check the network and try again.'),15000)
       failure='Voice connection unavailable. Check the server and try again.'
@@ -463,22 +530,6 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
       if(personal) socket.onopen=()=>socket?.send(JSON.stringify({type:'auth','x-sarvam-key':personal}))
       socket.onclose=e=>end(e.code===4401?'Missing API key. Configure Sarvam and recheck.':
         'Voice disconnected. Check the server, network and Sarvam access.')
-      capture.port.onmessage=({data})=>{
-        if(closed || !live) return
-        lastFrame=performance.now()
-        if(manual){inputFrame(data);return}
-        if(data.speech){
-          if(!progress.mic) update({mic:true})
-          lastSpeech=data.frameTime
-          if(playing.size || waiting) interrupt(undefined,'interrupt')
-          if(progress.transcript) update({transcript:false,text:false,audio:false})
-          hearing()
-        }
-        if(socket?.readyState===WebSocket.OPEN){
-          if(socket.bufferedAmount>64000) return end('Network too slow. Reconnect and try again.')
-          socket.send(data.frame)
-        }
-      }
       socket.onmessage=({data:raw})=>{
         if(closed) return
         try{
@@ -499,15 +550,10 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
             // Say so on screen whenever the local server saves conversation text.
             reviewing=data==='recording'
             if(reviewing) document.documentElement.dataset.recording='on'
-            source.connect(capture).connect(context.destination)
-            lastFrame=performance.now()
-            captureTimer=window.setInterval(()=>{
-              if(manual&&!held)return
-              if(track.muted || track.readyState==='ended' || performance.now()-lastFrame>5000)
-                end('Microphone input stopped. Check your device and restart.')
-            },2000)
+            attach()
             view.connected()
             listen()
+            if(initialText)askText(initialText)
             return
           }
           // An older server also answers this way to a progress report it does not know.
@@ -525,11 +571,20 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
           }
           if(manual){
             if(type==='input.error')return end(data)
+            if(type==='input.dictation'){
+              clearTimeout(finalTimer)
+              submitted=false
+              view.input?.('idle')
+              if(typeof data==='string')dictate?.(data)
+              dictate=undefined
+              listen()
+              return
+            }
             if(type==='input.retry'){
               preserveQuiz=false
               clearTimeout(finalTimer)
               submitted=held=false
-              track.enabled=false
+              mic?.getTracks().forEach(t=>{t.enabled=false})
               view.level?.(0)
               view.input?.('idle')
               return cue('retry',data)
@@ -539,7 +594,7 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
               if(!held) return
               held=false
               submitted=true
-              track.enabled=false
+              mic?.getTracks().forEach(t=>{t.enabled=false})
               view.level?.(0)
               view.input?.('submitted')
               cue('hearing','That is the 15 second limit. Answering what you said…')
@@ -579,7 +634,7 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
               keepOnDrain=keep
               // The visible quiz remains clickable for retries. Don't treat every
               // future utterance as a new answer to the same prompt.
-              if(keep)quizId=null
+              spokenAnswer=null
               focus=null
               boardDirty=true
             }
@@ -630,5 +685,5 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
     }
   }
   void start()
-  return {point,check,setLanguage,interrupt,press,release,togglePause,stop:()=>end('Session ended · Microphone off',false)}
+  return {point,check,askText,enableMic,setLanguage,interrupt,press,release,togglePause,stop:()=>end('Session ended · Microphone off',false)}
 }

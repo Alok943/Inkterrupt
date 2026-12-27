@@ -60,6 +60,16 @@ const tones = ['sky', 'lavender', 'mint', 'peach', 'rose', 'gold'] as const
 
 export function SubjectBrowser({grade: initialGrade}: {grade: Grade}){
   const [grade, setGrade] = useState(initialGrade)
+  const [pilots, setPilots] = useState<string[]>([])
+  useEffect(() => {
+    if (grade !== '10') return
+    const controller = new AbortController()
+    fetch('/api/class10/available', {signal: controller.signal})
+      .then(r => r.ok ? r.json() : [])
+      .then(ids => { if (Array.isArray(ids)) setPilots(ids) })
+      .catch(() => {}) // Keep the built-in subject practice available offline.
+    return () => controller.abort()
+  }, [grade])
   const [filter, setFilter] = useState(0)
   const [practice, setPractice] = useState<Practice | null>(null)
   const categories = subjectCatalog[grade]
@@ -106,6 +116,13 @@ export function SubjectBrowser({grade: initialGrade}: {grade: Grade}){
             <span className="night-subject-copy"><strong>{subject.name}</strong><span>{subject.topic}</span></span>
             <span className="night-subject-arrow" aria-hidden="true">→</span>
           </>
+          const pilot=grade==='10'?(subject.name==='Science'?'S10-OPT-01':subject.name==='Mathematics'?'M10-POL-01':null):null
+          if (pilot && pilots.includes(pilot)) return <a key={subject.name} className="night-subject-card" data-tone={tone}
+            href={'?topic=playground&class=10&lang=en&pilot='+pilot}>
+            <span className="night-subject-mark" aria-hidden="true">{subject.mark}</span>
+            <span className="night-subject-copy"><strong>{subject.name}</strong><span>{subject.name==='Science'?'Angles of reflection':'Zeros of a polynomial'}</span></span>
+            <span className="night-subject-arrow" aria-hidden="true">→</span>
+          </a>
           return <button key={subject.name} className="night-subject-card" data-tone={tone} type="button"
                 onClick={() => setPractice(subject)}>{content}</button>
         })}

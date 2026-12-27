@@ -76,3 +76,15 @@ html[data-recording=on] .live-page .live-bar a:last-child { order:2 }
 @media(max-width:640px) {
   html[data-recording=on] .live-page .live-bar::after { order:3; width:100%; text-align:center }
 }
+
+.live-ask,.live-turn { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 }
+.live-ask input { flex:1; min-width:0; padding:12px; border:1px solid #baa98d; border-radius:12px; font:inherit; color:var(--ink); background:#fffdf5 }
+.live-ask button,.live-turn button { padding:10px 15px; border:1px solid #918573; border-radius:12px; font:600 14px system-ui; cursor:pointer; color:var(--accent); background:#fffdf5 }
+.live-ask button,.live-turn button[aria-pressed=true] { color:white; background:var(--accent) }
+.live-ask button:disabled,.live-turn button:disabled { opacity:.55; cursor:default }
+@media(max-width:850px){
+  .live-turn { justify-content:center }
+  .live-page:has(.live-sheet .bv-root) .voice-actions { position:fixed; bottom:0; left:0; right:0; z-index:5; padding:9px 6px max(9px,env(safe-area-inset-bottom)); background:#f7f2e5; box-shadow:0 -2px 12px #25140c15 }
+  .live-page:has(.live-sheet .bv-root) { padding-bottom:110px }
+  .live-sheet .bv-root { scroll-margin-block:24px 120px }
+}

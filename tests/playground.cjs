@@ -110,6 +110,18 @@ async function run(){
       ws.emit('complete',true)
     })
     await p.waitForFunction(()=>events.some(e=>e.type==='playback.done'&&e.turn===ws.turn))
+    // Normal speech must not inherit a pending quiz. The answer mode is one-shot.
+    for(const answer of [false,true]){
+      if(answer)await button('Answer by voice').click()
+      await p.locator('.start-call').focus()
+      await p.keyboard.down('Space')
+      await p.evaluate(()=>speak(Float32Array.from({length:12800},(_,i)=>.014*Math.sin(i/6)),16000,.8))
+      await p.locator('[data-input=forwarded]').waitFor()
+      await p.keyboard.up('Space')
+      assert.equal(await p.evaluate(()=>events.filter(e=>e.type==='playground.start').at(-1).focus),answer?'3:0:0':null)
+      await p.evaluate(()=>ws.emit('input.empty'))
+      await p.locator('[data-input=idle]').waitFor()
+    }
     await button('Smoke').evaluate(el=>{el.click();el.click()})
     assert.equal(await button('Check with tutor').count(),0)
     assert.equal(await p.evaluate(()=>events.filter(e=>e.type==='playground.check').length),1)

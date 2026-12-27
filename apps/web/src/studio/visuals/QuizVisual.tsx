@@ -35,7 +35,7 @@ export function QuizVisual({block, target, disabled, point, check, lang}: QuizVi
       aria-label="Quick check"
     >
       <div className="bv-quiz-head">
-        <span className="bv-quiz-kicker">{hindi?'समझ की जाँच':'Quick check'}</span>
+        <span className="bv-quiz-kicker">{hindi?'अभ्यास · बिना अंक':'Quick check · Ungraded'}</span>
         <p className="bv-quiz-prompt">{prompt.label}</p>
       </div>
       <div className="bv-quiz-options">
@@ -80,7 +80,7 @@ export function QuizVisual({block, target, disabled, point, check, lang}: QuizVi
         <input aria-label={hindi?'अपना उत्तर':'Your answer'} placeholder={hindi?'या उत्तर लिखें…':'Or type your answer…'}
           maxLength={400} value={answer} disabled={disabled} onChange={e=>setAnswer(e.target.value)}/>
         <button type="submit" className="bv-quiz-check" disabled={disabled||!answer.trim()}>{hindi?'भेजें':'Send'}</button>
-        <span className="bv-quiz-hint">{hindi?'बोलने के लिए माइक बटन दबाकर रखें।':'To speak, hold the talk button or hold Space outside the text box.'}</span>
+        <span className="bv-quiz-hint">{hindi?'पहले Answer by voice चुनें, फिर माइक दबाकर रखें।':'Select Answer by voice, then hold the microphone. Hold to talk starts a new question.'}</span>
       </form>}
     </div>
   )

@@ -4,7 +4,7 @@ import type {Phase,Progress} from '../turns'
 import {LimitCard,TurnsLeft,limitOf,type Access} from '../limits'
 
 export type VoiceProps={
-  input:InputState,meter:RefObject<HTMLDivElement|null>,press:()=>boolean,release:()=>void,
+  input:InputState,meter:RefObject<HTMLDivElement|null>,press:(answerId?:string)=>boolean,enableMic?:()=>Promise<void>,answering?:boolean,release:()=>void,
   active:boolean,connected:boolean,ready:boolean,checking:boolean,failed:boolean,status:string,
   notice:string,phase:Phase,progress:Progress,teacher:string,question:string,reply:string,
   access:Access,start:()=>void,stop:()=>void,retry:()=>void
@@ -27,7 +27,7 @@ export function TalkButton(props:VoiceProps){
   const latest=useRef(props)
   latest.current=props
   function begin(key:number|string){
-    if(owner.current!==null||!latest.current.connected)return
+    if(owner.current!==null||!latest.current.connected||latest.current.enableMic)return
     sound.current?.pause()
     if(latest.current.press())owner.current=key
   }
@@ -82,10 +82,10 @@ export function TalkButton(props:VoiceProps){
       <button ref={button} className="start-call" type="button"
         aria-keyshortcuts={connected?'Space':undefined} aria-describedby="talk-help"
         aria-pressed={connected?held:undefined}
-        aria-label={connected?'Hold to talk':active?'Connecting':'Start microphone'}
+        aria-label={connected?(props.enableMic?'Enable microphone':props.answering?'Hold to answer':'Hold to talk'):active?'Connecting':'Start microphone'}
         disabled={!active&&(!props.ready||props.checking)}
         aria-disabled={active&&(!connected||waiting||!!limit)}
-        onClick={()=>{if(!active){sound.current?.pause();props.start()}}}
+        onClick={()=>{if(connected&&props.enableMic){void props.enableMic();return}if(!active){sound.current?.pause();props.start()}}}
         onContextMenu={e=>e.preventDefault()}
         onPointerDown={e=>{
           if(!connected||!e.isPrimary||e.button!==0||waiting)return
@@ -99,8 +99,8 @@ export function TalkButton(props:VoiceProps){
           {[9,16,25,13,20,10,15].map((h,i)=><i key={i} style={{height:'calc(3px + var(--level) * '+h+'px)'}}/>)}
         </span>:<Mic/>}
         {props.checking?'Checking…':!active?'Start microphone':!connected?'Connecting…':
-          held?'Release to send':waiting?'Transcribing…':'Hold to talk'}
-        {connected&&!held&&!waiting&&<kbd>Space</kbd>}
+          props.enableMic?'Enable microphone':held?'Release to send':waiting?'Sending…':props.answering?'Hold to answer':'Hold to talk'}
+        {connected&&!props.enableMic&&!held&&!waiting&&<kbd>Space</kbd>}
       </button>
       {active?<button className="end-call" onClick={props.stop}><span/>End session</button>:
         <button className="test-sound" onClick={()=>{

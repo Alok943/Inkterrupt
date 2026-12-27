@@ -24,8 +24,14 @@ function voiceName(id:string){
   return id.charAt(0).toUpperCase()+id.slice(1)
 }
 
+function levelPilot(){
+  const code=params.get('pilot')
+  return params.get('class')!=='11'&&(code==='S10-OPT-01'||code==='M10-POL-01')?code:undefined
+}
 const levels=['6','7','8','9','10','11','12','college'] as const
 function Lab({open,chemistry=false,board=false,dynamic=false}:{open:boolean,chemistry?:boolean,board?:boolean,dynamic?:boolean}){
+  const control=useRef<import('./studio/curated/Practice').PracticeControl>({})
+  const pilot=levelPilot()
   const [blocks,setBlocks]=useState<BoardCue[]>([])
   const [target,setTarget]=useState<string|null>(null)
   const [speakingIndex,setSpeakingIndex]=useState<number|null>(null)
@@ -116,13 +122,17 @@ function Lab({open,chemistry=false,board=false,dynamic=false}:{open:boolean,chem
     // Free the line once the last free answer has played or failed.
     if(active&&spent&&(phase==='listen'||phase==='retry')) session.current?.stop()
   },[active,spent,phase])
-  function start(){
+  const [textOnly,setTextOnly]=useState(false)
+  function start(initialText?:string){
+    setTextOnly(!!initialText)
     if(dynamic){setBlocks([]);setTarget(null);setSpeakingIndex(null)}
     sample.current?.pause()
     setPhase('opening');note('');checks(emptyProgress)
     setActive(true);fail(false)
     setStatus('Starting session')
     session.current=openSession(voice,{
+      lesson:()=>control.current.ref,
+      dictation:()=>control.current.dictate,
       guide:setGuide,
       board:cue=>{
         if(!cue)setTarget(null)
@@ -145,7 +155,7 @@ function Lab({open,chemistry=false,board=false,dynamic=false}:{open:boolean,chem
         setActive(false);note('');connect(false);fail(error);setStatus(message);setSpeakingIndex(null)
         ask('');say('');metric(0);playback(0);select('')
       }
-    },open?{topic:'open',level,playground:dynamic,lang:dynamic?lang:undefined,filterBoard:board,filterGuess:guess??undefined,filterFocus:focus}:undefined)
+    },open?{topic:'open',level,initialText,playground:dynamic,lang:dynamic?lang:undefined,filterBoard:board,filterGuess:guess??undefined,filterFocus:focus}:undefined)
   }
   function point(object:Focus){
     if(active) session.current?.interrupt(object)
@@ -153,16 +163,19 @@ function Lab({open,chemistry=false,board=false,dynamic=false}:{open:boolean,chem
   }
   // These pages listen continuously, which the public tier does not allow.
   const handsFree=limitOf(access,true)
-  if(dynamic) return <Playground blocks={blocks} target={target} speakingIndex={speakingIndex}
+  if(dynamic) return <Playground pilot={pilot} control={control} blocks={blocks} target={target} speakingIndex={speakingIndex}
     lang={lang} setLang={next=>{setLang(next);session.current?.setLanguage(next)}} grade={level} guide={guide}
     point={id=>{if(session.current?.point(id))setTarget(id)}}
+    askText={(text,more)=>{control.current.pause?.();if(!active&&text){start(text);return true}
+      return session.current?.askText(text,more)??false}}
+    enableMic={textOnly?async()=>{if(await session.current?.enableMic())setTextOnly(false)}:undefined}
     check={(id,answer)=>{if(session.current?.check(id,answer))setTarget(id)}}
     pause={()=>session.current?.togglePause()} interrupt={()=>session.current?.interrupt()}
     active={active} connected={connected}
     ready={ready&&!!voice} checking={checking} failed={failed} status={status} notice={notice}
     phase={phase} progress={progress} teacher={voiceName(voice)} question={question} reply={reply}
-    input={input} meter={meter} press={()=>session.current?.press()??false} release={()=>session.current?.release()}
-    access={access} start={start} stop={()=>session.current?.stop()} retry={check}/>
+    input={input} meter={meter} press={id=>{control.current.pause?.();return session.current?.press(id)??false}} release={()=>session.current?.release()}
+    access={access} start={()=>start()} stop={()=>session.current?.stop()} retry={check}/>
   if(board) return <PointLesson guide={guide} togglePause={()=>session.current?.togglePause()} focus={focus??'sand'} point={point} active={active} connected={connected}
     ready={ready&&!!voice} checking={checking} failed={failed} status={status} notice={notice}
     phase={phase} progress={progress} teacher={voiceName(voice)} question={question} reply={reply}
@@ -220,7 +233,7 @@ function Lab({open,chemistry=false,board=false,dynamic=false}:{open:boolean,chem
         {failed && <div role="alert">{status} <button onClick={check}>Check connection</button></div>}
         {!failed && notice && <div role="status">{notice}</div>}
         {handsFree?<LimitCard limit={handsFree} retry={check}/>:<>
-        <button className="primary" disabled={!ready || !voice} onClick={start}>
+        <button className="primary" disabled={!ready || !voice} onClick={()=>start()}>
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
             <rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4"/>
           </svg>{chemistry?'Ask about the experiment':'Start microphone'}
