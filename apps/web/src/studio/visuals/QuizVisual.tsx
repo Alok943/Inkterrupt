@@ -25,7 +25,6 @@ export function QuizVisual({block, target, disabled, point, check, lang}: QuizVi
   const choices = items.slice(1)
   const shift = lang ? Math.floor(position*choices.length) : 0
   const options = choices.slice(shift).concat(choices.slice(0,shift))
-  const selectedOption = options.find(opt => opt.id !== null && opt.id === target)
 
   return (
     <div
@@ -59,10 +58,10 @@ export function QuizVisual({block, target, disabled, point, check, lang}: QuizVi
               className="bv-node bv-quiz-opt"
               aria-label={opt.label}
               aria-pressed={pressed}
-              disabled={disabled}
+              disabled={disabled || (!!check && pressed)}
               data-cue-id={opt.id}
               onKeyDown={e => moveFocusByArrow(e, 'vertical')}
-              onClick={() => point(pressed ? null : opt.id)}
+              onClick={() => check ? check(opt.id!) : point(pressed ? null : opt.id)}
             >
               <span className="bv-quiz-tag" aria-hidden="true">{tag}</span>
               <span className="bv-node-text">{opt.label}</span>
@@ -71,21 +70,6 @@ export function QuizVisual({block, target, disabled, point, check, lang}: QuizVi
           )
         })}
       </div>
-      {selectedOption?.id && (
-        <div className="bv-quiz-actions">
-          {check && (
-            <button
-              type="button"
-              className="bv-quiz-check"
-              disabled={disabled}
-              onClick={() => check(selectedOption.id!)}
-            >
-              {hindi?'उत्तर जाँचें':'Check with tutor'}
-            </button>
-          )}
-          {!lang&&<span className="bv-quiz-hint">or hold Space to explain why</span>}
-        </div>
-      )}
       {lang&&check&&prompt.id&&<form className="bv-answer" onSubmit={e=>{
         e.preventDefault()
         if(!disabled&&answer.trim()){

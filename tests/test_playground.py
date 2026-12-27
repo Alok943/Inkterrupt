@@ -248,7 +248,7 @@ def test_playground_session(monkeypatch, tmp_path, review):
         assert ws.receive_json()["type"] == "input.retry"
         ws.send_json({"type": "playground.check", "focus": "3:0:1"})
         question = ws.receive_json()
-        assert question["type"] == "question" and question["data"] == main.CHECK_QUESTION
+        assert question["type"] == "question" and question["data"] == "Droplets"
         read_turn(ws)
         ws.send_json({"type": "playground.start", "focus": "fake"})
         assert ws.receive_json()["type"] == "input.error"
@@ -257,10 +257,12 @@ def test_playground_session(monkeypatch, tmp_path, review):
     assert "Clouds form" in prompts[1][-2]["content"]
     # Follow-ups carry the board format reminder. History itself stays plain speech.
     assert REMINDER not in prompts[0][-1]["content"]
-    assert all(m["content"].startswith(REMINDER) for m in (p[-1] for p in prompts[1:]))
+    assert all(m["content"].startswith(REMINDER) for m in (p[-1] for p in prompts[1:3]))
     assert not any("[[" in m["content"] for p in prompts for m in p[1:-1])
     assert '"kind": "quiz"' in prompts[3][-1]["content"] and '"selected": "Droplets"' in prompts[3][-1]["content"]
     assert "quiz question" in prompts[3][0]["content"]
+    assert REMINDER not in prompts[3][-1]["content"]
+    assert "ALWAYS end" not in prompts[3][0]["content"]
     assert spoken[:2] == ["No problem, let us try a different picture.", "Clouds form as moist air cools."]
     assert {v["target_language_code"] for v in voices} == {"hi-IN"}
     assert {v["speaker"] for v in voices} == {"mohit_hi_conversational"}
@@ -369,8 +371,8 @@ def test_english_subject_questions_do_not_hijack_language(question):
 def test_quiz_hint_keeps_options_and_live_language_control(monkeypatch):
     replies = [
         ("Quiz me", ["[[quiz:Which particle has no charge? | Proton | Neutron | Electron]] Choose one."]),
-        (None, ["Protons carry a positive charge inside the nucleus, so try another option from the card."]),
-        (None, ["Exactly right! Neutrons carry no electric charge."]),
+        (None, ["Protons carry a positive charge. [[quiz:Which particle has no charge?|Proton|Neutron]] Which particle has no charge?"]),
+        (None, ["Exactly right! Neutrons carry no electric charge. Which particle has no charge?"]),
         ("चलो अब आगे बढ़ते हैं", ["बहुत बढ़िया, अब परमाणु क्रमांक समझते हैं।"]),
     ]
     connections, voices = [], []
@@ -389,6 +391,7 @@ def test_quiz_hint_keeps_options_and_live_language_control(monkeypatch):
         ws.send_json({"type": "playground.check", "focus": "1:0:1"})
         assert ws.receive_json()["type"] == "question"
         hint_turn = read_turn(ws)
+        assert "Which particle" not in "".join(e["data"] for e in hint_turn if e["type"] == "text")
         assert not [p for p in hint_turn if p["type"] == "playground.cue"]
         ws.send_json({"type": "playback.done", "turn": 2})
 
@@ -396,6 +399,7 @@ def test_quiz_hint_keeps_options_and_live_language_control(monkeypatch):
         ws.send_json({"type": "playground.check", "focus": "1:0:2"})
         assert ws.receive_json()["type"] == "question"
         retry_turn = read_turn(ws)
+        assert "Which particle" not in "".join(e["data"] for e in retry_turn if e["type"] == "text")
         assert not [p for p in retry_turn if p["type"] == "playground.cue"]
         ws.send_json({"type": "playback.done", "turn": 3})
 
@@ -459,3 +463,31 @@ def test_four_sentence_cap_then_typed_answer_and_retry(monkeypatch):
     assert "y equals one" in prompts[1][-1]["content"]
     assert "When x is 0" in prompts[1][-1]["content"]
     assert "pure Hindi" in prompts[2][0]["content"]
+
+
+def test_no_duplicate_closing_prompt_or_feedback_quiz(monkeypatch):
+    replies = [
+        ("Teach me", ["One. Two. Three. [[quiz:Which number?|Two|Three]] Which number?"]),
+        (None, ["Good choice. [[quiz:Which number?|Two|Three]] Which number?"]),
+        ("Continue", ["Four. Five. Six. [[quiz:Which number?|Two|Three]] Which number?"]),
+    ]
+    prompts, spoken = fake_provider(monkeypatch, replies, [], [])
+    with TestClient(main.app) as c, c.websocket_connect(
+            "/ws?topic=open&level=10&playground=1&pushToTalk=1&lang=en",
+            headers={"origin": "http://localhost:8765"}) as ws:
+        assert ws.receive_json()["type"] == "ready"
+        for turn in range(1, 4):
+            if turn == 2:
+                ws.send_json({"type": "playground.check", "focus": "1:0:1"})
+            else:
+                ws.send_json({"type": "playground.start", "focus": None})
+                ws.send_bytes(bytes(1280))
+                ws.send_text("speech_end")
+            events = read_turn(ws, 40)
+            if turn == 2:
+                assert next(e["data"] for e in events if e["type"] == "question") == "Two"
+            cards = [e for e in events if e["type"] == "playground.cue" and e["data"]["kind"] == "quiz"]
+            assert len(cards) == (1 if turn == 1 else 0)
+            ws.send_json({"type": "playback.done", "turn": turn})
+    assert " ".join(spoken).count("Which number?") == 1
+    assert len(prompts) == 3

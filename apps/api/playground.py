@@ -105,7 +105,8 @@ class Board:
     def quiz_option(self, key):
         """True for an answer option of a quiz card, never for its question."""
         item = self.items.get(key) if isinstance(key, str) else None
-        return bool(item and item["kind"] == "quiz" and not key.endswith(":0"))
+        return bool(item and item["kind"] == "quiz" and not key.endswith(":0")
+                    and key.startswith(f"{self.latest}:"))
 
 
 # ---- Safe function plots. The browser has an identical parser in visuals/plotMath.ts.

@@ -99,7 +99,7 @@ async function run(){
     })
     await p.waitForFunction(()=>events.some(e=>e.type==='playback.done'&&e.turn===ws.turn))
     assert.equal(await p.locator('.bv-root').count(),0)
-    // Quiz card + Check with tutor sends playground.check with exact option ID.
+    // One answer click sends playground.check with exact option ID.
     await p.evaluate(()=>{
       ws.turn++
       ws.emit('question','Quiz me')
@@ -110,13 +110,14 @@ async function run(){
       ws.emit('complete',true)
     })
     await p.waitForFunction(()=>events.some(e=>e.type==='playback.done'&&e.turn===ws.turn))
-    await button('Smoke').click()
-    await button('Check with tutor').click()
+    await button('Smoke').evaluate(el=>{el.click();el.click()})
+    assert.equal(await button('Check with tutor').count(),0)
+    assert.equal(await p.evaluate(()=>events.filter(e=>e.type==='playground.check').length),1)
     assert.equal(await p.evaluate(()=>events.find(e=>e.type==='playground.check').focus),'3:0:2')
     // A cue-less wrong-answer hint must keep the QuizVisual on screen so the learner can retry!
     await p.evaluate(()=>{
       ws.turn++
-      ws.emit('question','Is this answer right?')
+      ws.emit('question','Smoke')
       ws.emit('speech.segment',0)
       ws.emit('text','Smoke is solid particles, not water vapour. Try the other option.')
       ws.emit('audio',btoa('AB'.repeat(6000)))
@@ -125,13 +126,23 @@ async function run(){
     await p.waitForFunction(()=>events.some(e=>e.type==='playback.done'&&e.turn===ws.turn))
     assert.equal(await p.locator('[data-bv-kind=quiz]').count(),1)
     await button('Droplets').click()
-    await button('Check with tutor').click()
+    assert.equal(await p.evaluate(()=>events.filter(e=>e.type==='playground.check').length),2)
     assert.equal(await p.evaluate(()=>events.filter(e=>e.type==='playground.check').at(-1).focus),'3:0:1')
+    await p.evaluate(()=>{
+      ws.turn++
+      ws.emit('question','Droplets')
+      ws.emit('speech.segment',0)
+      ws.emit('text','Correct.')
+      ws.emit('audio',btoa('AB'.repeat(6000)))
+      ws.emit('complete',true)
+    })
+    await p.waitForFunction(()=>events.some(e=>e.type==='playback.done'&&e.turn===ws.turn))
     const typed=p.getByRole('textbox',{name:'Your answer'})
     await typed.fill('Water droplets')
     await typed.press('Enter')
     assert.deepEqual(await p.evaluate(()=>events.find(e=>e.type==='playground.answer')),
       {type:'playground.answer',focus:'3:0:0',answer:'Water droplets'})
+    await p.evaluate(()=>ws.emit('input.retry','Try again'))
     // Live language toggle stays active while connected and preserves the board.
     await button('English').click()
     assert.equal(await button('English').getAttribute('aria-pressed'),'true')
@@ -182,7 +193,8 @@ async function run(){
       ws.emit('playground.cue',{kind:'step',labels:['Future ink'],ids:['5:1:0'],offset:36,index:1,atSample:72000})
       ws.emit('audio',btoa('AB'.repeat(96000)))
     })
-    const ink=p.locator('.board-ink').first()
+    const ink=p.locator('.board-ink:has(.ink-art)')
+    await ink.waitFor()
     const progress=()=>ink.evaluate(el=>Number(el.style.getPropertyValue('--ink')))
     await p.waitForFunction(()=>Number(document.querySelector('.board-ink')?.style.getPropertyValue('--ink'))>0.04)
     await button('Pause').click()

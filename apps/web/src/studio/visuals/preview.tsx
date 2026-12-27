@@ -260,7 +260,7 @@ function PreviewApp(){
             </div>
             <div className="pv-sheet">
               <div className="pv-sub" data-fixture="quiz-proton">
-                <p className="pv-caption">Selectable options &amp; Check with tutor</p>
+                <p className="pv-caption">Choose an answer to check it</p>
                 <BoardVisual block={QUIZ_PROTON} target={target} disabled={disabled} point={handlePoint} check={handleCheck}/>
               </div>
             </div>

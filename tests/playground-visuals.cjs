@@ -318,7 +318,7 @@ async function run(){
       await sim.locator('[data-empty-board="true"]').waitFor()
       assert.equal(await sim.locator('.bv-root').count(), 0)
 
-      // 7. Plot & Quiz checks: SVG curve, landmarks, discontinuity split, option selection & Check with tutor.
+      // 7. Plot & Quiz checks: SVG curve, landmarks, discontinuity split, single-click option submission.
       const plotQuad = page.locator('[data-fixture="plot-quadratic"]')
       assert.equal(await plotQuad.locator('.bv-plot-curve').count(), 1)
       const quadD = await plotQuad.locator('.bv-plot-curve').getAttribute('d')
@@ -346,7 +346,7 @@ async function run(){
       await boronBtn.click()
       assert.equal(await boronBtn.getAttribute('aria-pressed'), 'true')
       assert.equal(await page.locator('.pv-status').getAttribute('data-selected-id'), '6:0:2')
-      await quizBox.getByRole('button', {name: 'Check with tutor', exact: true}).click()
+      assert.equal(await quizBox.locator('.bv-quiz-check').count(),0)
       assert.match(await page.locator('.pv-status').innerText(), /check:6:0:2/)
 
       // 8. Edge inputs: empty array, whitespace labels, missing server ID.

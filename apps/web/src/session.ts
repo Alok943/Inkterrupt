@@ -160,7 +160,10 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
   function check(id:string,answer?:string){
     if(!dynamic || spent || !live || closed || held || submitted || socket?.readyState!==WebSocket.OPEN)return false
     if(response)interrupt()
-    focus=id
+    // A tap is a complete answer, never a sticky focus for the next microphone turn.
+    focus=null
+    submitted=true
+    view.input?.('submitted')
     preserveQuiz=true
     socket.send(JSON.stringify(answer===undefined
       ? {type:'playground.check',focus:id}
@@ -523,6 +526,7 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
           if(manual){
             if(type==='input.error')return end(data)
             if(type==='input.retry'){
+              preserveQuiz=false
               clearTimeout(finalTimer)
               submitted=held=false
               track.enabled=false
@@ -573,7 +577,10 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
               const keep=preserveQuiz
               preserveQuiz=false
               keepOnDrain=keep
-              if(!keep)focus=null
+              // The visible quiz remains clickable for retries. Don't treat every
+              // future utterance as a new answer to the same prompt.
+              if(keep)quizId=null
+              focus=null
               boardDirty=true
             }
             view.question(data)

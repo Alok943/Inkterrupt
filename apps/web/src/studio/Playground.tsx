@@ -75,9 +75,10 @@ export function Playground(props:Props){
         </div>
         <div className="live-foot" role="status">{preview?'Example only · Ask any school question to start your own board.':
           !active?'Session ended. Start again for a new board.':
-          current?.kind==='quiz'&&target&&!target.endsWith(':0')?'Selected “'+current.labels[current.ids.indexOf(target)]+'” · Tap Check with tutor or hold Space to explain why.':
+          current?.kind==='quiz'&&target&&!target.endsWith(':0')?'Answered “'+current.labels[current.ids.indexOf(target)]+'”':
           current?.kind==='quiz'?'Choose an option, type your answer or hold the talk button.':
           current?'Pointing to “'+current.labels[current.ids.indexOf(target!)]+'” · Hold to ask about it.':
+          blocks.some(b=>b.kind==='quiz')?'Choose an answer to send it, type your own or hold to speak.':
           blocks.length?'Tap any item to ask about it.':'Listen or interrupt whenever you like.'}</div>
       </section>
     </main>
