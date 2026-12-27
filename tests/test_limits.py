@@ -345,7 +345,8 @@ REAL_ANSWER = main.answer
 
 
 @pytest.mark.parametrize("sentences, spoken", [
-    (["Short one. "] * 100, range(600, 651)),
+    (["Short one. "] * 100, None),
+    (["word " * 42 + "done. "] * 100, range(600, 651)),
     (["word " * 400], range(600, 651)),
 ])
 def test_long_answers_stop_and_use_the_right_key(prod, monkeypatch, sentences, spoken):
@@ -369,7 +370,14 @@ def test_long_answers_stop_and_use_the_right_key(prod, monkeypatch, sentences, s
     meter = limits.Meter("public", "a", "d")
     asyncio.run(REAL_ANSWER(None, "Why is the sky blue?", send, step=None, playground_focus="",
                             secret="visitor", budget=limits.SpeechBudget(meter)))
-    assert sum(map(len, sent)) in spoken
+    if spoken is None:
+        assert sent[:4] == ["Short one."] * 4
+        assert len(sent) == 6 and sent[4]["kind"] == "quiz"
+        assert sent[5] == sent[4]["labels"][0]
+        assert len(pulled) <= 5
+    else:
+        assert sum(map(len, sent)) in spoken
     assert keys == ["visitor"]
     assert len(pulled) < 100  # The model stream stops too.
-    assert limits.store().today("public")["tts"] == sum(map(len, sent))
+    # Only actual narration counts, never the silent quiz metadata.
+    assert limits.store().today("public")["tts"] == sum(len(s) for s in sent if isinstance(s, str))

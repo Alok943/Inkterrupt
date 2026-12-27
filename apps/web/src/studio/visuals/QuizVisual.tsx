@@ -1,3 +1,4 @@
+import {useState} from 'react'
 import type {BoardCue} from './types'
 import {extractItems, moveFocusByArrow} from './helpers'
 
@@ -6,17 +7,24 @@ export type QuizVisualProps = {
   target: string | null
   disabled: boolean
   point: (id: string | null) => void
-  check?: (id: string) => void
+  check?: (id: string, answer?: string) => void
+  lang?: 'en'|'hi'|'hinglish'
 }
 
 const OPTION_TAGS = ['A', 'B', 'C', 'D'] as const
 
-export function QuizVisual({block, target, disabled, point, check}: QuizVisualProps){
+export function QuizVisual({block, target, disabled, point, check, lang}: QuizVisualProps){
+  const [answer,setAnswer]=useState('')
+  // Rotate display order once per mounted live quiz. Keep the server's option IDs.
+  const [position]=useState(()=>Math.random())
+  const hindi=lang==='hi'
   const items = extractItems(block.labels, block.ids)
   if (items.length < 3) return null
 
   const prompt = items[0]
-  const options = items.slice(1)
+  const choices = items.slice(1)
+  const shift = lang ? Math.floor(position*choices.length) : 0
+  const options = choices.slice(shift).concat(choices.slice(0,shift))
   const selectedOption = options.find(opt => opt.id !== null && opt.id === target)
 
   return (
@@ -28,7 +36,7 @@ export function QuizVisual({block, target, disabled, point, check}: QuizVisualPr
       aria-label="Quick check"
     >
       <div className="bv-quiz-head">
-        <span className="bv-quiz-kicker">Quick check</span>
+        <span className="bv-quiz-kicker">{hindi?'समझ की जाँच':'Quick check'}</span>
         <p className="bv-quiz-prompt">{prompt.label}</p>
       </div>
       <div className="bv-quiz-options">
@@ -72,12 +80,24 @@ export function QuizVisual({block, target, disabled, point, check}: QuizVisualPr
               disabled={disabled}
               onClick={() => check(selectedOption.id!)}
             >
-              Check with tutor
+              {hindi?'उत्तर जाँचें':'Check with tutor'}
             </button>
           )}
-          <span className="bv-quiz-hint">or hold Space to explain why</span>
+          {!lang&&<span className="bv-quiz-hint">or hold Space to explain why</span>}
         </div>
       )}
+      {lang&&check&&prompt.id&&<form className="bv-answer" onSubmit={e=>{
+        e.preventDefault()
+        if(!disabled&&answer.trim()){
+          check(prompt.id!,answer.trim())
+          setAnswer('')
+        }
+      }}>
+        <input aria-label={hindi?'अपना उत्तर':'Your answer'} placeholder={hindi?'या उत्तर लिखें…':'Or type your answer…'}
+          maxLength={400} value={answer} disabled={disabled} onChange={e=>setAnswer(e.target.value)}/>
+        <button type="submit" className="bv-quiz-check" disabled={disabled||!answer.trim()}>{hindi?'भेजें':'Send'}</button>
+        <span className="bv-quiz-hint">{hindi?'बोलने के लिए माइक बटन दबाकर रखें।':'To speak, hold the talk button or hold Space outside the text box.'}</span>
+      </form>}
     </div>
   )
 }

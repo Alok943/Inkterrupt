@@ -6,6 +6,8 @@ import re
 
 import httpx
 
+from .playground import ground_sketch
+
 log = logging.getLogger(__name__)
 
 
@@ -123,7 +125,7 @@ async def stream_reply(phrases, send, mark, secret, model, speaker, *, transport
             ahead = asyncio.create_task(prepare())
             try:
                 for cue in cues:
-                    await send("playground.cue", cue)
+                    await send("playground.cue", ground_sketch(cue, text))
                 await send("text", text if first else " " + text)
                 if first:
                     await mark("firstPhrase")

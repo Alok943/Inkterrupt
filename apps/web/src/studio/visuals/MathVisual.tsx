@@ -1,3 +1,4 @@
+import {EquationInk} from './Ink'
 import type {BoardCue} from './types'
 import {extractItems, moveFocusByArrow} from './helpers'
 import {formatMath} from './mathFormat'
@@ -51,6 +52,7 @@ export function MathVisual({block, target, disabled, point}: MathVisualProps){
             onKeyDown={e => moveFocusByArrow(e, 'vertical')}
             onClick={() => point(pressed ? null : item.id)}
           >
+            {block.ink && <EquationInk label={item.label}/>}
             <span className="bv-math-expr">{formatted.nodes}</span>
             {pressed && <span className="bv-selected-dot" aria-hidden="true"/>}
           </button>

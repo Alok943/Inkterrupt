@@ -1,3 +1,4 @@
+import {InkClock} from './studio/visuals/inkClock'
 import {ownKey,type Access} from './limits'
 import {firstSubject,type Guide} from './studio/guide'
 import type {BoardCue} from './studio/visuals/types'
@@ -85,11 +86,13 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
   const dynamic=!!(snapshot&&'topic' in snapshot&&snapshot.playground)
   const manual=dynamic||!!(snapshot&&'topic' in snapshot&&snapshot.filterBoard)
   let focus:string|null=null
+  let quizId:string|null=null
   let reviewing=false
   function reviewBoard(action:'reveal'|'point'|'clear'|'pause'|'resume'|'interrupt',id?:string){
     if(!dynamic || !reviewing || closed || socket?.readyState!==WebSocket.OPEN)return
     socket.send(JSON.stringify({type:'playground.review',action,id,turn,ms:heardMs()}))
   }
+  const ink=new InkClock()
   let boardFrame=0
   const cues:BoardCue[]=[]
   const revealed:{index:number,atSample?:number,offset:number}[]=[]
@@ -115,7 +118,7 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
   function reveal(done=false){
     cancelAnimationFrame(boardFrame)
     if(!done && (!measured || paused || heardMs()===0)){
-      if(measured && !paused && (cues.length || captions.length))boardFrame=requestAnimationFrame(()=>reveal())
+      if(measured && !paused && (cues.length || captions.length || ink.busy))boardFrame=requestAnimationFrame(()=>reveal())
       return
     }
     // HTTP cues and captions share the exact PCM boundary of the next segment.
@@ -127,11 +130,14 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
     while(cues.length && (done || (cues[0].atSample===undefined
       ? cues[0].offset*80<=played : cues[0].atSample<=sample))){
       const item=cues.shift()!
-      if(boardDirty){boardDirty=false;keepOnDrain=false;view.board?.()}
+      if(boardDirty){quizId=null;boardDirty=false;keepOnDrain=false;view.board?.()}
       revealed.push({index:item.index,atSample:item.atSample,offset:item.offset})
+      if(item.kind==='quiz')quizId=item.ids[0]
+      ink.start(item,played)
       view.board?.(item)
       reviewBoard('reveal',item.ids[0])
     }
+    ink.advance(played,done)
     if(done){
       setSpeaking(null)
     }else if(measured && revealed.length){
@@ -141,7 +147,7 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
       }
       setSpeaking(active)
     }
-    if(cues.length || captions.length)boardFrame=requestAnimationFrame(()=>reveal())
+    if(cues.length || captions.length || ink.busy)boardFrame=requestAnimationFrame(()=>reveal())
   }
   function point(id:string|null){
     if(!dynamic || !live || closed || held || submitted)return false
@@ -151,12 +157,14 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
     focus=id
     return true
   }
-  function check(id:string){
+  function check(id:string,answer?:string){
     if(!dynamic || spent || !live || closed || held || submitted || socket?.readyState!==WebSocket.OPEN)return false
     if(response)interrupt()
     focus=id
     preserveQuiz=true
-    socket.send(JSON.stringify({type:'playground.check',focus:id}))
+    socket.send(JSON.stringify(answer===undefined
+      ? {type:'playground.check',focus:id}
+      : {type:'playground.answer',focus:id,answer}))
     return true
   }
   function setLanguage(next:Language){
@@ -183,6 +191,7 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
   }
   function silence(){
     cancelAnimationFrame(boardFrame)
+    ink.freeze()
     cues.length=0
     revealed.length=0
     setSpeaking(null)
@@ -256,7 +265,7 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
       if(clock.state!=='running')void clock.resume().catch(()=>end('Audio paused. Reconnect to enable playback.'))
     }
     held=true
-    preserveQuiz=false
+    preserveQuiz=!!quizId && (!focus || focus.split(":").slice(0,2).join(":")===quizId.split(":").slice(0,2).join(":"))
     sent=false
     peak=0
     pressedAt=context.currentTime
@@ -296,7 +305,7 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
       if(rms<.0001)return
       sent=true
       update({mic:true})
-      socket.send(dynamic?JSON.stringify({type:'playground.start',focus}):'speech_start')
+      socket.send(dynamic?JSON.stringify({type:'playground.start',focus:focus??quizId}):'speech_start')
     }
     if(socket.bufferedAmount>64000)return end('Network too slow. Reconnect and try again.')
     lastSpeech=data.frameTime
@@ -316,7 +325,7 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
       reveal(true)
       if(boardDirty){
         boardDirty=false
-        if(!keepOnDrain)view.board?.()
+        if(!keepOnDrain){quizId=null;view.board?.()}
         keepOnDrain=false
       }
     }

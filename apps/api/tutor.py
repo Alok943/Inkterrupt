@@ -174,8 +174,7 @@ def tutor_prompt(step, selected, question="", *, level=None, history=(), filtrat
     if voice:
         rules += (
             " This is a spoken conversation. Keep each turn focused on one clear intuition or step, typically "
-            "4 to 6 spoken sentences or about 20 to 30 seconds, then check in or let the learner ask the next "
-            "question, unless they explicitly ask for a complete list, comparison or derivation."
+            "3 to 4 spoken sentences or about 20 to 30 seconds. Pause for the learner before continuing."
         )
     if OFF_SCOPE.search(question):
         rules += (

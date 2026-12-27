@@ -6,6 +6,7 @@ import {MathVisual} from './MathVisual'
 import {PlotVisual} from './PlotVisual'
 import {QuizVisual} from './QuizVisual'
 import './visuals.css'
+import {Ink,Sketch} from './Ink'
 
 export type BoardVisualProps = {
   block: BoardCue
@@ -13,16 +14,24 @@ export type BoardVisualProps = {
   speaking?: boolean
   disabled: boolean
   point: (id: string | null) => void
-  check?: (id: string) => void
+  check?: (id: string, answer?: string) => void
+  lang?: 'en'|'hi'|'hinglish'
 }
 
-export function BoardVisual({block, target, speaking, disabled, point, check}: BoardVisualProps){
+export function BoardVisual({block, target, speaking, disabled, point, check, lang}: BoardVisualProps){
   if (!block) return null
   const items = extractItems(block.labels, block.ids)
   if (!items.length) return null
 
   let inner = null
-  if (block.kind === 'flow') {
+  if (block.kind === 'sketch' && block.symbols?.length) {
+    const {id,label} = items[0]
+    inner = <button type="button" className="bv-node bv-sketch" data-bv-kind="sketch"
+      aria-label={label} data-cue-id={id} aria-pressed={!!id && target===id}
+      disabled={disabled || !id} onClick={()=>point(target===id ? null : id)}>
+      <Sketch symbols={block.symbols}/><span>{label}</span>
+    </button>
+  } else if (block.kind === 'flow') {
     inner = <FlowVisual block={block} target={target} disabled={disabled} point={point}/>
   } else if (block.kind === 'compare') {
     inner = <CompareVisual block={block} target={target} disabled={disabled} point={point}/>
@@ -31,7 +40,7 @@ export function BoardVisual({block, target, speaking, disabled, point, check}: B
   } else if (block.kind === 'plot') {
     inner = <PlotVisual block={block} target={target} disabled={disabled} point={point}/>
   } else if (block.kind === 'quiz') {
-    inner = <QuizVisual block={block} target={target} disabled={disabled} point={point} check={check}/>
+    inner = <QuizVisual block={block} target={target} disabled={disabled} point={point} check={check} lang={lang}/>
   } else {
     const kind = block.kind === 'title' || block.kind === 'step' || block.kind === 'note' ? block.kind : 'note'
     inner = (
@@ -72,5 +81,5 @@ export function BoardVisual({block, target, speaking, disabled, point, check}: B
   }
 
   if (!inner) return null
-  return <div className="bv-root" data-speaking={speaking ? 'true' : undefined}>{inner}</div>
+  return <div className="bv-root" data-speaking={speaking ? 'true' : undefined}>{block.ink?<Ink block={block}>{inner}</Ink>:inner}</div>
 }

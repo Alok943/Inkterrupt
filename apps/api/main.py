@@ -23,7 +23,7 @@ from .teaching import teaching_hint
 from .tutor import ASKS_ENGLISH, LANGUAGES, asks_purpose, detect_language_switch, options, tutor_prompt
 from .http_voice import speakable, speech_parts, stream_reply
 from .turn_memory import TurnMemory
-from .playground import Board, INSTRUCTIONS, REMINDER, fallback_note, speech_stream
+from .playground import Board, INSTRUCTIONS, REMINDER, checkpoint, graph_facts, fallback_note, speech_stream
 from .recognizer import HoldToTalkRecognizer
 from .review_log import ReviewLog, enabled as review_enabled
 from .filtration import experiment_note, relates_to_experiment, selection_note
@@ -177,7 +177,17 @@ async def answer(client, question, send, *, step="reading-graphs", selected=None
         await send(name, round((perf_counter() - start) * 1000))
 
     async def generate(queue):
+        sentences = chars = next_index = 0
+        quiz = plot = None
+        capped = False
         async def say(text):
+            nonlocal sentences, chars, capped
+            if playground_focus is not None:
+                if quiz or sentences >= 4:
+                    capped = True
+                    return
+                sentences += 1
+                chars += len(text) + 1
             if budget:
                 text = budget.take(text)
             if text:
@@ -205,7 +215,13 @@ async def answer(client, question, send, *, step="reading-graphs", selected=None
                 "If they ask something new, answer that and leave the old reply unfinished."
             )
         if playground_focus is not None:
-            instructions += INSTRUCTIONS + (" " + hint if hint else "")
+            instructions += INSTRUCTIONS + (" " + hint if hint else "") + graph_facts(question)
+            if focus and focus.get("kind") == "quiz":
+                instructions += (
+                    " If this is a quiz reply, give concise feedback only, without board cues or a new question. If the learner changes topic, teach the new topic normally."
+                    " If the selected label is the prompt, evaluate the learner's own words."
+                    " For a request for help or a self-check, respond supportively without grading."
+                )
         content = ("Pointed board data: " + playground_focus + "\n" if playground_focus else "") + question
         if playground_focus is not None and history:
             # Only the outbound request. TurnMemory and heard-word estimates keep plain speech.
@@ -220,8 +236,8 @@ async def answer(client, question, send, *, step="reading-graphs", selected=None
         phrase = ""
         first = True
         async def route_cue(kind, cue):
-            nonlocal phrase
-            if not timed_board or gated:
+            nonlocal phrase, quiz, plot, capped, next_index
+            if gated:
                 await send(kind, cue)
                 return
             # The cue itself is a speech boundary, even when the preceding period
@@ -229,10 +245,26 @@ async def answer(client, question, send, *, step="reading-graphs", selected=None
             if cleaned := spoken_phrase(phrase):
                 await say(cleaned)
             phrase = ""
-            await queue.put(cue)
+            if quiz or capped:
+                return
+            if cue["kind"] == "quiz":
+                quiz = cue
+                return
+            if sentences >= 4:
+                capped = True
+                return
+            next_index = cue["index"] + 1
+            if cue["kind"] == "plot":
+                plot = cue["plot"]
+            if timed_board:
+                await queue.put(cue)
+            else:
+                await send(kind, cue)
 
         async with aclosing(tutor_tokens(client, messages)) as tokens:
             async for token in speech_stream(tokens, route_cue, playground_focus is not None):
+                if quiz or capped:
+                    break
                 if first:
                     await mark("firstText")
                     first = False
@@ -250,12 +282,27 @@ async def answer(client, question, send, *, step="reading-graphs", selected=None
                         await say(cleaned)
                     offset = end.end()
                 phrase = phrase[offset:]
-                if budget and budget.done:
+                if capped or (budget and budget.done):
                     break  # Nothing more will be spoken, so stop paying for text.
-        if first:
+        if first and not quiz:
             raise RuntimeError("Empty model response")
-        if cleaned := spoken_phrase(phrase):
+        if not capped and not quiz and (cleaned := spoken_phrase(phrase)):
             await say(protect_answer(step, cleaned, question, history) if gated else cleaned)
+        if playground_focus is not None and not gated and not (budget and budget.done):
+            feedback = focus and focus.get("kind") == "quiz"
+            if not quiz and (not feedback or plot) and (sentences >= 3 or plot):
+                quiz = checkpoint(language, next_index, chars, plot)
+            if quiz:
+                # Speak the card itself once. Discard any answer or continuation after its marker.
+                question_text = quiz["labels"][0]
+                if budget:
+                    question_text = budget.take(question_text)
+                if question_text:
+                    if timed_board:
+                        await queue.put(quiz)
+                    else:
+                        await send("playground.cue", quiz)
+                    await queue.put(question_text)
         await queue.put(None)
 
     async with asyncio.TaskGroup() as tasks:
@@ -511,6 +558,16 @@ async def session(ws, client, stt, step="reading-graphs", revision=1, speaker=No
                                 reset()
                             review.note("language switched", language=language)
                             await emit("language", language)
+                        continue
+                    if request.get("type") == "playground.answer":
+                        text = request.get("answer")
+                        if (recording or submitted is not None or not board.quiz_prompt(request.get("focus"))
+                                or not isinstance(text, str) or not 1 <= len(text.strip()) <= 400):
+                            await emit("input.retry", "Check the current question and enter up to 400 characters.")
+                            continue
+                        board_focus = board.selection(request["focus"])
+                        if not await begin(text.strip()):
+                            return
                         continue
                     if request.get("type") == "playground.check":
                         # A tapped quiz option asks a fixed server-written question, no microphone needed.

@@ -156,7 +156,7 @@ function Lab({open,chemistry=false,board=false,dynamic=false}:{open:boolean,chem
   if(dynamic) return <Playground blocks={blocks} target={target} speakingIndex={speakingIndex}
     lang={lang} setLang={next=>{setLang(next);session.current?.setLanguage(next)}} grade={level} guide={guide}
     point={id=>{if(session.current?.point(id))setTarget(id)}}
-    check={id=>{if(session.current?.check(id))setTarget(id)}}
+    check={(id,answer)=>{if(session.current?.check(id,answer))setTarget(id)}}
     pause={()=>session.current?.togglePause()} interrupt={()=>session.current?.interrupt()}
     active={active} connected={connected}
     ready={ready&&!!voice} checking={checking} failed={failed} status={status} notice={notice}

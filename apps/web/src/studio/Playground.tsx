@@ -9,7 +9,7 @@ import {BoardVisual} from './visuals'
 type Props=VoiceProps & {
   grade:string, blocks:BoardCue[], target:string|null, speakingIndex:number|null,
   lang:Language, setLang:(lang:Language)=>void, guide?:Guide,
-  point:(id:string|null)=>void, check:(id:string)=>void, pause:()=>void, interrupt:()=>void
+  point:(id:string|null)=>void, check:(id:string,answer?:string)=>void, pause:()=>void, interrupt:()=>void
 }
 
 const LANGS:{id:Language,label:string,title:string}[]=[
@@ -69,13 +69,14 @@ export function Playground(props:Props){
           </div>:<>
             {question&&<p className="live-question">{question}</p>}
             {!blocks.length&&<p>{reply|| (phase==='thinking'?'Thinking…':'Your explanation will appear here.')}</p>}
-            {blocks.map(block=><BoardVisual key={block.index} block={block} target={target}
-              speaking={speakingIndex===block.index} disabled={!connected||busy} point={point} check={check}/> )}
+            {blocks.map(block=><BoardVisual key={block.ids[0]??block.index} block={block} target={target}
+              speaking={speakingIndex===block.index} disabled={!connected||busy} point={point} check={check} lang={lang}/> )}
           </>}
         </div>
         <div className="live-foot" role="status">{preview?'Example only · Ask any school question to start your own board.':
           !active?'Session ended. Start again for a new board.':
           current?.kind==='quiz'&&target&&!target.endsWith(':0')?'Selected “'+current.labels[current.ids.indexOf(target)]+'” · Tap Check with tutor or hold Space to explain why.':
+          current?.kind==='quiz'?'Choose an option, type your answer or hold the talk button.':
           current?'Pointing to “'+current.labels[current.ids.indexOf(target!)]+'” · Hold to ask about it.':
           blocks.length?'Tap any item to ask about it.':'Listen or interrupt whenever you like.'}</div>
       </section>

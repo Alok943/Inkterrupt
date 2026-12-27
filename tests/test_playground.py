@@ -410,3 +410,52 @@ def test_quiz_hint_keeps_options_and_live_language_control(monkeypatch):
     assert '"selected": "Proton"' in prompts[1][-1]["content"]
     assert '"selected": "Neutron"' in prompts[2][-1]["content"]
     assert "pure Hindi" in prompts[3][0]["content"]
+
+
+def test_graph_checkpoints_and_language():
+    from apps.api.playground import checkpoint, graph_facts
+    assert "f(0)=-4" in graph_facts("Graph y = x^2 - 4 and explain its roots.")
+    assert graph_facts("Graph y = not_a_function") == ""
+    plot = parse_cue("plot:y=2*x+1|x:-2..2")["plot"]
+    for language in ("en", "hi", "hinglish"):
+        card = checkpoint(language, 4, 99, plot)
+        assert card["kind"] == "quiz" and "1" in card["labels"][1:]
+        assert len(set(card["labels"])) == 4
+    assert "मान" in checkpoint("hi", 0, 0, plot)["labels"][0]
+    assert "your own words" in checkpoint("en", 0, 0, parse_cue("plot:1/x|x:-2..2")["plot"])["labels"][0]
+
+
+def test_four_sentence_cap_then_typed_answer_and_retry(monkeypatch):
+    replies = [
+        ("Graph y=2x+1", ["[[plot:y = 2x+1|x:-3..3]]One. Two. Three. Four. Five. Six."]),
+        (None, ["That's correct!"]),
+        ("Can you explain in Hindi?", ["हाँ, यह सही है।"]),
+    ]
+    prompts, spoken = fake_provider(monkeypatch, replies, [], [])
+    url = "/ws?topic=open&level=10&playground=1&pushToTalk=1&lang=en"
+    with TestClient(main.app) as c, c.websocket_connect(url, headers={"origin": "http://localhost:8765"}) as ws:
+        assert ws.receive_json()["type"] == "ready"
+        ws.send_json({"type": "playground.start", "focus": None})
+        ws.send_bytes(bytes(1280))
+        ws.send_text("speech_end")
+        events = read_turn(ws, 40)
+        cues = [e["data"] for e in events if e["type"] == "playground.cue"]
+        assert [c["kind"] for c in cues] == ["plot", "quiz"]
+        assert "Four" in " ".join(spoken) and "Five" not in " ".join(spoken)
+        ws.send_json({"type": "playback.done", "turn": 1})
+        prompt = cues[-1]["ids"][0]
+        for focus, answer in [(prompt, " "), (prompt, "x"*401), (cues[-1]["ids"][1], "1")]:
+            ws.send_json({"type": "playground.answer", "focus": focus, "answer": answer})
+            assert ws.receive_json()["type"] == "input.retry"
+        ws.send_json({"type": "playground.answer", "focus": prompt, "answer": "y equals one"})
+        result = read_turn(ws)
+        assert not [e for e in result if e["type"] == "playground.cue"]
+        ws.send_json({"type": "playback.done", "turn": 2})
+        ws.send_json({"type": "playground.start", "focus": prompt})
+        ws.send_bytes(bytes(1280))
+        ws.send_text("speech_end")
+        events = read_turn(ws)
+        assert any(e["type"] == "language" and e["data"] == "hi" for e in events)
+    assert "y equals one" in prompts[1][-1]["content"]
+    assert "When x is 0" in prompts[1][-1]["content"]
+    assert "pure Hindi" in prompts[2][0]["content"]

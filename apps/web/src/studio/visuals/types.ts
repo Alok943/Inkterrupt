@@ -11,11 +11,13 @@ export type PlotData = {
 }
 
 export type BoardCue = {
-  kind: 'title' | 'note' | 'step' | 'math' | 'flow' | 'compare' | 'plot' | 'quiz'
+  kind: 'title' | 'note' | 'step' | 'math' | 'flow' | 'compare' | 'plot' | 'quiz' | 'sketch'
   labels: string[]
   ids: string[]
   offset: number
   index: number
   atSample?: number
   plot?: PlotData
+  symbols?: string[]
+  ink?: {progress:number,paint?:()=>void}
 }
