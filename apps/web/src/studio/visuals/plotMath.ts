@@ -171,3 +171,17 @@ export function samplePlot(expr: string, xMin: number, xMax: number, count = 120
   }
   return points
 }
+
+
+// A pole can fall between samples without exceeding a viewport-sized jump.
+// Bisect curved intervals. A continuous curve approaches its local chord,
+// whereas the value near a pole keeps diverging. Break unresolved intervals.
+export function canJoin(fn:(x:number)=>number,a:SamplePoint,b:SamplePoint,scale:number,depth=0):boolean{
+  const x=(a.x+b.x)/2
+  const y=fn(x)
+  if(!Number.isFinite(y))return false
+  const error=Math.abs(y-(a.y+b.y)/2)
+  if(error<scale*0.001)return true
+  if(depth>=9)return false
+  return canJoin(fn,a,{x,y},scale,depth+1)&&canJoin(fn,{x,y},b,scale,depth+1)
+}

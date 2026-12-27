@@ -1,6 +1,6 @@
 import type {BoardCue} from './types'
 import {extractItems, moveFocusByArrow} from './helpers'
-import {samplePlot} from './plotMath'
+import {canJoin,compilePlotExpression,samplePlot} from './plotMath'
 
 export type PlotVisualProps = {
   block: BoardCue
@@ -51,22 +51,18 @@ export function PlotVisual({block, target, disabled, point}: PlotVisualProps){
   const sx = (x: number) => PAD_L + ((x - spec.xMin) / xSpan) * INNER_W
   const sy = (y: number) => PAD_T + ((yMax - y) / (yMax - yMin)) * INNER_H
 
-  // Build SVG path, breaking on non-finite points or huge vertical jumps (discontinuities).
-  const maxJump = (yMax - yMin) * 0.9
+  const fn = compilePlotExpression(spec.expr)
+  if (!fn) return null
   const segments: string[] = []
-  let active = false
-  let prevY = 0
+  let prev: typeof points[number] | undefined
   for (const p of points) {
-    const clamped = Number.isFinite(p.y) && p.y >= yMin - spanY * 0.5 && p.y <= yMax + spanY * 0.5
-    if (!clamped || (active && Math.abs(p.y - prevY) > maxJump)) {
-      active = false
+    if (!Number.isFinite(p.y) || p.y < yMin-spanY*0.5 || p.y > yMax+spanY*0.5) {
+      prev = undefined
       continue
     }
-    const cx = sx(p.x).toFixed(1)
-    const cy = sy(p.y).toFixed(1)
-    segments.push(active ? `L ${cx} ${cy}` : `M ${cx} ${cy}`)
-    active = true
-    prevY = p.y
+    const connected = prev && canJoin(fn,prev,p,spanY)
+    segments.push((connected ? 'L ' : 'M ')+sx(p.x).toFixed(1)+' '+sy(p.y).toFixed(1))
+    prev = p
   }
   const pathD = segments.join(' ')
 

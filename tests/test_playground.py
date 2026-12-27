@@ -69,7 +69,7 @@ def test_plot_expressions(text, x, expected):
 def test_plot_keeps_only_landmarks_on_the_curve():
     cue = parse_cue("plot:y = x^2 - 4x + 3 | x:-1..5 | mark:2,-1:Vertex | mark:1,0:Root x=1 | mark:2,5:Wrong vertex")
     assert cue["kind"] == "plot"
-    assert cue["labels"] == ["y = x^2 - 4x + 3", "Vertex (2, −1)", "Root x=1 (1, 0)"]
+    assert cue["labels"] == ["y = x^2 - 4x + 3", "Point (2, −1)", "Point (1, 0)"]
     assert cue["plot"] == {"expr": "x^2 - 4x + 3", "xMin": -1, "xMax": 5,
                            "marks": [{"x": 2, "y": -1}, {"x": 1, "y": 0}]}
     published = Board().publish(4, {**cue, "index": 0})
@@ -491,3 +491,60 @@ def test_no_duplicate_closing_prompt_or_feedback_quiz(monkeypatch):
             ws.send_json({"type": "playback.done", "turn": turn})
     assert " ".join(spoken).count("Which number?") == 1
     assert len(prompts) == 3
+
+
+def test_graph_marks_ignore_scale_and_unverified_labels():
+    result = parse_cue("plot:x^2|x:-100..100|mark:0,100:minimum|mark:0,0:Vertex (0,9)")
+    assert result["labels"] == ["y = x^2", "Point (0, 0)"]
+
+
+@pytest.mark.parametrize("language", ["en","hi","hinglish"])
+def test_new_topic_over_quiz_then_explicit_voice_and_continue(monkeypatch, language):
+    replies = [
+        (None, ["[[quiz:Choose a number?|Four|Five]]"]),
+        ("Explain plants", ["[[title:Plants]]One. Two. Three. [[quiz:Pick a leaf?|A|B]]"]),
+        ("A", ["What part is unclear? Look at the stem."]),
+        (None, ["[[step:Water]]Water enters through roots."]),
+    ]
+    prompts, spoken = fake_provider(monkeypatch, replies, [], [])
+    with TestClient(main.app) as c, c.websocket_connect(
+            "/ws?topic=open&level=10&playground=1&pushToTalk=1&lang="+language,
+            headers={"origin":"http://localhost:8765"}) as ws:
+        assert ws.receive_json()["type"] == "ready"
+        ws.send_json({"type":"playground.ask","text":"Quiz me"})
+        read_turn(ws)
+        ws.send_json({"type":"playback.done","turn":1})
+        for n, focus in ((2,None),(3,"2:1:0")):
+            ws.send_json({"type":"playground.start","focus":focus})
+            ws.send_bytes(bytes(1280))
+            ws.send_text("speech_end")
+            events=read_turn(ws,40)
+            cards=[e["data"]["kind"] for e in events if e["type"]=="playground.cue"]
+            assert cards == (["title","quiz"] if n==2 else [])
+            ws.send_json({"type":"playback.done","turn":n})
+        ws.send_json({"type":"playground.ask","more":True,"visible":["2:0:0","fake"]})
+        read_turn(ws)
+    assert "feedback on a quiz" not in prompts[1][0]["content"]
+    assert "feedback on a quiz" in prompts[2][0]["content"]
+    assert "What part is unclear?" in " ".join(spoken)
+    assert '"visible": [["Plants"]]' in prompts[3][-1]["content"]
+
+
+def test_pilot_dictation_does_not_call_tutor(monkeypatch):
+    from apps.api import curated
+    if not (curated.ROOT/"science/S10-OPT-01.json").exists():
+        pytest.skip("private pilot pack unavailable")
+    prompts, _ = fake_provider(monkeypatch, [("60 degrees",[])], [], [])
+    with TestClient(main.app) as c:
+        sid=c.post("/api/class10/S10-OPT-01/start").json()["session"]
+        with c.websocket_connect("/ws?topic=open&level=10&playground=1&pushToTalk=1",
+                                 headers={"origin":"http://localhost:8765"}) as ws:
+            assert ws.receive_json()["type"]=="ready"
+            ws.send_json({"type":"playground.start","lesson":{"session":sid},"dictate":True})
+            ws.send_bytes(bytes(1280))
+            ws.send_text("speech_end")
+            assert ws.receive_json()["type"]=="input.forwarded"
+            event=ws.receive_json()
+            assert event["type"]=="input.dictation" and event["data"]=="60 degrees"
+        assert not prompts
+        curated.sessions.pop(sid)

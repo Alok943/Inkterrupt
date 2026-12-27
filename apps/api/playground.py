@@ -97,6 +97,22 @@ class Board:
             raise ValueError("Unknown board target")
         return json.dumps(self.items[key], ensure_ascii=False)
 
+    def context(self, key, visible):
+        """Only server-held labels for items the client reports as revealed."""
+        selection = self.selection(key)
+        if not isinstance(visible, list) or not visible:
+            return selection
+        data = json.loads(selection) if selection else {"kind": "context", "selected": ""}
+        cards = []
+        for item_id in visible[:6]:
+            item = self.items.get(item_id) if isinstance(item_id, str) else None
+            if item and item["kind"] != "quiz" and item["group"] not in cards:
+                cards.append(item["group"])
+        if not cards:
+            return selection
+        data["visible"] = cards
+        return json.dumps(data, ensure_ascii=False)
+
     def quiz_prompt(self, key):
         item = self.items.get(key) if isinstance(key, str) else None
         return bool(item and item["kind"] == "quiz" and key.endswith(":0")
@@ -264,7 +280,7 @@ def parse_plot(body):
     ys = [y for y in map(f, xs) if not math.isnan(y)]
     if len(ys) < PLOT_SAMPLES * 0.6:
         return None
-    span = max(ys) - min(ys)
+    from .lesson_checks import verified_marks
     marks, labels = [], [f"y = {expression}"]
     for part in parts[2:]:
         m = re.fullmatch(r"mark\s*:\s*([^,:]+),([^:]+):(.+)", part)
@@ -277,12 +293,10 @@ def parse_plot(body):
         label = m[3].strip()
         if not label or len(label) > 40:
             return None
-        # A landmark the curve does not pass through would teach a wrong fact. Drop it.
-        fx = f(x)
-        if not lo <= x <= hi or math.isnan(fx) or abs(fx - y) > 0.02 * span + 0.01 * abs(y) + 1e-6:
-            continue
         marks.append({"x": x, "y": y})
-        labels.append(label if "(" in label else f"{label} ({_fmt(x)}, {_fmt(y)})")
+    marks = verified_marks(expression, lo, hi, marks)
+    # A point on the curve does not prove the model's claim about an extremum.
+    labels.extend(f"Point ({_fmt(m['x'])}, {_fmt(m['y'])})" for m in marks)
     return {"kind": "plot", "labels": labels,
             "plot": {"expr": expression, "xMin": lo, "xMax": hi, "marks": marks}}
 
