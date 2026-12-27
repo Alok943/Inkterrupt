@@ -16,7 +16,7 @@ from sarvamai.types.realtime_audio_input import RealtimeAudioInput
 from sarvamai.types.realtime_speech_start import RealtimeSpeechStart
 from sarvamai.types.realtime_speech_end import RealtimeSpeechEnd
 
-from . import curated, limits, polynomials
+from . import connections, curated, limits, polynomials
 from .motion import (Drawing, SEGMENTS, STEPS, board_question, drawing_step,
                      guided_step, protect_answer, unanswered)
 from .teaching import teaching_hint
@@ -158,7 +158,7 @@ async def tutor_tokens(client, messages):
         await asyncio.sleep(0)
 
 
-async def answer(client, question, send, *, step="reading-graphs", selected=None, speaker=None, history=(), interrupted=(), level=None, lesson_note=None, filtration=False, any_topic=False, playground_focus=None, language="hinglish", secret=None, budget=None):
+async def answer(client, question, send, *, step="reading-graphs", selected=None, speaker=None, history=(), interrupted=(), level=None, lesson_note=None, filtration=False, any_topic=False, playground_focus=None, language="hinglish", secret=None, budget=None, pool=None):
     start = perf_counter()
     speech_language = SPEECH[language][2]
     # Follow-ups can refer to a completed reply or to the heard part of an interrupted one.
@@ -385,11 +385,12 @@ async def answer(client, question, send, *, step="reading-graphs", selected=None
 
             await stream_reply(phrases, deliver if timed_board else send, mark, secret or key(), model,
                                speaker or os.getenv("INKTERRUPT_SPEAKER", VOICES["mohit"]),
-                               upbeat=bool(expressive_model), language=speech_language)
+                               upbeat=bool(expressive_model), language=speech_language,
+                               **({"pool": pool} if pool else {}))
             return
-        async with client.text_to_speech_streaming.connect(
+        async with connections.hedged(lambda: client.text_to_speech_streaming.connect(
             model="bulbul:v4-flash", send_completion_event="true"
-        ) as voice:
+        )) as voice:
             await voice.configure(target_language_code=speech_language, speaker=speaker or os.getenv("INKTERRUPT_SPEAKER", VOICES["mohit"]),
                                   output_audio_codec="linear16", speech_sample_rate=24000)
             await mark("voiceReady")
@@ -426,7 +427,7 @@ async def answer(client, question, send, *, step="reading-graphs", selected=None
                 raise RuntimeError("TTS disconnected")
 
 
-async def session(ws, client, stt, step="reading-graphs", revision=1, speaker=None, *, level=None, activity_note=None, manual=False, language="hinglish", switch_language=None, meter=None, secret=None):
+async def session(ws, client, stt, step="reading-graphs", revision=1, speaker=None, *, level=None, activity_note=None, manual=False, language="hinglish", switch_language=None, meter=None, secret=None, pool=None):
     board = Board() if manual and getattr(ws, "query_params", {}).get("playground") == "1" else None
     board_focus = ""
     dictating = False
@@ -437,6 +438,8 @@ async def session(ws, client, stt, step="reading-graphs", revision=1, speaker=No
     selected = None
     turn = 0
     current = None
+    warming = None
+    released = 0.0
     lock = asyncio.Lock()
     memory = TurnMemory()
     # Only a validated filtration launch has an activity note. The optional per-turn
@@ -471,6 +474,12 @@ async def session(ws, client, stt, step="reading-graphs", revision=1, speaker=No
                 return True
         return False
 
+    def prepare():
+        """Open provider connections while the learner speaks or listens, not while they wait."""
+        nonlocal warming
+        if pool and not (warming and not warming.done()):
+            warming = group.create_task(connections.warm(pool))
+
     # Limits apply only to a metered deployment. Local sessions have no meter.
     loop_time = asyncio.get_running_loop().time
     active_at = loop_time()
@@ -496,9 +505,10 @@ async def session(ws, client, stt, step="reading-graphs", revision=1, speaker=No
         await refuse("idle")
 
     async def end_hold():
-        nonlocal recording, submitted
+        nonlocal recording, submitted, released
         recording = False
         submitted = turn
+        released = perf_counter()
         settle()
         await stt.send_realtime_speech_end(RealtimeSpeechEnd())
 
@@ -577,6 +587,7 @@ async def session(ws, client, stt, step="reading-graphs", revision=1, speaker=No
                 await answer(client, text, send, step=step, selected=target, speaker=speaker,
                              **({"playground_focus": board_focus} if board else {}),
                              **({"secret": secret} if secret else {}),
+                             **({"pool": pool} if pool else {}),
                              **({"budget": limits.SpeechBudget(meter, lambda part: len(speakable(part)))} if meter else {}),
                              **({"language": language} if language != "hinglish" else {}),
                              **({"filtration": True} if filtration else {}),
@@ -590,6 +601,9 @@ async def session(ws, client, stt, step="reading-graphs", revision=1, speaker=No
             if number == turn:
                 release(number)
             await send("error", "Reply failed. Check model access, voice settings and quota.")
+        # Stopping a stream early closes its connection. Replace it for a typed follow-up.
+        if number == turn:
+            prepare()
 
     def resolve_context(request):
         data = board.context(request.get("focus"), request.get("visible"))
@@ -698,6 +712,7 @@ async def session(ws, client, stt, step="reading-graphs", revision=1, speaker=No
                         return
                     recording = True
                     forwarded = False
+                    prepare()
                     await stt.send_realtime_speech_start(RealtimeSpeechStart())
                     continue
                 if manual and control == "speech_end":
@@ -828,8 +843,12 @@ async def session(ws, client, stt, step="reading-graphs", revision=1, speaker=No
                     question = held["text"].strip() + " " + question.strip()
                     memory.cancel(held["turn"])
                     memory.merged(held["turn"])
+                recognized = round((perf_counter() - released) * 1000)
                 if not await begin(question):
                     return
+                if manual:
+                    # Release to transcript. Without it a slow turn cannot be attributed to a stage.
+                    review.mark(turn, "recognition", recognized)
             elif event.event == "error":
                 raise RuntimeError("STT failed")
 
@@ -871,14 +890,16 @@ async def session(ws, client, stt, step="reading-graphs", revision=1, speaker=No
     await emit("ready", "recording" if review_enabled() else "")
     try:
         async with asyncio.TaskGroup() as group:
+            prepare()
             tasks = [group.create_task(receive()), group.create_task(listen())]
             if meter:
                 tasks.append(group.create_task(watch_idle()))
             await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
             for task in tasks:
                 task.cancel()
-            if current:
-                current.cancel()
+            for task in (current, warming):
+                if task:
+                    task.cancel()
     except Exception as exc:
         while isinstance(exc, BaseExceptionGroup):
             exc = exc.exceptions[0]
@@ -987,7 +1008,8 @@ async def converse(ws, step, revision, speaker, language, level, manual, activit
     if not secret:
         await ws.close(code=4401)
         return
-    client = AsyncSarvamAI(api_subscription_key=secret)
+    pool = connections.pool()
+    client = AsyncSarvamAI(api_subscription_key=secret, httpx_client=pool, timeout=60)
     try:
         def recognize():
             code, mode, _ = SPEECH[chosen[-1]]
@@ -997,12 +1019,12 @@ async def converse(ws, step, revision, speaker, language, level, manual, activit
                 encoding="linear16", sample_rate="16000",
             )
 
-        async with HoldToTalkRecognizer(recognize) if manual else recognize() as stt:
+        async with HoldToTalkRecognizer(recognize) if manual else connections.hedged(recognize) as stt:
             await session(ws, client, stt, step, revision, speaker,
                           **({"level": level} if level else {}),
                           **({"manual": True} if manual else {}),
                           **({"language": language} if language != "hinglish" else {}),
-                          switch_language=chosen.append,
+                          switch_language=chosen.append, pool=pool,
                           **({"meter": meter} if meter else {}),
                           **({"secret": own} if own else {}),
                           **({"activity_note": activity_note} if activity_note else {}))
@@ -1011,6 +1033,8 @@ async def converse(ws, step, revision, speaker, language, level, manual, activit
     except Exception:
         if ws.client_state.name == "CONNECTED":
             await ws.close(code=1011)
+    finally:
+        await pool.aclose()
 
 
 dist = Path(__file__).resolve().parents[1] / "web/dist"

@@ -1,6 +1,7 @@
 """Optional HTTP speech transport for the voice tutor."""
 import asyncio
 import base64
+from contextlib import nullcontext
 import logging
 import re
 
@@ -101,11 +102,14 @@ async def _synthesize(client, secret, model, speaker, upbeat, text, output, lang
                 raise ValueError("Empty or truncated PCM")
 
 
-async def stream_reply(phrases, send, mark, secret, model, speaker, *, transport=None, upbeat=False, language="hi-IN"):
-    """Overlap one future segment with the current request. Only the reader sends audio."""
+async def stream_reply(phrases, send, mark, secret, model, speaker, *, transport=None, upbeat=False, language="hi-IN", pool=None):
+    """Overlap one future segment with the current request. Only the reader sends audio.
+
+    pool is the session's open client. It stays open for the next reply.
+    """
     first = True
     batches = _batches(phrases)
-    async with httpx.AsyncClient(timeout=90, transport=transport) as client:
+    async with nullcontext(pool) if pool else httpx.AsyncClient(timeout=90, transport=transport) as client:
         async def prepare():
             batch = await anext(batches, None)
             if batch is None:

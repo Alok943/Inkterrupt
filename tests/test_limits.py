@@ -49,7 +49,7 @@ def prod(monkeypatch, tmp_path):
     limits._active.clear()
     seen = SimpleNamespace(keys=[], stt=[], answers=[])
 
-    def sarvam(api_subscription_key):
+    def sarvam(api_subscription_key, **_):
         seen.keys.append(api_subscription_key)
 
         @asynccontextmanager
