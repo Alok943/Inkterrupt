@@ -127,6 +127,10 @@ export function PlotVisual({block, target, disabled, point}: PlotVisualProps){
           {xAxisY !== null && <line x1={PAD_L} y1={xAxisY} x2={W - PAD_R} y2={xAxisY} className="bv-plot-axis"/>}
           {yAxisX !== null && <line x1={yAxisX} y1={PAD_T} x2={yAxisX} y2={H - PAD_B} className="bv-plot-axis"/>}
           {pathD && <path d={pathD} pathLength={1} className="bv-plot-curve" fill="none"/>}
+          {block.ink && <g className="bv-plot-pen" pointerEvents="none" aria-hidden="true" visibility="hidden">
+            <circle r="9" fill="#f7b545" fillOpacity=".25" stroke="#b66b07"/>
+            <circle r="3" fill="#192f52"/>
+          </g>}
           {spec.marks.map((m, idx) => {
             const item = markItems[idx]
             if (!item) return null

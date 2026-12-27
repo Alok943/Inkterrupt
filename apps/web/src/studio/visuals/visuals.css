@@ -845,4 +845,4 @@
 .bv-answer { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; margin-top:12px }
 .bv-answer input { min-width:0; width:100%; font:inherit; padding:10px; color:#192f52; background:white; border:1px solid #948879; border-radius:9px }
 .bv-answer .bv-quiz-hint { grid-column:1/-1 }
-.board-ink .bv-plot-curve { stroke-dasharray:1; stroke-dashoffset:calc(1 - var(--ink,1)) }
+.board-ink .bv-plot-curve { clip-path:inset(0 100% 0 0) }

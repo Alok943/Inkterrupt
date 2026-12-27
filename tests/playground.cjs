@@ -223,6 +223,28 @@ async function run(){
     await p.waitForTimeout(220)
     assert.equal(await progress(),stopped)
     assert.equal(await button('Future ink').count(),0)
+    await p.evaluate(()=>{
+      ws.turn++
+      ws.emit('question','How do we draw a parabola?')
+      ws.emit('speech.segment',0)
+      ws.emit('text','Trace the graph.')
+      ws.emit('playground.cue',{kind:'plot',labels:['y = x^2','Vertex'],ids:['6:0:0','6:0:1'],
+        plot:{expr:'x^2',xMin:-3,xMax:3,marks:[{x:0,y:0}]},index:0,offset:0,atSample:0})
+      ws.emit('audio',btoa('AB'.repeat(144000)))
+      ws.emit('complete',true)
+    })
+    const pen=p.locator('.bv-plot-pen')
+    await pen.waitFor()
+    await button('Pause').click()
+    const pos=await pen.getAttribute('transform')
+    assert.match(await p.locator('.bv-plot-curve').evaluate(e=>getComputedStyle(e).clipPath),/inset/)
+    assert.equal(await p.locator('.bv-plot-mark').isVisible(),false)
+    await p.waitForTimeout(160)
+    assert.equal(await pen.getAttribute('transform'),pos)
+    await button('Resume').click()
+    await p.locator('.bv-plot-mark').waitFor()
+    assert.notEqual(await pen.getAttribute('transform'),pos)
+    assert.equal(await pen.isVisible(),false)
     assert.deepEqual(errors,[])
     console.log('Dynamic board, interruption, focus, caption fallback and drain passed.')
   }finally{await browser.close();server.close()}

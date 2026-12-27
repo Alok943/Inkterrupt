@@ -9,7 +9,7 @@ export class InkClock {
   start(cue:BoardCue,played:number){
     this.advance(played,true)
     if(!['sketch','step','math','note','plot'].includes(cue.kind))return
-    const duration=cue.kind==='plot'?1600:Math.min(2100,550+(cue.symbols?.length??0)*320+cue.labels.join('').length*20)
+    const duration=cue.kind==='plot'?4200:Math.min(2100,550+(cue.symbols?.length??0)*320+cue.labels.join('').length*20)
     const ink={progress:0}
     cue.ink=ink
     this.active={ink,start:played,duration}

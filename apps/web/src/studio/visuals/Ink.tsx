@@ -10,7 +10,27 @@ export function Ink({block,children}:{block:BoardCue,children:ReactNode}){
   const clock=block.ink
   useLayoutEffect(()=>{
     if(!clock)return
-    const paint=()=>ref.current?.style.setProperty('--ink',String(clock.progress))
+    const root=ref.current
+    const path=root?.querySelector<SVGPathElement>('.bv-plot-curve')
+    const pen=root?.querySelector<SVGGElement>('.bv-plot-pen')
+    const marks=root?.querySelectorAll<HTMLElement>('.bv-plot-mark,.bv-plot-pill')
+    // The plot renderer emits one M or L for every finite sample. Reveal from
+    // left to right, preserving breaks between branches at poles.
+    const points=path?.getAttribute('d')?.match(/[ML] [^ML]+/g)?.map(s=>s.trim().split(' ').slice(1).map(Number))
+    const paint=()=>{
+      root?.style.setProperty('--ink',String(clock.progress))
+      if(!path||!points?.length||!pen)return
+      const t=Math.max(0,Math.min(1,(clock.progress-.08)/.74))
+      const [x,y]=points[Math.floor(t*(points.length-1))]
+      const box=path.ownerSVGElement!.viewBox.baseVal
+      path.style.clipPath=t===1?'none':'inset(0 '+Math.max(0,box.width-x)+'px 0 0) view-box'
+      pen.setAttribute('transform','translate('+x+' '+y+')')
+      pen.setAttribute('visibility',t>0&&t<1&&y>0&&y<box.height?'visible':'hidden')
+      marks?.forEach((node,i)=>{
+        const n=marks.length/2
+        node.style.visibility=clock.progress>=.82+.17*((i%n)/n)?'visible':'hidden'
+      })
+    }
     paint()
     clock.paint=paint
     return ()=>{clock.paint=undefined}
