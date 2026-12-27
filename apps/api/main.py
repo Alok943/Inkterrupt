@@ -16,7 +16,7 @@ from sarvamai.types.realtime_audio_input import RealtimeAudioInput
 from sarvamai.types.realtime_speech_start import RealtimeSpeechStart
 from sarvamai.types.realtime_speech_end import RealtimeSpeechEnd
 
-from . import curated, limits
+from . import curated, limits, polynomials
 from .motion import (Drawing, SEGMENTS, STEPS, board_question, drawing_step,
                      guided_step, protect_answer, unanswered)
 from .teaching import teaching_hint
@@ -30,6 +30,7 @@ from .filtration import experiment_note, relates_to_experiment, selection_note
 
 app = FastAPI()
 app.include_router(curated.router)
+app.include_router(polynomials.router)
 
 
 def key():
@@ -244,10 +245,11 @@ async def answer(client, question, send, *, step="reading-graphs", selected=None
             )
         elif playground_focus is not None:
             instructions += INSTRUCTIONS + (" " + hint if hint else "") + graph_facts(question)
-            instructions += (" Finish one coherent step in at most four short sentences. For a long solution,"
+            instructions += (" Start with a short direct sentence of about ten words. Avoid a long opening board label."
+                             " Finish one coherent step in at most four short sentences. For a long solution,"
                              " stop after a completed calculation and wait for Continue. Never start the next"
                              " step in the final sentence. Treat visible items as context only when relevant.")
-            if focus and (focus.get("kind") in ("mirror", "polynomial") or "lesson" in focus):
+            if focus and (focus.get("kind") in ("mirror", "polynomial", "polynomials") or "lesson" in focus):
                 instructions += (" The student paused a prepared lesson. Explain their selected part in context."
                                  " Avoid revealing an unfinished exercise answer. Do not add a second quiz.")
         content = ("Pointed board data: " + playground_focus + "\n" if playground_focus else "") + question
@@ -330,7 +332,7 @@ async def answer(client, question, send, *, step="reading-graphs", selected=None
                 await say({"en": "I couldn't check that answer. Please try again.",
                            "hi": "मैं उत्तर जाँच नहीं पाया। फिर से कोशिश करें।",
                            "hinglish": "Answer check नहीं हुआ। फिर से try करो।"}[language])
-            guided = focus and (focus.get("kind") in ("mirror", "polynomial") or "lesson" in focus)
+            guided = focus and (focus.get("kind") in ("mirror", "polynomial", "polynomials") or "lesson" in focus)
             if guided:
                 quiz = None
                 lesson = focus.get("lesson", focus)

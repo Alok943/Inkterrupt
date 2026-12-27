@@ -1,3 +1,4 @@
+import {Polynomials} from './curated/Polynomials'
 import {Practice,type PracticeControl} from './curated/Practice'
 import {useEffect,useRef,useState,type MutableRefObject} from 'react'
 import type {BoardCue,Language} from '../session'
@@ -34,6 +35,7 @@ const samples=[
 
 export function Playground(props:Props){
   const {blocks,target,speakingIndex,lang,setLang,guide,point,check,active,connected,question,reply,phase,input}=props
+  const Lesson=props.pilot==='M10-POL-01'?Polynomials:Practice
   const [narrating,setNarrating]=useState(false)
   const sheet=useRef<HTMLDivElement>(null)
   useEffect(()=>{
@@ -59,7 +61,7 @@ export function Playground(props:Props){
     <main className="live-layout">
       <section className="live-intro">
         <div className="live-label">Class {props.grade} · {langMeta.title}</div>
-        <h1>{props.pilot==='S10-OPT-01'?'Angles of reflection':props.pilot?'Zeros of a polynomial':'Think out loud.'}</h1>
+        <h1>{props.pilot==='S10-OPT-01'?'Angles of reflection':props.pilot?'Polynomials':'Think out loud.'}</h1>
         <p>Hold to ask a question. Tap a step on the board to stop me, then ask “Yeh kaise hua?”</p>
         <div className="live-langs" role="group" aria-label="Tutor language">
           {LANGS.map(opt=><button key={opt.id} type="button" aria-pressed={lang===opt.id}
@@ -92,7 +94,7 @@ export function Playground(props:Props){
           <div>{guide&&<button onClick={props.pause}>{guide.paused?'Resume':'Pause'}</button>}
             {connected&&(phase==='thinking'||phase==='speaking'||guide)&&<button onClick={props.interrupt}>Interrupt</button>}</div>}
         </div>
-        {props.pilot&&<Practice voice={props.teacher.toLowerCase()} onPlaying={setNarrating} voiceReady={connected&&!props.enableMic} code={props.pilot} lang={lang} control={props.control}
+        {props.pilot&&<Lesson ask={props.askText} voice={props.teacher.toLowerCase()} onPlaying={setNarrating} voiceReady={connected&&!props.enableMic} code={props.pilot} lang={lang} control={props.control}
           live={phase==='speaking'||phase==='thinking'||busy} interrupt={props.interrupt}/>}
         <div ref={sheet} className="live-sheet" hidden={!!props.pilot&&(narrating||(!question&&!reply&&!blocks.length))}>
           {preview?<div key={example}>

@@ -12,6 +12,7 @@ content/**
 !content/class10/maths/
 !content/class10/science/S10-OPT-01.json
 !content/class10/maths/M10-POL-01.json
+!content/class10/maths/M10-POL-02.json
 !apps/
 !apps/api/
 !apps/api/**

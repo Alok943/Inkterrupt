@@ -12,10 +12,10 @@ type Lesson={
   check:{prompt:Local,unit:string,choices:{id:string,value:number[]}[]}
 }
 type Transfer={params:Params,prompt:Local}
-export type LessonRef={session:string,step:number,target:string,teaching:boolean}
+export type LessonRef={chapter:'polynomials',topic:number,lines:number,teaching:false}|{session:string,step:number,target:string,teaching:boolean}
 export type PracticeControl={done?:(ref:LessonRef,checkin:boolean)=>void,ref?:LessonRef,pause?:()=>void,dictate?:(spoken:string)=>void}
 type Cache={voice:string,tracks:Record<Language,{file:string,id:string,text:string}[]>}
-type Props={voice:string,onPlaying:(value:boolean)=>void,voiceReady:boolean,code:string,lang:Language,control:MutableRefObject<PracticeControl>,live:boolean,interrupt:()=>void}
+type Props={onSolved?:()=>void,voice:string,onPlaying:(value:boolean)=>void,voiceReady:boolean,code:string,lang:Language,control:MutableRefObject<PracticeControl>,live:boolean,interrupt:()=>void}
 
 async function post(path:string,body:object){
   const r=await fetch('/api/class10/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
@@ -24,7 +24,7 @@ async function post(path:string,body:object){
   return data
 }
 
-export function Practice({voice,onPlaying,voiceReady,code,lang,control,live,interrupt}:Props){
+export function Practice({onSolved,voice,onPlaying,voiceReady,code,lang,control,live,interrupt}:Props){
   const [lesson,load]=useState<Lesson>()
   const [error,fail]=useState('')
   const [step,move]=useState(0)
@@ -69,7 +69,7 @@ export function Practice({voice,onPlaying,voiceReady,code,lang,control,live,inte
   },[code,attempt])
   useEffect(()=>{
     control.current={pause,done:(ref,checkin)=>{
-      if(ref.session!==lesson?.session||ref.step!==step||complete||transfer)return
+      if(!ref.teaching||ref.session!==lesson?.session||ref.step!==step||complete||transfer)return
       if(checkin)setFollow('ask')
       else if(resumePending.current&&!silent)setFollow('resume')
       resumePending.current=false
@@ -160,7 +160,7 @@ export function Practice({voice,onPlaying,voiceReady,code,lang,control,live,inte
       if(!result.correct){help(result.hint);return}
       help(undefined);write('');point('')
       if(result.transfer)change(result.transfer)
-      else {solve(result.reason);firstTry(result.independent)}
+      else {solve(result.reason);firstTry(result.independent);onSolved?.()}
     }catch(e){fail(e instanceof Error?e.message:'Unable to submit.')}
     finally{wait(false)}
   }
@@ -203,7 +203,7 @@ export function Practice({voice,onPlaying,voiceReady,code,lang,control,live,inte
         {dictating?'Cancel dictation':'Speak my answer'}</button>}
       {dictating&&<small> Hold the microphone, release and check your answer before sending.</small>}
       {heard&&<p>Heard “{heard}”. Confirm the numbers above.</p>}
-      <div role="status">{hint&&<p>{hint[lang]}</p>}{done&&<><b>{independent?'Correct on your first try':'Correct'}</b><p>{done}</p><a href="?page=subjects&class=10">Back to subjects →</a></>}</div>
+      <div role="status">{hint&&<p>{hint[lang]}</p>}{done&&<><b>{independent?'Correct on your first try':'Correct'}</b><p>{done}</p>{!onSolved&&<a href="?page=subjects&class=10">Back to subjects →</a>}</>}</div>
     </>}
     {error&&<p role="alert">{error}</p>}
   </div>

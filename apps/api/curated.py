@@ -16,6 +16,7 @@ PILOTS = {
     "S10-OPT-01": ("science", "mirror", {"surface", "normal", "incident", "reflected", "angle"}),
     "M10-POL-01": ("maths", "polynomial", {"curve", "xAxis", "yAxis", "leftRoot", "rightRoot", "intercept"}),
 }
+PILOTS["M10-POL-02"] = PILOTS["M10-POL-01"]
 
 
 def load_lesson(code):
@@ -120,7 +121,12 @@ async def submit(payload: dict):
         raise HTTPException(422, "Enter a clear numeric answer.")
     state.attempts += 1
     if not result:
-        return {"correct": False, "hint": lesson["check"]["hint"]}
+        hint = lesson["check"]["hint"]
+        if stage == "transfer" and lesson["scene"]["kind"] == "mirror":
+            hint = {"en": "Use the new angle with the mirror. How much of a right angle remains?",
+                    "hi": "दर्पण के साथ दिए नए कोण को देखें। समकोण में कितना बचता है?",
+                    "hinglish": "Mirror के साथ नया angle देखो। Right angle में कितना बचता है?"}
+        return {"correct": False, "hint": hint}
     if stage == "check":
         state.check_help = state.helped
         outcomes[lesson["id"], state.check_help, "started_transfer"] += 1
@@ -138,6 +144,9 @@ def lesson_context(ref, language):
     """Resolve only known scene targets and visible lesson steps. Never supply answer keys."""
     if not isinstance(ref, dict):
         return ""
+    if ref.get("chapter") == "polynomials":
+        from .polynomials import context
+        return context(ref, language)
     state = current(ref.get("session"))
     lesson = state.lesson
     target, step = ref.get("target"), ref.get("step")

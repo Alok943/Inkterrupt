@@ -118,9 +118,9 @@ export function SubjectBrowser({grade: initialGrade}: {grade: Grade}){
           </>
           const pilot=grade==='10'?(subject.name==='Science'?'S10-OPT-01':subject.name==='Mathematics'?'M10-POL-01':null):null
           if (pilot && pilots.includes(pilot)) return <a key={subject.name} className="night-subject-card" data-tone={tone}
-            href={'?topic=playground&class=10&lang=en&pilot='+pilot}>
+            href={'?topic=playground&class=10&lang=en&pilot='+pilot+(pilot==='M10-POL-01'?'&chapter=polynomials':'')}>
             <span className="night-subject-mark" aria-hidden="true">{subject.mark}</span>
-            <span className="night-subject-copy"><strong>{subject.name}</strong><span>{subject.name==='Science'?'Angles of reflection':'Zeros of a polynomial'}</span></span>
+            <span className="night-subject-copy"><strong>{subject.name}</strong><span>{subject.name==='Science'?'Angles of reflection':'Chapter 2 · Polynomials'}</span></span>
             <span className="night-subject-arrow" aria-hidden="true">→</span>
           </a>
           return <button key={subject.name} className="night-subject-card" data-tone={tone} type="button"

@@ -18,6 +18,12 @@ const {installFakes}=require('./offline-lesson.cjs')
   await p.setViewportSize({width:w,height:820})
   await p.goto(base+'?page=subjects')
   await p.locator('a.night-subject-card').filter({has:p.getByText(subject,{exact:true})}).first().click()
+  if(subject==='Mathematics'){
+    const menu=p.getByLabel('Chapter topic')
+    await menu.waitFor()
+    assert.equal(await menu.inputValue(),'0')
+    await menu.selectOption('3')
+  }
   await btn('Play lesson').waitFor()
   await shot(subject)
   await btn('Start microphone').click()
