@@ -1,0 +1,360 @@
+/* Scoped styles for curated Class 10 interactive SVG diagrams using Inkterrupt's board palette. */
+.cs-root {
+  --cs-navy: #192f52;
+  --cs-navy-deep: #13233e;
+  --cs-navy-ink: #19283e;
+  --cs-navy-soft: #4d5665;
+  --cs-navy-tint: #eaf0f9;
+  --cs-navy-border: #9eb3d1;
+
+  --cs-ivory: #fffdf5;
+  --cs-ivory-warm: #f7f2e5;
+  --cs-ivory-card: #f6efdb;
+  --cs-line: #d2cbbb;
+
+  --cs-gold: #ffd27e;
+  --cs-gold-soft: #fff2d1;
+  --cs-gold-border: #cf9f42;
+  --cs-gold-ink: #6e480a;
+
+  --cs-accent: #ce4d24;
+  --cs-accent-soft: rgba(206, 77, 36, 0.14);
+  --cs-teal: #17543e;
+  --cs-teal-soft: rgba(23, 84, 62, 0.13);
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  color: var(--cs-navy-ink);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.cs-root,
+.cs-root * {
+  box-sizing: border-box;
+}
+
+.cs-frame {
+  width: 100%;
+  border-radius: 14px;
+  border: 1.5px solid var(--cs-navy-border);
+  background: var(--cs-ivory);
+  padding: 10px;
+  box-shadow: 0 4px 0 rgba(25, 47, 82, 0.08);
+}
+
+.cs-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  background: var(--cs-ivory-warm);
+  background-image: radial-gradient(rgba(210, 203, 187, 0.55) 0.8px, transparent 0.9px);
+  background-size: 16px 16px;
+  border: 1px solid var(--cs-line);
+  overflow: visible;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Interactive SVG targets: keyboard focus, hover, active states */
+.cs-target {
+  cursor: pointer;
+  outline: none;
+}
+
+.cs-target:focus-visible {
+  outline: 3px solid var(--cs-navy);
+  outline-offset: 2px;
+}
+
+.cs-focus-ring {
+  opacity: 0;
+  fill: none;
+  stroke: var(--cs-navy);
+  stroke-width: 3;
+  stroke-dasharray: 5 3;
+  pointer-events: none;
+}
+
+.cs-target:focus-visible .cs-focus-ring {
+  opacity: 1;
+}
+
+.cs-hit {
+  fill: transparent;
+  stroke: transparent;
+  pointer-events: all;
+}
+
+.cs-target:hover .cs-hover-glow {
+  opacity: 0.22;
+}
+
+.cs-target[data-active="true"] .cs-hover-glow {
+  opacity: 0.28;
+}
+
+.cs-hover-glow {
+  opacity: 0;
+  fill: none;
+  stroke: var(--cs-gold-border);
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+/* Typography inside SVG (legible at 360px and 1280px) */
+.cs-label {
+  fill: var(--cs-navy-ink);
+  font-size: 15px;
+  font-weight: 700;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  pointer-events: none;
+}
+
+.cs-label-soft {
+  fill: var(--cs-navy-soft);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  pointer-events: none;
+}
+
+.cs-label-accent {
+  fill: var(--cs-accent);
+  font-size: 15.5px;
+  font-weight: 800;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  pointer-events: none;
+}
+
+.cs-label-teal {
+  fill: var(--cs-teal);
+  font-size: 15px;
+  font-weight: 800;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  pointer-events: none;
+}
+
+.cs-tick {
+  fill: var(--cs-navy-soft);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  pointer-events: none;
+}
+
+.cs-axis-name {
+  fill: var(--cs-navy);
+  font-size: 16px;
+  font-weight: 800;
+  font-style: italic;
+  font-family: Cambria, Georgia, serif;
+  pointer-events: none;
+}
+
+.cs-pill-bg {
+  fill: var(--cs-ivory);
+  stroke: var(--cs-line);
+  stroke-width: 1.25;
+}
+
+.cs-pill-bg-accent {
+  fill: var(--cs-gold-soft);
+  stroke: var(--cs-gold-border);
+  stroke-width: 1.5;
+}
+
+.cs-pill-bg-teal {
+  fill: #e7f3ee;
+  stroke: var(--cs-teal);
+  stroke-width: 1.5;
+}
+
+.cs-empty-text {
+  fill: var(--cs-navy-soft);
+  font-size: 15px;
+  font-weight: 600;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+/* Mirror geometry primitives */
+.cs-mirror-back {
+  fill: var(--cs-navy-tint);
+  stroke: var(--cs-navy-border);
+  stroke-width: 1;
+}
+
+.cs-mirror-hatch {
+  stroke: var(--cs-navy-border);
+  stroke-width: 1.3;
+}
+
+.cs-mirror-face {
+  stroke: var(--cs-navy);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.cs-normal-line {
+  stroke: var(--cs-navy-soft);
+  stroke-width: 2;
+  stroke-dasharray: 7 5;
+  stroke-linecap: round;
+}
+
+.cs-normal-active {
+  stroke: var(--cs-gold-border);
+  stroke-width: 3.4;
+  stroke-dasharray: 1;
+  stroke-linecap: round;
+}
+
+.cs-ray-base {
+  stroke: var(--cs-navy);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.34;
+}
+
+.cs-ray-stroke {
+  stroke: var(--cs-navy);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+
+.cs-ray-reflected {
+  stroke: var(--cs-accent);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+
+.cs-ray-arrow {
+  fill: none;
+  stroke: var(--cs-navy);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cs-ray-arrow-reflected {
+  fill: none;
+  stroke: var(--cs-accent);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cs-arc-given {
+  fill: none;
+  stroke: var(--cs-navy-soft);
+  stroke-width: 2.2;
+}
+
+.cs-arc-refl-wedge {
+  fill: var(--cs-accent-soft);
+}
+
+.cs-arc-refl {
+  fill: none;
+  stroke: var(--cs-accent);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+
+.cs-arc-inc-wedge {
+  fill: var(--cs-teal-soft);
+}
+
+.cs-arc-inc {
+  fill: none;
+  stroke: var(--cs-teal);
+  stroke-width: 2.2;
+  stroke-dasharray: 4 3;
+  stroke-linecap: round;
+}
+
+/* Polynomial geometry primitives */
+.cs-grid-line {
+  stroke: var(--cs-line);
+  stroke-width: 0.9;
+  stroke-dasharray: 2.5 3.5;
+}
+
+.cs-axis-line {
+  stroke: var(--cs-navy-soft);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.cs-axis-active {
+  stroke: var(--cs-gold-border);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.cs-curve-base {
+  fill: none;
+  stroke: var(--cs-navy);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.28;
+}
+
+.cs-curve-stroke {
+  fill: none;
+  stroke: var(--cs-navy);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cs-root-dot {
+  fill: var(--cs-accent);
+  stroke: var(--cs-ivory);
+  stroke-width: 2.5;
+}
+
+.cs-intercept-dot {
+  fill: var(--cs-teal);
+  stroke: var(--cs-ivory);
+  stroke-width: 2.5;
+}
+
+.cs-landmark-halo {
+  fill: none;
+  stroke: var(--cs-gold-border);
+  stroke-width: 2.5;
+}
+
+/* Teacher pointer */
+.cs-pointer {
+  pointer-events: none;
+}
+
+.cs-pointer-ring-bg {
+  fill: rgba(255, 210, 126, 0.26);
+  stroke: var(--cs-gold-border);
+  stroke-width: 1.5;
+}
+
+.cs-pointer-ring-progress {
+  fill: none;
+  stroke: var(--cs-navy);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.cs-pointer-dot {
+  fill: var(--cs-gold);
+  stroke: var(--cs-navy);
+  stroke-width: 2;
+}
+
+.cs-pointer-arrow {
+  fill: var(--cs-navy);
+  stroke: var(--cs-ivory);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
