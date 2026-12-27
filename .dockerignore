@@ -5,6 +5,13 @@
 # Allow only the files required to build apps/web and run apps/api.
 !pyproject.toml
 !uv.lock
+!content/
+content/**
+!content/class10/
+!content/class10/science/
+!content/class10/maths/
+!content/class10/science/S10-OPT-01.json
+!content/class10/maths/M10-POL-01.json
 !apps/
 !apps/api/
 !apps/api/**

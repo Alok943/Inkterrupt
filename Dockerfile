@@ -49,6 +49,9 @@ RUN groupadd --system app \
     && chown -R app:app /app /data
 
 COPY --chown=app:app apps/api ./apps/api
+# Private packs are optional in development checkouts.
+RUN --mount=type=bind,target=/build-context \
+    if [ -d /build-context/content/class10 ]; then mkdir -p ./content && cp -R /build-context/content/class10 ./content/class10; fi
 COPY --from=web-builder --chown=app:app /src/apps/web/dist ./apps/web/dist
 
 USER app
