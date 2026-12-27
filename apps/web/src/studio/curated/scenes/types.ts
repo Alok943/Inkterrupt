@@ -4,6 +4,8 @@ export type LessonSceneProps = {
   kind: LessonSceneKind
   params: Record<string, number>
   target: string | null
+  stage?: number
+  selected?: boolean
   progress: number
   reveal: boolean
   onPoint: (id: string) => void

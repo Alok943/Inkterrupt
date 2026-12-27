@@ -32,6 +32,12 @@ export type MirrorGeometry = {
   pointers: Record<string, Point2D>
 }
 
+// Shared by the SVG and the tutor's interruption context.
+export function crossingTarget(stage:number|undefined,progress:number){
+  if(stage!==2||progress<.18)return null
+  return progress<.56?'leftRoot':'rightRoot'
+}
+
 export function clampProgress(value: number): number {
   if (!Number.isFinite(value)) return 1
   if (value <= 0) return 0
@@ -250,6 +256,7 @@ export type PolynomialGeometry = {
   xAxisY: number | null
   yAxisX: number | null
   curvePath: string
+  trace: Point2D[]
   leftRoot: PolyLandmark | null
   rightRoot: PolyLandmark | null
   intercept: PolyLandmark | null
@@ -308,7 +315,7 @@ export function computePolynomialGeometry(params: Record<string, number>): Polyn
       yTicks: [],
       xAxisY: null,
       yAxisX: null,
-      curvePath: '',
+      curvePath: '', trace: [],
       leftRoot: null,
       rightRoot: null,
       intercept: null,
@@ -458,7 +465,7 @@ export function computePolynomialGeometry(params: Record<string, number>): Polyn
     yTicks,
     xAxisY,
     yAxisX,
-    curvePath,
+    curvePath, trace: pts.map(pt=>({x:mapX(pt.x),y:mapY(pt.y)})),
     leftRoot,
     rightRoot,
     intercept,

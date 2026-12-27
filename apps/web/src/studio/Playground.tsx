@@ -92,7 +92,7 @@ export function Playground(props:Props){
           <div>{guide&&<button onClick={props.pause}>{guide.paused?'Resume':'Pause'}</button>}
             {connected&&(phase==='thinking'||phase==='speaking'||guide)&&<button onClick={props.interrupt}>Interrupt</button>}</div>}
         </div>
-        {props.pilot&&<Practice onPlaying={setNarrating} voiceReady={connected&&!props.enableMic} code={props.pilot} lang={lang} control={props.control}
+        {props.pilot&&<Practice voice={props.teacher.toLowerCase()} onPlaying={setNarrating} voiceReady={connected&&!props.enableMic} code={props.pilot} lang={lang} control={props.control}
           live={phase==='speaking'||phase==='thinking'||busy} interrupt={props.interrupt}/>}
         <div ref={sheet} className="live-sheet" hidden={!!props.pilot&&(narrating||(!question&&!reply&&!blocks.length))}>
           {preview?<div key={example}>

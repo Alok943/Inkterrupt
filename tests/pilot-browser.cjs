@@ -39,8 +39,24 @@ const {installFakes}=require('./offline-lesson.cjs')
   })
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   await btn('Play lesson').click()
+  const ratio=()=>p.locator('.guided10 audio').evaluate(el=>el.currentTime/el.duration)
+  const switchTrack=async (l,at)=>{
+    await btn(l).click()
+    await p.waitForFunction(pos=>{
+      const a=document.querySelector('.guided10 audio')
+      return a?.duration&&a.paused&&Math.abs(a.currentTime/a.duration-pos)<.003
+    },at)
+  }
   const t=()=>p.locator('.guided10 audio').evaluate(el=>el.currentTime)
   await p.waitForFunction(()=>document.querySelector('.guided10 audio').currentTime>.25)
+  const pointer=()=>p.locator('.cs-pointer').getAttribute('data-pointer-x')
+  const startX=await pointer()
+  if(subject==='Mathematics'){
+    assert.equal(await p.locator('[data-target=leftRoot]').count(),0)
+    assert.equal(await p.locator('.cs-curve-stroke').getAttribute('d').then(d=>d.includes('L')),false)
+  }else assert.equal(await p.locator('[data-target=normal]').isVisible(),false)
+  await p.waitForFunction(()=>document.querySelector('.guided10 audio').currentTime>1.2)
+  assert.notEqual(await pointer(),startX)
   assert(await btn('Pause lesson').evaluate(el=>el===document.activeElement))
   assert(await p.locator('.lesson-status').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight))
   await p.keyboard.down('Space')
@@ -70,9 +86,9 @@ const {installFakes}=require('./offline-lesson.cjs')
   await shot(subject+'Check')
   await p.waitForTimeout(2700)
   assert.equal(await t(),second)
+  const fraction=await ratio()
   for(const l of ['हिन्दी','Hinglish','English']){
-    await btn(l).click()
-    assert.equal(await t(),second)
+    await switchTrack(l,fraction)
     assert.equal(await p.locator('.cs-pointer').getAttribute('data-pointer-target'),initial)
   }
   await btn('Ask a follow-up').click()
@@ -87,20 +103,38 @@ const {installFakes}=require('./offline-lesson.cjs')
   const at=await t()
   await p.waitForTimeout(160)
   assert.equal(await t(),at)
+  const frozen=await ratio()
   for(const language of ['हिन्दी','Hinglish','English']){
-    await btn(language).click()
-    assert.equal(await t(),at)
+    await switchTrack(language,frozen)
     assert.equal(await p.locator('.cs-pointer').getAttribute('data-pointer-target'),initial)
   }
   await btn('Resume lesson').click()
   await p.waitForFunction(pos=>document.querySelector('.guided10 audio').currentTime>pos+.05,at)
+  for(const language of ['हिन्दी','Hinglish','English']){
+    const prior=await ratio()
+    const old=await p.locator('.guided10 audio').getAttribute('src')
+    await btn(language).click()
+    await p.waitForFunction(([prev,file])=>{
+      const a=document.querySelector('.guided10 audio')
+      return a&&!a.paused&&a.getAttribute('src')!==file&&a.currentTime/a.duration>prev
+    },[prior,old])
+    assert.equal(await p.locator('.g-head b').innerText(),'Step 1 / 4')
+  }
   await btn('Pause lesson').click()
   await btn('Next step').click()
   for(const l of ['हिन्दी','Hinglish','English']){
     await btn(l).click()
     assert.equal(await p.locator('.g-head b').innerText(),'Step 2 / 4')
   }
-  await btn('Next step').click();await btn('Next step').click()
+  await btn('Next step').click()
+  if(subject==='Mathematics'){
+    await btn('Play lesson').click()
+    await p.locator('[data-target=leftRoot]').waitFor()
+    assert.equal(await p.locator('[data-target=rightRoot]').count(),0)
+    await p.locator('[data-target=rightRoot]').waitFor()
+    await btn('Pause lesson').click()
+  }
+  await btn('Next step').click()
   await btn('Try the question').click()
   await btn(wrong).click()
   await p.locator('.guided10 [role=status] p').waitFor()

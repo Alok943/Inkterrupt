@@ -7,6 +7,7 @@ import {
   POLY_PAD_T,
   POLY_W,
   clampProgress,
+  crossingTarget,
   computePolynomialGeometry,
   formatNum,
 } from './geometry'
@@ -16,6 +17,8 @@ import {TeacherPointer} from './TeacherPointer'
 type PolynomialSceneProps = {
   params: Record<string, number>
   target: string | null
+  stage?: number
+  selected?: boolean
   progress: number
   reveal: boolean
   onPoint: (id: string) => void
@@ -42,11 +45,25 @@ function landmarkAria(lm: PolyLandmark, reveal: boolean): string {
   return reveal ? `y-intercept on the y-axis at ${lm.coordText}` : 'y-intercept on the y-axis'
 }
 
-export function PolynomialScene({params, target, progress, reveal, onPoint}: PolynomialSceneProps){
+export function PolynomialScene({params, target, progress, reveal, onPoint, stage, selected}: PolynomialSceneProps){
   const p = clampProgress(progress)
   const geo = computePolynomialGeometry(params)
-  const activePointer = target && geo.pointers[target] ? {id: target, point: geo.pointers[target]} : null
+  const drawing=stage===0
+  const trace=drawing?clamp((p-.14)/.82,0,1):1
+  const count=Math.ceil(trace*Math.max(0,geo.trace.length-1))
+  const visible=geo.trace.slice(0,count+1)
+  const path=drawing?visible.map(({x,y},i)=> (i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)).join(' '):geo.curvePath
+  const crossing=crossingTarget(stage,p)
+  const left=stage===undefined||stage>2||!!crossing
+  const right=stage===undefined||stage>2||crossing==='rightRoot'
+  const root=crossing&&geo[crossing]
+  let activePointer = target && geo.pointers[target] ? {id: target, point: geo.pointers[target]} : null
 
+  if(!selected&&geo.supported){
+    if(drawing&&visible.length)activePointer={id:'curve',point:visible[visible.length-1]}
+    if(root)activePointer={id:root.id,point:{x:root.sx,y:root.sy}}
+    if(stage===1&&geo.xAxisY!==null)activePointer={id:'xAxis',point:{x:POLY_PAD_L+(POLY_W-POLY_PAD_L-POLY_PAD_R)*p,y:geo.xAxisY}}
+  }
   const plotRight = POLY_W - POLY_PAD_R
   const plotBottom = POLY_H - POLY_PAD_B
 
@@ -311,7 +328,7 @@ export function PolynomialScene({params, target, progress, reveal, onPoint}: Pol
               )}
 
               {/* Parabola curve */}
-              {geo.curvePath && (
+              {path && (
                 <g
                   role="button"
                   tabIndex={0}
@@ -322,14 +339,14 @@ export function PolynomialScene({params, target, progress, reveal, onPoint}: Pol
                   onClick={() => onPoint('curve')}
                   onKeyDown={e => handleKey(e, 'curve', onPoint)}
                 >
-                  <path d={geo.curvePath} strokeWidth={30} className="cs-hit"/>
-                  <path d={geo.curvePath} strokeWidth={12} className="cs-hover-glow"/>
-                  <path d={geo.curvePath} className="cs-curve-base"/>
+                  <path d={path} strokeWidth={30} className="cs-hit"/>
+                  <path d={path} strokeWidth={12} className="cs-hover-glow"/>
+                  <path d={path} className="cs-curve-base"/>
                   <path
-                    d={geo.curvePath}
+                    d={path}
                     pathLength={1}
                     strokeDasharray="1"
-                    strokeDashoffset={target === 'curve' ? 1 - p : 0}
+                    strokeDashoffset={stage===undefined&&target === 'curve' ? 1 - p : 0}
                     className="cs-curve-stroke"
                   />
                   {geo.pointers.curve && (
@@ -344,9 +361,9 @@ export function PolynomialScene({params, target, progress, reveal, onPoint}: Pol
               )}
 
               {/* Landmarks (drawn above curve and axes for reliable click/touch) */}
-              {geo.leftRoot && renderLandmark(geo.leftRoot)}
-              {geo.rightRoot && renderLandmark(geo.rightRoot)}
-              {geo.intercept && renderLandmark(geo.intercept)}
+              {left && geo.leftRoot && renderLandmark(geo.leftRoot)}
+              {right && geo.rightRoot && renderLandmark(geo.rightRoot)}
+              {(stage===undefined||stage>=3) && geo.intercept && renderLandmark(geo.intercept)}
 
               {/* Teacher pointer positioned at exact geometry coordinate */}
               {activePointer && (

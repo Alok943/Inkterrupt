@@ -1,6 +1,7 @@
 import {useCallback,useEffect,useRef,useState,type MutableRefObject} from 'react'
 import {LessonScene,type LessonSceneKind} from './scenes'
 import type {Language} from '../../session'
+import {crossingTarget} from './scenes/geometry'
 import './practice.css'
 
 type Local=Record<Language,string>
@@ -13,7 +14,8 @@ type Lesson={
 type Transfer={params:Params,prompt:Local}
 export type LessonRef={session:string,step:number,target:string,teaching:boolean}
 export type PracticeControl={done?:(ref:LessonRef,checkin:boolean)=>void,ref?:LessonRef,pause?:()=>void,dictate?:(spoken:string)=>void}
-type Props={onPlaying:(value:boolean)=>void,voiceReady:boolean,code:string,lang:Language,control:MutableRefObject<PracticeControl>,live:boolean,interrupt:()=>void}
+type Cache={voice:string,tracks:Record<Language,{file:string,id:string,text:string}[]>}
+type Props={voice:string,onPlaying:(value:boolean)=>void,voiceReady:boolean,code:string,lang:Language,control:MutableRefObject<PracticeControl>,live:boolean,interrupt:()=>void}
 
 async function post(path:string,body:object){
   const r=await fetch('/api/class10/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
@@ -22,13 +24,15 @@ async function post(path:string,body:object){
   return data
 }
 
-export function Practice({onPlaying,voiceReady,code,lang,control,live,interrupt}:Props){
+export function Practice({voice,onPlaying,voiceReady,code,lang,control,live,interrupt}:Props){
   const [lesson,load]=useState<Lesson>()
   const [error,fail]=useState('')
   const [step,move]=useState(0)
   const [focus,point]=useState('')
   const [playing,play]=useState(false)
-  const [progress,setProgress]=useState(1)
+  const [progress,setProgress]=useState(0)
+  const cursor=useRef(0)
+  const [cache,setCache]=useState<Cache>()
   const [complete,finish]=useState(false)
   const [transfer,change]=useState<Transfer>()
   const [done,solve]=useState('')
@@ -43,21 +47,31 @@ export function Practice({onPlaying,voiceReady,code,lang,control,live,interrupt}
   const [attempt,restart]=useState(0)
   const [independent,firstTry]=useState(false)
   const current=lesson?.steps[step]
-  const target=focus||current?.target||''
+  const crossing=lesson?.scene.kind==='polynomial'&&!complete&&!transfer?crossingTarget(step,progress):null
+  const target=focus||crossing||current?.target||''
   const [follow,setFollow]=useState<'ask'|'resume'|null>(null)
   const resumePending=useRef(false)
   const resume=()=>{resumePending.current=false;setFollow(null);point('');play(true)}
-  const pause=useCallback(()=>{resumePending.current=!!audio.current&&!audio.current.paused;audio.current?.pause();play(false);setFollow(null)},[])
+  const pause=useCallback(()=>{
+    const el=audio.current
+    resumePending.current=!!el&&!el.paused
+    el?.pause()
+    if(el?.duration){cursor.current=el.currentTime/el.duration;setProgress(cursor.current)}
+    play(false)
+    setFollow(null)
+  },[])
   useEffect(()=>{
     let active=true
-    post(code+'/start',{}).then(data=>{if(active)load(data)}).catch(()=>{if(active)fail('Lesson unavailable. Please retry.')})
+    Promise.all([post(code+'/start',{}),fetch('/class10/sarvam/'+code+'.json',{cache:'no-cache'})
+      .then(r=>r.ok?r.json():undefined).catch(()=>undefined)])
+      .then(([data,pack])=>{if(active){load(data);setCache(pack)}}).catch(()=>{if(active)fail('Lesson unavailable. Please retry.')})
     return ()=>{active=false}
   },[code,attempt])
   useEffect(()=>{
     control.current={pause,done:(ref,checkin)=>{
       if(ref.session!==lesson?.session||ref.step!==step||complete||transfer)return
       if(checkin)setFollow('ask')
-      else if(resumePending.current&&lang==='en'&&!silent)setFollow('resume')
+      else if(resumePending.current&&!silent)setFollow('resume')
       resumePending.current=false
     },dictate:dictating?(spoken:string)=>{
       arm(false)
@@ -79,7 +93,7 @@ export function Practice({onPlaying,voiceReady,code,lang,control,live,interrupt}
   },[follow,playing])
   useEffect(()=>{if(live&&playing)pause()},[live])
   useEffect(()=>{
-    if(follow!=='resume'||live||lang!=='en'||silent)return
+    if(follow!=='resume'||live||silent)return
     const timer=setTimeout(()=>{
       if(!document.hidden&&!document.activeElement?.matches('input,textarea'))resume()
       else setFollow(null)
@@ -87,43 +101,50 @@ export function Practice({onPlaying,voiceReady,code,lang,control,live,interrupt}
     return ()=>clearTimeout(timer)
   },[follow,live,lang,silent])
   useEffect(()=>{if(!voiceReady)arm(false)},[voiceReady])
-  // Keep the player mounted across language changes so a paused sentence retains its offset.
-  useEffect(()=>{
-    audio.current?.pause()
-    play(false)
-    resumePending.current=false
-    setFollow(value=>value==='resume'?null:value)
-    const el=audio.current
-    setProgress(lang==='en'&&el?.duration&&el.currentTime ? el.currentTime/el.duration : 1)
-  },[lang,pause])
+  const clip=cache?.tracks?.[lang]?.[step]
+  const src=clip&&cache?.voice===voice&&clip.id===current?.id&&clip.text===current?.speech[lang]
+    &&/^[a-f0-9]{24}\.wav$/.test(clip.file)?'/class10/sarvam/'+clip.file:undefined
+  useEffect(()=>{read(false)},[src])
   useEffect(()=>{
     const el=audio.current
-    if(!playing||!el)return
-    let frame=0
+    if(!el)return
+    let frame=0, active=true
     function tick(){
-      if(el&&el.duration)setProgress(el.currentTime/el.duration)
+      if(el?.duration&&!el.seeking){
+        cursor.current=el.currentTime/el.duration
+        setProgress(cursor.current)
+      }
       frame=requestAnimationFrame(tick)
     }
-    tick()
-    let active=true
-    el.play().catch(()=>{if(active){play(false);read(true);setProgress(1)}})
-    return ()=>{active=false;cancelAnimationFrame(frame);el.pause()}
-  },[playing,step])
+    function start(){
+      if(!active||!el||!el.duration)return
+      // Translation lengths differ. The normalized clock keeps the drawing in place.
+      const position=cursor.current*el.duration
+      if(Math.abs(el.currentTime-position)>.001)el.currentTime=position
+      if(!playing)return
+      frame=requestAnimationFrame(tick)
+      el.play().catch(()=>{if(active){play(false);read(true)}})
+    }
+    if(el.readyState>=1)start()
+    else el.addEventListener('loadedmetadata',start,{once:true})
+    return ()=>{active=false;cancelAnimationFrame(frame);el.removeEventListener('loadedmetadata',start);el.pause()}
+  },[playing,step,src])
+  function rewind(){cursor.current=0;setProgress(0)}
   function reset(){
-    read(false);arm(false);transcript('');pause();finish(false);move(0);point('');setProgress(1);solve('');change(undefined)
+    read(false);arm(false);transcript('');pause();finish(false);move(0);point('');rewind();solve('');change(undefined)
     fail('');write('');help(undefined);load(undefined);restart(n=>n+1)
   }
   if(!lesson||!current)return <div role="status">{error||'Loading lesson…'}{error&&<button onClick={reset}>Retry</button>}</div>
   const id=lesson.session
   const mirror=lesson.scene.kind==='mirror'
   const last=step===lesson.steps.length-1
-  const readable=lang!=='en'||silent
+  const readable=!src||silent
   const ready=complete||!!transfer
   function next(auto=false){
-    setFollow(null);point('');setProgress(1)
+    setFollow(null);point('');rewind()
     if(last){finish(true);play(false);return}
     move(i=>i+1)
-    if(!auto)pause()
+    if(!auto)play(false)
   }
   async function grade(choice?:string){
     if(busy||done)return
@@ -147,12 +168,13 @@ export function Practice({onPlaying,voiceReady,code,lang,control,live,interrupt}
     <div className="g-head"><b>{transfer?'New example':ready?'Quick check':'Step '+(step+1)+' / '+lesson.steps.length}</b>
       <button disabled={busy} onClick={reset}>Restart lesson</button></div>
     <LessonScene kind={lesson.scene.kind} params={transfer?.params??lesson.scene.params}
-      target={focus||(ready?null:current.target)} progress={focus||ready?1:progress} reveal={!!done}
+      stage={ready?undefined:step} selected={!!focus}
+      target={focus||(ready?null:current.target)} progress={ready||readable?1:progress} reveal={!!done}
       onPoint={t=>{pause();if(live)interrupt();point(t)}}/>
     {focus&&<small>Selected · {focus} · Ask the tutor about this part.</small>}
     {!ready?<><p>{current.speech[lang]}</p>
-      <audio key={step} ref={audio} preload="metadata" src={'/class10/'+code+'/'+step+'.wav'}
-        onEnded={()=>next(true)} onError={()=>{read(true);play(false)}}/>
+      {src&&<audio key={src+step} ref={audio} preload="auto" src={src}
+        onEnded={()=>next(true)} onError={()=>{read(true);play(false)}}/>}
       {follow&&<div className="lesson-checkin" role="status">
         {follow==='resume'?<>Resuming this step shortly… <button onClick={pause}>Stay paused</button></>:<>
           <p>{{en:'Does that make sense, or should we go over it again?',hi:'समझ आया या फिर से समझाऊँ?',hinglish:'Clear हुआ या एक बार फिर समझाऊँ?'}[lang]}</p>
@@ -164,11 +186,11 @@ export function Practice({onPlaying,voiceReady,code,lang,control,live,interrupt}
         {!readable&&<button className="g-primary" onClick={()=>{
           if(playing)pause()
           else {if(live)interrupt();resume()}
-        }}>{playing?'Pause lesson':audio.current?.currentTime?'Resume lesson':'Play lesson'}</button>}
-        {step>0&&<button onClick={()=>{pause();point('');move(i=>i-1);setProgress(1)}}>Back</button>}
+        }}>{playing?'Pause lesson':progress>0?'Resume lesson':'Play lesson'}</button>}
+        {step>0&&<button onClick={()=>{pause();point('');move(i=>i-1);rewind()}}>Back</button>}
         <button onClick={()=>{pause();next()}}>{last?'Try the question':'Next step'}</button>
       </div>
-      <small>{silent?'Read at your pace · Audio unavailable':readable?'Read at your pace · English audio available':'Offline English narration · Tap the diagram to pause'}</small></>:
+      <small>{readable?'Read at your pace · Audio unavailable':'Sarvam · '+voice[0].toUpperCase()+voice.slice(1)+' · Tap the diagram to pause'}</small></>:
     <><p>{(transfer??lesson.check).prompt[lang]}</p>
       {!done&&<>
         {!transfer&&<div className="g-buttons">{lesson.check.choices.map(c=><button key={c.id} disabled={busy} onClick={()=>grade(c.id)}>

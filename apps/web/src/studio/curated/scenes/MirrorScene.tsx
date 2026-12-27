@@ -14,6 +14,8 @@ import {TeacherPointer} from './TeacherPointer'
 type MirrorSceneProps = {
   params: Record<string, number>
   target: string | null
+  stage?: number
+  selected?: boolean
   progress: number
   reveal: boolean
   onPoint: (id: string) => void
@@ -26,11 +28,16 @@ function handleKey(e: KeyboardEvent<SVGGElement>, id: string, onPoint: (id: stri
   }
 }
 
-export function MirrorScene({params, target, progress, reveal, onPoint}: MirrorSceneProps){
+export function MirrorScene({params, target, progress, reveal, onPoint, stage, selected}: MirrorSceneProps){
   const p = clampProgress(progress)
   const geo = computeMirrorGeometry(params)
-  const activePointer = target && geo.pointers[target] ? {id: target, point: geo.pointers[target]} : null
+  let activePointer = target && geo.pointers[target] ? {id: target, point: geo.pointers[target]} : null
 
+  if(!selected&&stage!==undefined&&geo.supported){
+    const from=stage===0?geo.incidentStart:geo.origin
+    const to=stage===0?geo.origin:stage===1?geo.normalTop:stage===3?geo.reflectedEnd:null
+    if(to&&activePointer)activePointer.point={x:from.x+(to.x-from.x)*p,y:from.y+(to.y-from.y)*p}
+  }
   const hatchLines: number[] = []
   for (let x = MIRROR_X_LEFT + 10; x <= MIRROR_X_RIGHT - 6; x += 14) {
     hatchLines.push(x)
@@ -143,7 +150,7 @@ export function MirrorScene({params, target, progress, reveal, onPoint}: MirrorS
             role="button"
             tabIndex={0}
             className="cs-target"
-            data-target="normal"
+            data-target="normal" display={stage===0?'none':undefined}
             data-active={target === 'normal' ? 'true' : 'false'}
             aria-label="Normal line perpendicular to the mirror"
             onClick={() => onPoint('normal')}
@@ -183,7 +190,7 @@ export function MirrorScene({params, target, progress, reveal, onPoint}: MirrorS
               x1={geo.origin.x}
               y1={geo.origin.y}
               x2={geo.normalTop.x}
-              y2={geo.normalTop.y}
+              y2={stage===1?geo.origin.y+(geo.normalTop.y-geo.origin.y)*p:geo.normalTop.y}
               className="cs-normal-line"
             />
             {target === 'normal' && (
@@ -208,7 +215,7 @@ export function MirrorScene({params, target, progress, reveal, onPoint}: MirrorS
           {geo.supported ? (
             <>
               {/* Given angle with mirror surface (non-answer context) */}
-              <g aria-hidden="true">
+              <g aria-hidden="true" display={stage===0&&p<.82?'none':undefined}>
                 <path d={geo.surfaceArcPath} className="cs-arc-given"/>
                 <rect
                   x={geo.surfaceArcLabelPos.x - 22}
@@ -257,7 +264,7 @@ export function MirrorScene({params, target, progress, reveal, onPoint}: MirrorS
                 role="button"
                 tabIndex={0}
                 className="cs-target"
-                data-target="angle"
+                data-target="angle" display={stage!==undefined&&stage<2?'none':undefined}
                 data-active={target === 'angle' ? 'true' : 'false'}
                 aria-label={angleAria}
                 onClick={() => onPoint('angle')}
@@ -277,7 +284,7 @@ export function MirrorScene({params, target, progress, reveal, onPoint}: MirrorS
                   d={geo.reflectionArcPath}
                   pathLength={1}
                   strokeDasharray="1"
-                  strokeDashoffset={target === 'angle' ? 1 - p : 0}
+                  strokeDashoffset={(stage===undefined?target === 'angle':stage===2) ? 1 - p : 0}
                   className="cs-arc-refl"
                 />
                 <rect
@@ -338,7 +345,7 @@ export function MirrorScene({params, target, progress, reveal, onPoint}: MirrorS
                   y1={geo.incidentStart.y}
                   x2={geo.origin.x}
                   y2={geo.origin.y}
-                  className="cs-ray-base"
+                  display={stage===0?'none':undefined} className="cs-ray-base"
                 />
                 <line
                   x1={geo.incidentStart.x}
@@ -347,13 +354,13 @@ export function MirrorScene({params, target, progress, reveal, onPoint}: MirrorS
                   y2={geo.origin.y}
                   pathLength={1}
                   strokeDasharray="1"
-                  strokeDashoffset={target === 'incident' ? 1 - p : 0}
+                  strokeDashoffset={(stage===undefined?target === 'incident':stage===0) ? 1 - p : 0}
                   className="cs-ray-stroke"
                 />
                 <path
                   d={geo.incidentArrow}
                   className="cs-ray-arrow"
-                  opacity={target === 'incident' && p < 0.45 ? 0.35 : 1}
+                  opacity={stage===0&&p<.56?0:1}
                 />
                 <circle
                   cx={geo.incidentMid.x}
@@ -376,7 +383,7 @@ export function MirrorScene({params, target, progress, reveal, onPoint}: MirrorS
                 role="button"
                 tabIndex={0}
                 className="cs-target"
-                data-target="reflected"
+                data-target="reflected" display={stage!==undefined&&stage<3?'none':undefined}
                 data-active={target === 'reflected' ? 'true' : 'false'}
                 aria-label="Reflected ray leaving the mirror"
                 onClick={() => onPoint('reflected')}
@@ -403,7 +410,7 @@ export function MirrorScene({params, target, progress, reveal, onPoint}: MirrorS
                   y1={geo.origin.y}
                   x2={geo.reflectedEnd.x}
                   y2={geo.reflectedEnd.y}
-                  className="cs-ray-base"
+                  display={stage===3?'none':undefined} className="cs-ray-base"
                 />
                 <line
                   x1={geo.origin.x}
@@ -412,13 +419,13 @@ export function MirrorScene({params, target, progress, reveal, onPoint}: MirrorS
                   y2={geo.reflectedEnd.y}
                   pathLength={1}
                   strokeDasharray="1"
-                  strokeDashoffset={target === 'reflected' ? 1 - p : 0}
+                  strokeDashoffset={(stage===undefined?target === 'reflected':stage===3) ? 1 - p : 0}
                   className="cs-ray-reflected"
                 />
                 <path
                   d={geo.reflectedArrow}
                   className="cs-ray-arrow-reflected"
-                  opacity={target === 'reflected' && p < 0.45 ? 0.35 : 1}
+                  opacity={stage===3&&p<.56?0:1}
                 />
                 <circle
                   cx={geo.reflectedMid.x}

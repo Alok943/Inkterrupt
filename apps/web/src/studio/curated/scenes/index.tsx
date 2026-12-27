@@ -5,11 +5,11 @@ import type {LessonSceneProps} from './types'
 
 export type {LessonSceneKind, LessonSceneProps} from './types'
 
-export function LessonScene({kind, params, target, progress, reveal, onPoint}: LessonSceneProps){
+export function LessonScene({kind, params, target, progress, reveal, onPoint, stage, selected}: LessonSceneProps){
   if (kind === 'mirror') {
     return (
       <MirrorScene
-        params={params}
+        stage={stage} selected={selected} params={params}
         target={target}
         progress={progress}
         reveal={reveal}
@@ -20,7 +20,7 @@ export function LessonScene({kind, params, target, progress, reveal, onPoint}: L
   if (kind === 'polynomial') {
     return (
       <PolynomialScene
-        params={params}
+        stage={stage} selected={selected} params={params}
         target={target}
         progress={progress}
         reveal={reveal}
