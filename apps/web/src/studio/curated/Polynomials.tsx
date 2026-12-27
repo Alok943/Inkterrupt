@@ -1,10 +1,12 @@
-import {useEffect,useState,type ComponentProps} from 'react'
+import {useCallback,useEffect,useRef,useState,type ComponentProps} from 'react'
 import {Practice} from './Practice'
+import {PolynomialChapterBoard} from './scenes'
 import './chapter.css'
 
 type Topic={title:string,section:string,pilot?:string,idea:string[],board:string[],prompt:string[],options:number[]}
 const endpoint='/api/class10/polynomials'
 const key='inkterrupt.polynomials.v1'
+const STEP_DURATION_MS=1400
 function saved(){
   try{
     const p=JSON.parse(localStorage.getItem(key)||'{}')
@@ -26,11 +28,17 @@ export function Polynomials(props:ComponentProps<typeof Practice> & {ask:(text:s
   const [available,offer]=useState(false)
   const [checked,pass]=useState(false)
   const [loading,retry]=useState(0)
+  const [boardProgress,setBoardProgress]=useState(0)
+  const [boardPaused,setBoardPaused]=useState(false)
+  const [boardTarget,setBoardTarget]=useState<string|null>(null)
+  const boardRef=useRef<HTMLDivElement>(null)
+  const progressRef=useRef(0)
   const {lang,control,live,interrupt}=props
   const t=topics[index]
   const i=lang==='en'?0:lang==='hi'?1:2
   const local=(en:string,hi:string,mix:string)=>[en,hi,mix][i]
   const complete=done.includes(index)
+  const pauseBoard=useCallback(()=>{setBoardPaused(true)},[])
   useEffect(()=>{
     const abort=new AbortController()
     fetch('/api/class10/available',{signal:abort.signal}).then(r=>r.json())
@@ -50,9 +58,34 @@ export function Polynomials(props:ComponentProps<typeof Practice> & {ask:(text:s
   },[index,done,t])
   useEffect(()=>{
     if(!t||t.pilot)return
-    control.current={ref:{chapter:'polynomials',topic:index,lines,teaching:false}}
+    control.current={pause:pauseBoard,ref:{chapter:'polynomials',topic:index,lines,teaching:false}}
     return ()=>{control.current={}}
-  },[index,t,lines,control])
+  },[index,t,lines,control,pauseBoard])
+  useEffect(()=>{
+    if(live)setBoardPaused(true)
+  },[live])
+  useEffect(()=>{
+    if(!t||t.pilot)return
+    progressRef.current=0
+    setBoardProgress(0)
+    setBoardPaused(false)
+    setBoardTarget(null)
+  },[index,lines,t])
+  useEffect(()=>{
+    if(!t||t.pilot||boardPaused||progressRef.current>=1)return
+    let frame=0
+    let last=performance.now()
+    const tick=(now:number)=>{
+      const dt=Math.max(0,now-last)
+      last=now
+      const next=Math.min(1,progressRef.current+dt/STEP_DURATION_MS)
+      progressRef.current=next
+      setBoardProgress(next)
+      if(next<1)frame=requestAnimationFrame(tick)
+    }
+    frame=requestAnimationFrame(tick)
+    return ()=>cancelAnimationFrame(frame)
+  },[t,boardPaused,index,lines])
   function go(n:number){
     if(busy||!topics[n]||n===index)return
     if(live)interrupt()
@@ -89,7 +122,31 @@ export function Polynomials(props:ComponentProps<typeof Practice> & {ask:(text:s
       </select>
     </div>
     {t.pilot?<Practice key={String(extra)} {...props} code={extra?'M10-POL-02':props.code} onSolved={solved}/>:<div className="guided10 chapter-work">
-      <p>{t.idea[i]}</p>
+      <div className="chapter-board-stage" ref={boardRef}>
+        <div className="chapter-board-head">
+          <span>{t.section} · {t.title}</span>
+          <span>Step {lines} / {t.board.length}</span>
+        </div>
+        <PolynomialChapterBoard
+          topicIndex={index}
+          stage={lines-1}
+          progress={boardProgress}
+          reveal={boardProgress>=0.85}
+          target={boardTarget}
+          selected={!!boardTarget}
+          paused={boardPaused}
+          onPoint={id=>{setBoardPaused(true);setBoardTarget(id)}}
+        />
+        <div className="chapter-board-meta">
+          {boardTarget&&<small>Selected · {boardTarget}</small>}
+          <button type="button" className="chapter-board-toggle" onClick={()=>{
+            if(boardProgress>=1){progressRef.current=0;setBoardProgress(0);setBoardTarget(null);setBoardPaused(false)}
+            else if(boardPaused){setBoardTarget(null);setBoardPaused(false)}
+            else setBoardPaused(true)
+          }}>{boardProgress>=1?'Replay step':boardPaused?'Resume board':'Pause board'}</button>
+        </div>
+      </div>
+      <p className="chapter-idea">{t.idea[i]}</p>
       <ol>{t.board.slice(0,lines).map((line,n)=><li key={n} aria-current={n===lines-1?'step':undefined}>{line}</li>)}</ol>
       <div className="g-buttons">
         {lines<t.board.length&&<button className="g-primary" disabled={live} onClick={()=>show(n=>n+1)}>{local('Next step','अगला चरण','Next step')}</button>}

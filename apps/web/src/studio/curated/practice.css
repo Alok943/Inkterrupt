@@ -13,12 +13,12 @@
 .live-page.guided-page .live-intro { position:sticky; top:14px }
 @media(max-width:850px){
   .live-page.guided-page .live-intro { position:static }
-  .live-page.guided-page .live-intro h1 { font-size:28px }
+  .live-page.guided-page .live-intro h1 { font-size:24px; margin:2px 0 4px }
   .live-page.guided-page .live-intro>p { display:none }
-  .live-page.guided-page .live-layout { gap:10px; padding-top:10px }
-  .live-page.guided-page .voice-actions { position:fixed; bottom:0; left:0; right:0; z-index:5; background:#f7f2e5; padding:8px 0 }
+  .live-page.guided-page .live-layout { gap:8px; padding-top:6px }
+  .live-page.guided-page .voice-actions { position:fixed; bottom:0; left:0; right:0; z-index:5; background:#f7f2e5; padding:8px 0; border-top:1px solid #d8ceb7 }
   .live-page.guided-page { padding-bottom:104px }
-  .guided10 p { font-size:17px }
+  .guided10 p { font-size:16px; margin:10px 0 }
 }
 
 @media(max-width:850px){

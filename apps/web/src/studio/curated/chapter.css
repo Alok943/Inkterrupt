@@ -1,15 +1,27 @@
-.chapter-nav,.chapter-controls { padding:16px 4%; background:#f7f1df; color:#192f52 }
+.chapter-nav,.chapter-controls { padding:14px 4%; background:#f7f1df; color:#192f52 }
 .chapter-nav>div,.chapter-controls { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:14px }
-.chapter-nav progress { width:100%; height:7px; accent-color:#14765c; display:block; margin:10px 0 }
+.chapter-nav progress { width:100%; height:7px; accent-color:#14765c; display:block; margin:8px 0 }
 .chapter-nav select,.chapter-controls button { border:1px solid #cabb9d; color:#192f52; background:white; border-radius:10px; padding:10px; font:600 15px system-ui; min-height:44px; cursor:pointer }
 .chapter-nav select { width:100%; text-overflow:ellipsis }
 .chapter-controls:empty { display:none }
 .chapter-controls .forward { margin-left:auto; background:#192f52; color:white }
-.chapter-work ol { padding:0; list-style:none }
-.chapter-work li { padding:10px 12px; font:20px/1.4 Georgia,serif; border-left:3px solid #d7cbaa; overflow-wrap:anywhere }
+.chapter-board-stage { margin:0 0 12px; scroll-margin-top:12px; scroll-margin-bottom:145px }
+.chapter-board-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 6px; font:700 13px/1.3 system-ui; color:#4d5665 }
+.chapter-board-meta { display:flex; align-items:center; justify-content:flex-end; gap:10px; margin-top:6px; flex-wrap:wrap }
+.chapter-board-meta small { margin-right:auto; font:600 13px/1.3 system-ui; color:#17543e }
+.chapter-board-toggle { padding:6px 12px !important; min-height:36px !important; font-size:13px !important; border-radius:9px !important }
+.chapter-idea { margin:10px 0 8px !important }
+.chapter-work ol { padding:0; margin:8px 0; list-style:none }
+.chapter-work li { padding:8px 12px; font:19px/1.4 Georgia,serif; border-left:3px solid #d7cbaa; overflow-wrap:anywhere }
 .chapter-work li[aria-current] { background:#e7f1e9; border-color:#197456 }
-.chapter-question { border-top:1px dashed #cabb9d; margin-top:20px }
+.chapter-question { border-top:1px dashed #cabb9d; margin-top:16px }
 .chapter-question button { min-width:62px }
 .chapter-question button[aria-pressed=true] { border-color:#aa4815; background:#f8e5d9; color:#73300d }
-.poly-chapter :is(select,button) { scroll-margin-bottom:140px }
-@media(max-width:500px){.chapter-nav{padding:10px 3%}.chapter-nav select{font-size:14px}.chapter-work li{font-size:18px}}
+.poly-chapter :is(select,button) { scroll-margin-bottom:145px }
+@media(max-width:640px){
+  .chapter-nav{padding:8px 3%}
+  .chapter-nav progress{margin:5px 0;height:6px}
+  .chapter-nav select{font-size:14px;padding:7px 9px;min-height:40px}
+  .chapter-board-stage{margin-bottom:8px}
+  .chapter-work li{padding:7px 10px;font-size:17px}
+}
