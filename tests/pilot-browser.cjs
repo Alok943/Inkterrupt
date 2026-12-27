@@ -20,14 +20,54 @@ const {installFakes}=require('./offline-lesson.cjs')
   await p.locator('a.night-subject-card').filter({has:p.getByText(subject,{exact:true})}).first().click()
   await btn('Play lesson').waitFor()
   await shot(subject)
+  await btn('Start microphone').click()
+  await btn('Hold to talk').waitFor()
+  await p.evaluate(()=>{
+    const ws=sockets.at(-1)
+    ws.send=frame=>{
+      if(typeof frame==='string'&&frame.startsWith('{')){
+        const data=JSON.parse(frame)
+        if(data.type==='playground.start')window.lessonRef=data.lesson
+        if(data.type==='playground.lang')ws.emit('language',data.lang)
+      }
+      if(frame==='speech_end'){
+        ws.turn++
+        setTimeout(()=>ws.emit('question','Why?'),10)
+        setTimeout(()=>ws.answer(),100)
+      }
+    }
+  })
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   await btn('Play lesson').click()
   const t=()=>p.locator('.guided10 audio').evaluate(el=>el.currentTime)
   await p.waitForFunction(()=>document.querySelector('.guided10 audio').currentTime>.25)
+  await p.locator('.start-call').focus()
+  await p.keyboard.down('Space')
+  const stop=await t()
+  await p.evaluate(()=>speak(Float32Array.from({length:12800},(_,i)=>.014*Math.sin(i/6)),16000,.8))
+  await p.waitForFunction(()=>!!window.lessonRef)
+  await p.keyboard.up('Space')
+  await p.waitForFunction(()=>window.lessonRef&&document.querySelector('.talk').dataset.phase==='listen')
+  assert.deepEqual(await p.evaluate(()=>[lessonRef.step,lessonRef.target]),[0,initial])
+  assert.equal(await t(),stop)
+  for(const l of ['हिन्दी','Hinglish','English']){
+    await btn(l).click()
+    assert.equal(await t(),stop)
+    assert.equal(await p.locator('.cs-pointer').getAttribute('data-pointer-target'),initial)
+  }
+  await btn('Resume lesson').click()
+  await p.waitForFunction(pos=>document.querySelector('.guided10 audio').currentTime>pos+.1,stop)
+  console.log(subject,'simulated voice pause and language resume',stop)
+  await btn('End session').click()
   await p.locator('.guided10 [data-target="'+initial+'"]').first().press('Enter')
   const at=await t()
   await p.waitForTimeout(160)
   assert.equal(await t(),at)
+  for(const language of ['हिन्दी','Hinglish','English']){
+    await btn(language).click()
+    assert.equal(await t(),at)
+    assert.equal(await p.locator('.cs-pointer').getAttribute('data-pointer-target'),initial)
+  }
   await btn('Resume lesson').click()
   await p.waitForFunction(pos=>document.querySelector('.guided10 audio').currentTime>pos+.05,at)
   await btn('Pause lesson').click()

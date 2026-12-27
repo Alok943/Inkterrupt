@@ -61,7 +61,12 @@ export function Practice({voiceReady,code,lang,control,live,interrupt}:Props){
   },[lesson,step,target,pause,control,dictating])
   useEffect(()=>{if(live)pause()},[live,pause])
   useEffect(()=>{if(!voiceReady)arm(false)},[voiceReady])
-  useEffect(()=>{pause();setProgress(1);read(false)},[lang,pause])
+  // Keep the player mounted across language changes so a paused sentence retains its offset.
+  useEffect(()=>{
+    pause()
+    const el=audio.current
+    setProgress(lang==='en'&&el?.duration&&el.currentTime ? el.currentTime/el.duration : 1)
+  },[lang,pause])
   useEffect(()=>{
     const el=audio.current
     if(!playing||!el)return
@@ -76,7 +81,7 @@ export function Practice({voiceReady,code,lang,control,live,interrupt}:Props){
     return ()=>{active=false;cancelAnimationFrame(frame);el.pause()}
   },[playing,step])
   function reset(){
-    arm(false);transcript('');pause();finish(false);move(0);point('');setProgress(1);solve('');change(undefined)
+    read(false);arm(false);transcript('');pause();finish(false);move(0);point('');setProgress(1);solve('');change(undefined)
     fail('');write('');help(undefined);load(undefined);restart(n=>n+1)
   }
   if(!lesson||!current)return <div role="status">{error||'Loading lesson…'}{error&&<button onClick={reset}>Retry</button>}</div>
@@ -117,8 +122,8 @@ export function Practice({voiceReady,code,lang,control,live,interrupt}:Props){
       onPoint={t=>{pause();if(live)interrupt();point(t)}}/>
     {focus&&<small>Selected · {focus} · Ask the tutor about this part.</small>}
     {!ready?<><p>{current.speech[lang]}</p>
-      {!readable&&<audio key={step} ref={audio} preload="metadata" src={'/class10/'+code+'/'+step+'.wav'}
-        onEnded={()=>next(true)} onError={()=>{read(true);play(false)}}/>}
+      <audio key={step} ref={audio} preload="metadata" src={'/class10/'+code+'/'+step+'.wav'}
+        onEnded={()=>next(true)} onError={()=>{read(true);play(false)}}/>
       <div className="g-buttons">
         {!readable&&<button className="g-primary" onClick={()=>{
           if(playing)pause()
@@ -127,7 +132,7 @@ export function Practice({voiceReady,code,lang,control,live,interrupt}:Props){
         {step>0&&<button onClick={()=>{pause();point('');move(i=>i-1);setProgress(1)}}>Back</button>}
         <button onClick={()=>{pause();next()}}>{last?'Try the question':'Next step'}</button>
       </div>
-      <small>{readable?'Read at your pace · English audio available':'Offline English narration · Tap the diagram to pause'}</small></>:
+      <small>{silent?'Read at your pace · Audio unavailable':readable?'Read at your pace · English audio available':'Offline English narration · Tap the diagram to pause'}</small></>:
     <><p>{(transfer??lesson.check).prompt[lang]}</p>
       {!done&&<>
         {!transfer&&<div className="g-buttons">{lesson.check.choices.map(c=><button key={c.id} disabled={busy} onClick={()=>grade(c.id)}>
