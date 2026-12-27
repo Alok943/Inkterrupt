@@ -247,3 +247,16 @@ def test_http_voice_language_code():
         assert seen == ["en-IN"]
 
     asyncio.run(scenario())
+
+
+def test_first_sentence_starts_before_queued_followup():
+    from apps.api.http_voice import _batches
+
+    async def run():
+        queue = asyncio.Queue()
+        first = "The graph meets the horizontal axis twice."
+        for part in (first, "Look closely.", "Now count.", None):
+            queue.put_nowait(part)
+        batches = [item async for item in _batches(queue)]
+        assert batches == [(first, []), ("Look closely. Now count.", [])]
+    asyncio.run(run())

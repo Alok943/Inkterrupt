@@ -56,11 +56,16 @@ async function run(){
       ws.emit('speech.segment',9600)
       ws.emit('text',' Water vapour condenses into tiny droplets.')
     })
-    await p.waitForTimeout(450)
-    assert.equal(await p.locator('.bv-root').count(),0)
-    assert.equal(await p.locator('.spoken').getByText(/Water vapour/).count(),0)
-    assert.equal(await p.evaluate(()=>events.some(e=>e.action==='start')),false)
-    await p.evaluate(()=>ws.emit('audio',btoa('AB'.repeat(200000))))
+    // A single 400 ms packet must start playback without waiting for a second.
+    await p.waitForFunction(()=>events.some(e=>e.action==='reveal'))
+    const early=await p.evaluate(()=>{
+      const result={duration:events.find(e=>e.action==='start')?.duration,
+        future:document.querySelector('.spoken')?.textContent.includes('Water vapour'),
+        revealed:events.filter(e=>e.action==='reveal').length}
+      ws.emit('audio',btoa('AB'.repeat(200000)))
+      return result
+    })
+    assert.deepEqual(early,{duration:400,future:false,revealed:1})
     await button('Condensation').waitFor()
     await p.locator('[data-bv-kind=flow]').first().waitFor()
     // Live audio-cursor highlight marks the latest revealed card as speaking.
@@ -75,7 +80,7 @@ async function run(){
     await button('Condensation').click()
     await p.locator('[data-phase=listen]').waitFor()
     assert.equal(await button('Condensation').getAttribute('aria-pressed'),'true')
-    assert.deepEqual(await p.evaluate(()=>events.filter(e=>e.type==='playground.review').map(e=>e.action)),
+    assert.deepEqual(await p.evaluate(()=>events.filter(e=>e.type==='playground.review'&&e.action!=='gap').map(e=>e.action)),
       ['start','reveal','reveal','pause','resume','point','interrupt'])
     assert.equal(await p.evaluate(()=>events.find(e=>e.action==='point').id),'1:1:2')
     await p.evaluate(()=>ws.onmessage({data:JSON.stringify({type:'playground.cue',turn:1,data:{}})}))

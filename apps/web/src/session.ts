@@ -141,7 +141,9 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
       revealed.push({index:item.index,atSample:item.atSample,offset:item.offset})
       if(item.kind==='quiz')quizId=item.ids[0]
       else if(item.ids[0])visible.push(item.ids[0])
-      ink.start(item,played)
+      // If a frame was delayed, catch the pen up to its PCM boundary.
+      const at=item.atSample===undefined ? played : Math.max(0,item.atSample*1000/sampleRate-lead*1000)
+      ink.start(item,at)
       view.board?.(item)
       reviewBoard('reveal',item.ids[0])
     }
@@ -374,7 +376,8 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
     // Build a runway before starting or recovering from starvation. While playing,
     // coalesce tiny network packets but never wait when the runway is short.
     const ahead=until-output.currentTime
-    const seconds=!measured?1.25:ahead<=0 ? 0.75 : ahead<0.25 ? 0 : 0.08
+    // Start at 240 ms of PCM. Rebuild a larger buffer only after a real underrun.
+    const seconds=!measured?0.24:ahead<=0 ? 0.48 : ahead<0.25 ? 0 : 0.08
     if(pendingSamples>=sampleRate*seconds)flushAudio()
   }
   function flushAudio(){

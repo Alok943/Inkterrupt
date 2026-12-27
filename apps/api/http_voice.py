@@ -44,6 +44,7 @@ def speech_parts(text):
 async def _batches(phrases):
     """A visual starts a new speech segment. Join only ready phrases on the same side."""
     pending = []
+    opening = True
     while True:
         item = await phrases.get()
         if item is None:
@@ -53,7 +54,9 @@ async def _batches(phrases):
             continue
         parts = [item]
         boundary = None
-        while len(parts) < 4 and not phrases.empty():
+        # Start a substantive opening sentence immediately. The second worker can
+        # synthesize the rest in parallel. Keep very short fragments together.
+        while len(parts) < 4 and not phrases.empty() and (not opening or sum(map(len, parts)) < 32):
             item = phrases.get_nowait()
             if item is None or isinstance(item, dict):
                 boundary = item
@@ -61,6 +64,7 @@ async def _batches(phrases):
             parts.append(item)
         text = CUE.sub("", " ".join(parts)).strip()
         if text and speakable(text):
+            opening = False
             yield text, pending
             pending = []
         if item is None:
