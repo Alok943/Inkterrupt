@@ -14,6 +14,7 @@ export type InputState = 'idle'|'holding'|'forwarded'|'submitted'|'confirmed'
 export type Language = 'hinglish'|'en'|'hi'
 
 type View = {
+  lessonDone?:(ref:import('./studio/curated/Practice').LessonRef,checkin:boolean)=>void
   dictation?:()=>((spoken:string)=>void)|undefined
   lesson?:()=>import('./studio/curated/Practice').LessonRef|undefined
   board?:(cue?:BoardCue)=>void
@@ -177,6 +178,8 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
       : {type:'playground.answer',focus:id,answer}))
     return true
   }
+  let lessonTurn:ReturnType<NonNullable<View['lesson']>>
+  let checkin=false
   function askText(text:string,more=false){
     if(!dynamic||spent||!live||closed||held||submitted||socket?.readyState!==WebSocket.OPEN)return false
     if(!more&&(!text.trim()||text.trim().length>400))return false
@@ -184,7 +187,8 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
     preserveQuiz=false
     submitted=true
     view.input?.('submitted')
-    socket.send(JSON.stringify({type:'playground.ask',text:text.trim(),more,focus,visible,lesson:view.lesson?.()}))
+    lessonTurn=view.lesson?.()
+    socket.send(JSON.stringify({type:'playground.ask',text:text.trim(),more,focus,visible,lesson:lessonTurn}))
     return true
   }
   function setLanguage(next:Language){
@@ -327,7 +331,8 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
       if(rms<.0001)return
       sent=true
       update({mic:true})
-      socket.send(dynamic?JSON.stringify({type:'playground.start',focus:spokenAnswer??focus,lesson:view.lesson?.(),...(dictate?{dictate:true}:{}),...(visible.length?{visible}:{})}):'speech_start')
+      lessonTurn=view.lesson?.()
+      socket.send(dynamic?JSON.stringify({type:'playground.start',focus:spokenAnswer??focus,lesson:lessonTurn,...(dictate?{dictate:true}:{}),...(visible.length?{visible}:{})}):'speech_start')
     }
     if(socket.bufferedAmount>64000)return end('Network too slow. Reconnect and try again.')
     lastSpeech=data.frameTime
@@ -357,6 +362,9 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
     response=false
     resetGuide()
     listen()
+    if(lessonTurn?.teaching)view.lessonDone?.(lessonTurn,checkin)
+    lessonTurn=undefined
+    checkin=false
   }
   function play(data:string){
     const samples=new Int16Array(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer)
@@ -626,6 +634,7 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
           if(pending || id<turn) return
           if(type==='partial' && !response){view.question(data);if(!manual)hearing()}
           if(type==='question'){
+            checkin=false
             silence()
             turn=id
             if(dynamic){
@@ -647,6 +656,7 @@ export function openSession(voice:string, view:View, snapshot?:Snapshot){
             thinking()
           }
           if(!response || id!==turn) return
+          if(dynamic && type==='lesson.checkin')checkin=true
           if(dynamic && type==='playground.cue'){
             cues.push(data)
             reveal()

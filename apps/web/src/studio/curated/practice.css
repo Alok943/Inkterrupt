@@ -31,3 +31,21 @@
   .guided-page .voice-actions button { min-height:42px }
   .guided-page .guided10 button,.guided-page .guided10 input { scroll-margin-bottom:120px }
 }
+
+.live-page.guided-page .voice-actions { flex-wrap:wrap; row-gap:6px }
+.guided-page .lesson-status { flex:0 0 100%; font:700 14px/1.4 system-ui; color:#183459 }
+.guided-page .lesson-status::before { content:''; display:inline-block; width:9px; height:9px; margin-right:7px; border-radius:50%; background:#168263 }
+.guided-page [data-phase=off] .lesson-status::before { background:#81776d }
+.guided-page [data-input=holding] .lesson-status::before,.guided-page [data-input=forwarded] .lesson-status::before { background:#bf401b }
+.guided10 .lesson-checkin { margin:10px 0; padding:12px; background:#edf5ee; border-radius:12px }
+.guided10 .lesson-checkin p { margin:0 0 10px }
+@media(max-width:850px){
+  .live-page.guided-page { padding-bottom:135px }
+  .guided-page .lesson-status { text-align:center }
+  .guided-page .guided10 button,.guided-page .guided10 input { scroll-margin-bottom:145px }
+}
+
+.guided-page .guided10 .g-buttons { scroll-margin-block:16px 24px }
+@media(max-width:850px){
+  .guided-page .guided10 .g-buttons,.guided-page .live-sheet .bv-root { scroll-margin-bottom:126px }
+}

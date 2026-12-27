@@ -190,9 +190,10 @@ async def answer(client, question, send, *, step="reading-graphs", selected=None
             return bool(prompt) and any(reply == prompt or reply.endswith(" " + prompt) for reply in recent)
 
         last_spoken = ""
+        asked = False
 
         async def say(text):
-            nonlocal sentences, chars, capped, last_spoken
+            nonlocal sentences, chars, capped, last_spoken, asked
             if feedback and normalized(text) == normalized(focus["group"][0]):
                 return
             if playground_focus is not None and text.endswith("?") and repeated(text):
@@ -206,6 +207,7 @@ async def answer(client, question, send, *, step="reading-graphs", selected=None
             if budget:
                 text = budget.take(text)
             if text:
+                asked = asked or text.endswith("?")
                 last_spoken = normalized(text)
                 await queue.put(text)
 
@@ -331,6 +333,16 @@ async def answer(client, question, send, *, step="reading-graphs", selected=None
             guided = focus and (focus.get("kind") in ("mirror", "polynomial") or "lesson" in focus)
             if guided:
                 quiz = None
+                lesson = focus.get("lesson", focus)
+                if lesson.get("teaching") and sentences >= 3 and not asked:
+                    prompt = {"en": "Does that make sense, or should we go over it again?",
+                              "hi": "समझ आया या फिर से समझाऊँ?",
+                              "hinglish": "Clear हुआ या एक बार फिर समझाऊँ?"}[language]
+                    if not repeated(prompt):
+                        spoken = budget.take(prompt) if budget else prompt
+                        if spoken:
+                            await send("lesson.checkin", True)
+                            await queue.put(spoken)
             if not guided and not quiz and not feedback and (sentences >= 3 or plot):
                 quiz = checkpoint(language, next_index, chars, plot)
             if quiz and sentences and repeated(quiz["labels"][0]):

@@ -548,3 +548,22 @@ def test_pilot_dictation_does_not_call_tutor(monkeypatch):
             assert event["type"]=="input.dictation" and event["data"]=="60 degrees"
         assert not prompts
         curated.sessions.pop(sid)
+
+
+@pytest.mark.parametrize("language", ["en", "hi", "hinglish"])
+def test_guided_checkin_only_after_substantial_explanation(monkeypatch, language):
+    replies = [(None, [s]) for s in ("One. Two.", "One. Two. Three.", "Four. Five. Six.")]
+    prompts, spoken = fake_provider(monkeypatch, replies, [], [])
+    monkeypatch.setattr(main.curated, "lesson_context", lambda ref, lang: json.dumps(
+        {"kind": "mirror", "teaching": True, "selected": "normal"}))
+    with TestClient(main.app) as c, c.websocket_connect(
+            "/ws?topic=open&level=10&playground=1&pushToTalk=1&lang="+language,
+            headers={"origin": "http://localhost:8765"}) as ws:
+        assert ws.receive_json()["type"] == "ready"
+        for turn in range(1, 4):
+            ws.send_json({"type": "playground.ask", "text": "Explain the normal", "lesson": {"step": 1}})
+            events = read_turn(ws, 50)
+            assert sum(e["type"] == "lesson.checkin" for e in events) == int(turn == 2)
+            assert not any(e["type"] == "playground.cue" and e["data"]["kind"] == "quiz" for e in events)
+            ws.send_json({"type": "playback.done", "turn": turn})
+    assert sum("?" in part for part in spoken) == 1

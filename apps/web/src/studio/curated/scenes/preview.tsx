@@ -1,4 +1,5 @@
 import {useEffect, useState} from 'react'
+import {flushSync} from 'react-dom'
 import {createRoot} from 'react-dom/client'
 import {LessonScene} from './index'
 import type {LessonSceneKind} from './index'
@@ -31,8 +32,9 @@ function PreviewApp(){
   const [points, setPoints] = useState<string[]>([])
 
   useEffect(() => {
-    window.__setScene = next => setState(prev => ({...prev, ...next}))
-    window.__resetPointLog = () => setPoints([])
+    // Preview automation reads the rendered SVG as soon as these calls return.
+    window.__setScene = next => flushSync(()=>setState(prev => ({...prev, ...next})))
+    window.__resetPointLog = () => flushSync(()=>setPoints([]))
     return () => {
       delete window.__setScene
       delete window.__resetPointLog

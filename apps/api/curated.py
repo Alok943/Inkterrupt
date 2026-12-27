@@ -147,7 +147,8 @@ def lesson_context(ref, language):
     state.helped = True
     stage = "check" if state.stage == "check" else "transfer"
     params = lesson["scene" if stage == "check" else "transfer"]["params"]
-    info = {"kind": lesson["scene"]["kind"], "params": params, "selected": target,
+    info = {"teaching": stage == "check" and not state.attempts and ref.get("teaching") is True,
+            "kind": lesson["scene"]["kind"], "params": params, "selected": target,
             "visible": lesson["steps"][step]["speech"][language] if stage == "check"
             else lesson["transfer"]["prompt"][language], "attempts": state.attempts}
     return json.dumps(info, ensure_ascii=False)

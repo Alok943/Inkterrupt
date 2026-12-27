@@ -1,5 +1,5 @@
 import {Practice,type PracticeControl} from './curated/Practice'
-import {useState,type MutableRefObject} from 'react'
+import {useEffect,useRef,useState,type MutableRefObject} from 'react'
 import type {BoardCue,Language} from '../session'
 import type {Guide} from './guide'
 import {TalkButton,type VoiceProps} from './TalkButton'
@@ -34,6 +34,13 @@ const samples=[
 
 export function Playground(props:Props){
   const {blocks,target,speakingIndex,lang,setLang,guide,point,check,active,connected,question,reply,phase,input}=props
+  const [narrating,setNarrating]=useState(false)
+  const sheet=useRef<HTMLDivElement>(null)
+  useEffect(()=>{
+    if(!props.pilot||narrating||speakingIndex===null||document.activeElement?.matches('input,textarea'))return
+    const card=sheet.current?.querySelectorAll('.bv-root')[blocks.findIndex(b=>b.index===speakingIndex)]
+    card?.scrollIntoView({block:'nearest'})
+  },[props.pilot,narrating,speakingIndex,blocks.length])
   const [example,choose]=useState(0)
   const [draft,write]=useState('')
   const [answerId,arm]=useState<string|null>(null)
@@ -67,11 +74,12 @@ export function Playground(props:Props){
           <button disabled={busy||!draft.trim()||!props.ready||(active&&!connected)}>Ask</button>
         </form>
         {connected&&blocks.length>0&&<div className="live-turn">
-          <button disabled={busy} onClick={()=>{arm(null);props.askText('',true)}}>Continue</button>
+          {!props.pilot&&<button disabled={busy} onClick={()=>{arm(null);props.askText('',true)}}>Continue</button>}
           {quiz&&!props.enableMic&&<button disabled={busy} aria-pressed={answering}
             onClick={()=>arm(answering?null:quiz)}>{answering?'Cancel spoken answer':'Answer by voice'}</button>}
         </div>}
-        <TalkButton {...props} answering={answering} press={()=>{
+        <TalkButton {...props} lessonPlaying={narrating}
+          pauseLesson={props.pilot?()=>props.control.current.pause?.():undefined} answering={answering} press={()=>{
           const started=props.press(answering?quiz:undefined)
           if(started)arm(null)
           return started
@@ -84,9 +92,9 @@ export function Playground(props:Props){
           <div>{guide&&<button onClick={props.pause}>{guide.paused?'Resume':'Pause'}</button>}
             {connected&&(phase==='thinking'||phase==='speaking'||guide)&&<button onClick={props.interrupt}>Interrupt</button>}</div>}
         </div>
-        {props.pilot&&<Practice voiceReady={connected&&!props.enableMic} code={props.pilot} lang={lang} control={props.control}
+        {props.pilot&&<Practice onPlaying={setNarrating} voiceReady={connected&&!props.enableMic} code={props.pilot} lang={lang} control={props.control}
           live={phase==='speaking'||phase==='thinking'||busy} interrupt={props.interrupt}/>}
-        <div className="live-sheet" hidden={!!props.pilot&&!question&&!reply&&!blocks.length}>
+        <div ref={sheet} className="live-sheet" hidden={!!props.pilot&&(narrating||(!question&&!reply&&!blocks.length))}>
           {preview?<div key={example}>
             <h2>{sample.title}</h2>
             <div className={'live-row '+sample.kind}>{sample.labels.map(label=><span key={label}>{label}</span>)}</div>

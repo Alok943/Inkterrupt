@@ -132,6 +132,7 @@ function Lab({open,chemistry=false,board=false,dynamic=false}:{open:boolean,chem
     setStatus('Starting session')
     session.current=openSession(voice,{
       lesson:()=>control.current.ref,
+      lessonDone:(ref,checkin)=>control.current.done?.(ref,checkin),
       dictation:()=>control.current.dictate,
       guide:setGuide,
       board:cue=>{
