@@ -356,7 +356,7 @@ export function MotionLesson({guided=false}:{guided?:boolean}){
       </div>
       <nav className="header-links" aria-label="Lesson navigation">
         <a className="header-pill" href={guided?'/?lesson=motion':'/?lesson=guided'}>{guided?'Silent practice':'Learn with Mohit'}</a>
-        <a className="header-link" href="/">Voice lab ↗</a>
+        <a className="header-link" href="?topic=motion">Voice lab ↗</a>
       </nav>
     </header>
     <div className="motion-heading">

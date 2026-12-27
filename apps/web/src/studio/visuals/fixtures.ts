@@ -121,6 +121,52 @@ export const MATH_LITERAL_FALLBACKS: BoardCue = {
   index: 4,
 }
 
+export const PLOT_QUADRATIC: BoardCue = {
+  kind: 'plot',
+  labels: ['y = x^2 - 4x + 3', 'y-intercept (0, 3)', 'Vertex (2, −1)', 'Root x=1 (1, 0)', 'Root x=3 (3, 0)'],
+  ids: ['5:0:0', '5:0:1', '5:0:2', '5:0:3', '5:0:4'],
+  offset: 0,
+  index: 0,
+  plot: {
+    expr: 'x^2 - 4x + 3',
+    xMin: -1,
+    xMax: 5,
+    marks: [
+      {x: 0, y: 3},
+      {x: 2, y: -1},
+      {x: 1, y: 0},
+      {x: 3, y: 0},
+    ],
+  },
+}
+
+export const PLOT_DISCONTINUOUS: BoardCue = {
+  kind: 'plot',
+  labels: ['y = 1 / x', 'Point (1, 1)'],
+  ids: ['5:1:0', '5:1:1'],
+  offset: 2,
+  index: 1,
+  plot: {
+    expr: '1 / x',
+    xMin: -4,
+    xMax: 4,
+    marks: [{x: 1, y: 1}],
+  },
+}
+
+export const QUIZ_PROTON: BoardCue = {
+  kind: 'quiz',
+  labels: [
+    'Carbon (6 protons) loses 1 proton in a nuclear reaction. What is it now?',
+    'Still Carbon',
+    'Boron (5 protons)',
+    'Nitrogen (7 protons)',
+  ],
+  ids: ['6:0:0', '6:0:1', '6:0:2', '6:0:3'],
+  offset: 0,
+  index: 0,
+}
+
 export const EMPTY_BLOCK: BoardCue = {
   kind: 'flow',
   labels: [],

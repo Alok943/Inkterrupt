@@ -30,7 +30,7 @@ class Drawing:
         elif a != 40:
             hint = "Explain the wait, then ask them to check the first height."
         elif b == 40:
-            hint = "Both points match. Explain in one sentence: बीस और चालीस सेकंड, दोनों समय दूरी चालीस मीटर ही रही क्योंकि साइकिल रुकी थी।"
+            hint = "Both points match. Explain why the height stays the same. बीस और चालीस सेकंड, दोनों समय दूरी चालीस मीटर ही रही क्योंकि साइकिल रुकी थी।"
         elif b < 40:
             hint = "Distinguish speed dropping to zero from total distance already travelled."
         else:
@@ -143,12 +143,37 @@ VAGUE = re.compile(
     r"kya|hai|toh?|kyu|batao|jawab|तीन|शून्य|three|zero|[0-9३०])+", re.I)
 
 
+# These cues also occur in other subjects. Alone they do not prove a board question.
+# BOARD stays broad because protect_answer uses it, where a false match only hides a spoiler.
+WEAK = re.compile(
+    r"\bwheels?\b|पहिय\w*|पहिए|\b[24]0\s*(?:s|sec|seconds?)\b|(?:[24]0|बीस|चालीस)\s*सेकंड|"
+    r"\bwhy (?:is|does) (?:the )?distance\b", re.I)
+MOVING = re.compile(r"\b(?:stop\w*|turn\w*|spin\w*|rotat\w*|mov\w+|still|wait\w*|ruk\w*|ghoom\w*|chal\w*)\b|रुक|रुके|घूम|चल", re.I)
+OTHER_WHEEL = re.compile(r"potter|steering|ferris|water ?wheel|invent|कुम्हार|आविष्कार|खोज", re.I)
+PLAIN = re.compile(
+    r"(?:\W|\d|what|happens?|happened|why|how|is|was|does|did|do|it|she|he|her|the|at|after|before|between|from|to|till|"
+    r"until|in|for|and|then|there|here|now|about|tell|me|explain|sir|please|same|zero|still|"
+    r"kya|kyu+n?|kyon|kaise|hai|tha|hua|hota|par|pe|ke|ki|ka|baad|mein|se|tak|sir|batao|"
+    r"क्या|क्यों|कैसे|है|था|थी|हुआ|होता|होती|होगा|पर|पे|के|की|का|बाद|में|से|तक|और|सर|बताओ|वहाँ|यहाँ)+", re.I)
+
+
+def _about_board(text):
+    rest = WEAK.sub(" ", text)
+    if rest == text or BOARD.search(rest):
+        return bool(BOARD.search(text))
+    if re.search(r"\bwheel|पहिय|पहिए", text, re.I):
+        return bool(MOVING.search(text)) and not OTHER_WHEEL.search(text)
+    if re.search(r"\bwhy (?:is|does) (?:the )?distance\b", text, re.I):
+        return not re.search(r"\bdistance\s+(?:between|from|to|of)\b", text, re.I)
+    return bool(EXERCISE.search(rest) or MOVING.search(rest) or PLAIN.fullmatch(rest))
+
+
 def board_question(question, history=()):
     text = question.strip()
-    if not text or BOARD.search(text) or re.search(r"\b(?:segment|from)\s+(?:oa|ab|bc)\b", text, re.I):
+    if not text or _about_board(text) or re.search(r"\b(?:segment|from)\s+(?:oa|ab|bc)\b", text, re.I):
         return True
     if VAGUE.fullmatch(text):
-        return any(BOARD.search(m["content"]) for m in history[-2:])
+        return any(_about_board(m["content"]) for m in history[-2:])
     return bool(re.search(r"\b(?:graph|line|plot|point|interval|segment)\b", text, re.I)
                 and EXERCISE.search(text))
 

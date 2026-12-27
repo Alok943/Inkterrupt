@@ -71,7 +71,7 @@ async function main(){
         }
       }
     },pcm.toString('base64'))
-    await page.goto(url)
+    await page.goto(url+'/?topic=motion')
     if(process.env.BENCH_VOICE){
       await page.locator('input[name="teacher"][value="'+process.env.BENCH_VOICE+'"]').check()
     }

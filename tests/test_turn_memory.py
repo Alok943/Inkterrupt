@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from apps.api.turn_memory import TurnMemory
+from apps.api.turn_memory import MAX_REPLY, MAX_TOTAL, UNHEARD, TurnMemory
 
 
 def pair(question, reply):
@@ -136,11 +136,13 @@ def test_turns_start_positive(turn):
 
 def test_oldest_pair_is_evicted():
     memory = TurnMemory()
-    for turn in (1, 2, 5):
+    kept = []
+    for turn in (1, 2, 5, 6, 8):
         heard(memory, turn, f"q{turn}", f"a{turn}")
-    assert memory.messages() == pair("q2", "a2") + pair("q5", "a5")
-    memory.begin(6, "pending")
-    assert memory.messages() == pair("q2", "a2") + pair("q5", "a5")
+        kept += pair(f"q{turn}", f"a{turn}") if turn > 1 else []
+    assert memory.messages() == kept
+    memory.begin(9, "pending")
+    assert memory.messages() == kept
 
 
 @pytest.mark.parametrize("question,chunks", [
@@ -166,19 +168,19 @@ def test_long_text_is_capped_while_pending():
     memory = TurnMemory()
     memory.begin(1, " " * 600 + "क" * 600)
     memory.append(1, " " * 600)
-    for _ in range(300):
+    for _ in range(600):
         memory.append(1, "दूरी ")
     memory.append(1, "x" * 10_000)
     # Pending text has its own bound, before anything is committed.
-    assert len(memory._question) == len(memory._reply) == 500
+    assert len(memory._question) == 500 and len(memory._reply) == MAX_REPLY
     memory.complete(1)
-    assert memory.messages() == pair("क" * 500, ("दूरी " * 100).strip())
+    assert memory.messages() == pair("क" * 500, ("दूरी " * 400).strip())
 
 
 def test_single_oversized_chunk_is_capped():
     memory = TurnMemory()
-    heard(memory, 1, "question", "a" * 499, "bc", "d")
-    assert memory.messages()[1]["content"] == "a" * 499 + "b"
+    heard(memory, 1, "question", "a" * (MAX_REPLY - 1), "bc", "d")
+    assert memory.messages()[1]["content"] == "a" * (MAX_REPLY - 1) + "b"
 
 
 @pytest.mark.parametrize("text", [
@@ -206,3 +208,108 @@ def test_returned_messages_are_copies():
     heard(memory, 2, "next", "reply")
     memory.clear()
     assert held == pair("question", "reply")
+
+
+def test_late_correction_reaches_the_next_turn():
+    """Replies are no longer capped at a sentence or two, so key points can come late."""
+    memory = TurnMemory()
+    reply = "The grain is wide. " * 40 + "Correction: the gap is what matters."
+    heard(memory, 1, "why?", reply)
+    assert len(reply) > 700 and memory.messages() == pair("why?", reply)
+
+
+def test_whole_old_exchanges_leave_when_the_total_is_full():
+    memory = TurnMemory()
+    for turn in (1, 2, 3):
+        heard(memory, turn, f"q{turn}", str(turn) * 1900)
+    assert memory.messages() == pair("q2", "2" * 1900) + pair("q3", "3" * 1900)
+    assert sum(len(m["content"]) for m in memory.messages()) <= MAX_TOTAL
+
+
+REPLY = "Because sand particles are larger than the gaps in the filter paper so they stay on top."
+
+
+def stopped(memory, turn, sent_ms, heard_ms, question="Why does sand stay?", reply=REPLY, finished=False):
+    memory.begin(turn, question)
+    memory.append(turn, reply)
+    memory.voiced(turn, sent_ms)
+    if finished:
+        memory.finished(turn)
+    if heard_ms is not None:
+        memory.heard(turn, heard_ms)
+    memory.interrupt(turn)
+
+
+@pytest.mark.parametrize("finished", [False, True])
+def test_only_the_played_part_is_kept_and_stays_separate(finished):
+    memory = TurnMemory()
+    stopped(memory, 1, 6500, 3300, finished=finished)
+    assert memory.messages() == []  # Never a completed exchange.
+    question, reply = memory.interrupted()
+    assert question == {"role": "user", "content": "Why does sand stay?"}
+    part = reply["content"]  # No marker. A model can copy one into its own speech.
+    assert REPLY.startswith(part + " ")
+    assert part.startswith("Because sand particles")
+    assert "stay on top" not in part and "filter paper" not in part
+
+
+@pytest.mark.parametrize("sent,played", [(0, None), (0, 9000), (5000, None), (5000, 0), (5000, -5)])
+def test_unheard_reply_keeps_only_the_question(sent, played):
+    memory = TurnMemory()
+    stopped(memory, 1, sent, played)
+    assert memory.interrupted() == pair("Why does sand stay?", UNHEARD)
+
+
+def test_claimed_playback_cannot_exceed_audio_sent():
+    memory = TurnMemory()
+    stopped(memory, 1, 1000, 600_000)
+    assert len(memory.interrupted()[1]["content"]) <= 11
+
+
+def test_estimate_stays_below_every_measured_clip():
+    """Rates measured from the prepared clips. The estimate must not run ahead of the slowest."""
+    from apps.api.prepare_motion import CLIPS
+    from pathlib import Path
+    import re
+    import wave
+    folder = Path(__file__).resolve().parents[1] / "apps/web/public/narration/motion"
+    for name, text in CLIPS.items():
+        text = re.sub(r"</?happy>", "", text)
+        with wave.open(str(folder / f"{name}.wav")) as clip:
+            ms = clip.getnframes() / 24
+        for finished in (False, True):
+            memory = TurnMemory()
+            stopped(memory, 1, ms, ms / 2, reply=text, finished=finished)
+            part = memory.interrupted()[1]["content"]
+            assert 0 < len(part) < len(text) / 2
+
+
+def test_numbers_count_as_long_words():
+    memory = TurnMemory()
+    stopped(memory, 1, 9000, 2000, reply="40 60 120 90 30 metres")
+    assert memory.interrupted()[1]["content"] == "40"
+
+
+def test_interrupted_context_is_temporary():
+    memory = TurnMemory()
+    stopped(memory, 1, 6500, 3300)
+    stopped(memory, 2, 6500, 3300, question="Larger than what?")
+    stopped(memory, 3, 6500, 3300, question="Which gaps?")
+    assert [m["content"] for m in memory.interrupted()[::2]] == ["Larger than what?", "Which gaps?"]
+    heard(memory, 4, "So why?", "The gaps in the paper.")
+    assert memory.interrupted() == [] and memory.messages() == pair("So why?", "The gaps in the paper.")
+    stopped(memory, 5, 6500, 3300)
+    memory.clear()
+    assert memory.interrupted() == []
+
+
+def test_failed_merged_and_late_turns_leave_nothing():
+    memory = TurnMemory()
+    memory.begin(1, "failed")
+    memory.cancel(1)
+    memory.interrupt(1)
+    stopped(memory, 2, 0, None)
+    memory.merged(2)
+    memory.heard(2, 5000)
+    memory.interrupt(2)
+    assert memory.interrupted() == memory.messages() == []

@@ -1,0 +1,61 @@
+.point-lesson .conversation{grid-template-rows:auto 210px;gap:24px 5%;padding-block:32px}
+.point-lesson .talk{--level:0;min-height:210px}
+.point-lesson .voice-actions{display:flex;align-items:center;gap:14px;min-height:58px}
+.point-lesson .start-call{background:var(--accent);color:white;min-width:212px;height:56px;padding:0 22px;border:none;gap:11px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;white-space:nowrap}
+.point-lesson .start-call:not([aria-pressed=true]):hover:enabled{background:#103d2d}
+.point-lesson .start-call:focus-visible{outline:2px solid #396a58;outline-offset:5px}
+.point-lesson .start-call[aria-pressed=true]:focus-visible{outline-color:#993b1c;outline-offset:6px}
+.point-lesson .start-call[aria-disabled=true]{opacity:.75;cursor:wait}
+.point-lesson .start-call[aria-pressed=true]{background:#a83c1f;box-shadow:0 0 0 calc(4px + 9px * var(--level)) rgb(218 92 37 / 16%),0 0 0 calc(2px + 4px * var(--level)) rgb(218 92 37 / 22%)}
+.point-lesson kbd{border:1px solid #ffffff75;border-bottom-width:2px;border-radius:6px;padding:2px 6px;font:500 12px var(--body)}
+.point-lesson .meter-bars{display:flex;align-items:center;gap:2px;height:30px}
+.point-lesson .meter-bars i{width:3px;border-radius:2px;background:currentColor}
+.point-lesson .end-call,.point-lesson .test-sound{padding:11px 5px;font-size:14px;border:0;background:none;white-space:nowrap}
+.point-lesson .test-sound:before{content:'';border:5px solid transparent;border-left:8px solid currentColor;margin-right:-7px}
+.point-lesson .end-call{color:#983b20;gap:7px}
+.point-lesson .end-call span{width:9px;height:9px;border-radius:2px;background:currentColor}
+.point-lesson .test-sound:hover,.point-lesson .end-call:hover{text-decoration:underline;text-underline-offset:4px}
+.point-lesson .voice-hint{font-size:14px;line-height:1.4;margin:14px 0 10px;color:var(--soft);text-wrap:pretty}
+.point-lesson [data-phase=off] .voice-hint{font-size:13px;max-width:48ch}
+.point-lesson .voice-hint button{display:inline;padding:0;border:0;font-size:inherit;text-decoration:underline;background:none}
+.point-lesson [data-phase=retry] .voice-hint,.point-lesson .voice-hint:has(button){color:#a13c20}
+.point-lesson .signal-path{display:flex;align-items:center;font-size:12px;max-width:380px;font-weight:600;color:#73746c;gap:8px}
+.point-lesson .signal-path>span{display:flex;align-items:center;gap:5px;flex:1}
+.point-lesson .signal-path>span:not(:last-child):after{content:'';height:1px;background:var(--line);flex:1;margin-left:4px}
+.point-lesson .signal-path>span:last-child{flex:none}
+.point-lesson .signal-path i{display:grid;place-items:center;line-height:1;border:1px solid #b6b5a9;width:15px;height:15px;border-radius:50%;font:700 11px system-ui}
+.point-lesson [data-ok=true]{color:var(--accent)}
+.point-lesson [data-ok=true] i{background:var(--accent);border-color:transparent;color:white}
+.point-lesson .spoken{margin-top:10px;max-height:66px;overflow:auto;overflow-wrap:anywhere;font-size:14px;line-height:1.4;text-align:left}
+.point-lesson .spoken p{margin:2px 0}
+.point-lesson .spoken b{color:var(--accent);margin-right:4px}
+@media(prefers-reduced-motion:no-preference){
+ .point-lesson .start-call{transition:box-shadow 70ms linear,background .12s}
+ .point-lesson .meter-bars i{transition:height 70ms linear}
+}
+@media(max-width:1000px){
+ .point-lesson .voice-actions{gap:10px}
+ .point-lesson .start-call{min-width:188px;padding:0 11px;font-size:14px;gap:7px}
+ .point-lesson .signal-path{gap:5px}
+}
+@media(max-width:760px){
+ .point-lesson .conversation{display:flex;gap:18px;padding-block:20px}
+ .point-lesson .voice-actions,.point-lesson .signal-path{justify-content:center;margin-inline:auto}
+ .point-lesson .voice-hint,.point-lesson .spoken{margin-inline:auto;max-width:380px;text-wrap:balance}
+ .point-lesson .voice-hint{font-size:13px}
+ .point-lesson .start-call{height:52px}
+ .point-lesson .pitch h1{font-size:clamp(27px,7.8vw,40px);margin:6px 0 10px}
+ .point-lesson h1 br{display:none}
+ .point-lesson h1 em{margin-left:.15em}
+ .point-lesson .pointer-hint{margin-top:9px}
+ .point-lesson .shared-board{padding-block:13px}
+ .point-lesson .filter-art{margin:10px auto}
+ .point-lesson .pitch p{font-size:15px}
+}
+@media(max-width:370px){
+ .point-lesson .voice-actions{gap:7px}
+ .point-lesson .start-call{min-width:171px;font-size:13px;padding:0 8px;gap:6px}
+ .point-lesson .end-call,.point-lesson .test-sound{font-size:13px;padding:10px 2px}
+ .point-lesson .signal-path{font-size:11px}
+}
+@media(pointer:coarse){.point-lesson kbd{display:none}}

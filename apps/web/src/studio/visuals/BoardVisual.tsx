@@ -3,16 +3,20 @@ import {CompareVisual} from './CompareVisual'
 import {FlowVisual} from './FlowVisual'
 import {extractItems, moveFocusByArrow} from './helpers'
 import {MathVisual} from './MathVisual'
+import {PlotVisual} from './PlotVisual'
+import {QuizVisual} from './QuizVisual'
 import './visuals.css'
 
 export type BoardVisualProps = {
   block: BoardCue
   target: string | null
+  speaking?: boolean
   disabled: boolean
   point: (id: string | null) => void
+  check?: (id: string) => void
 }
 
-export function BoardVisual({block, target, disabled, point}: BoardVisualProps){
+export function BoardVisual({block, target, speaking, disabled, point, check}: BoardVisualProps){
   if (!block) return null
   const items = extractItems(block.labels, block.ids)
   if (!items.length) return null
@@ -24,6 +28,10 @@ export function BoardVisual({block, target, disabled, point}: BoardVisualProps){
     inner = <CompareVisual block={block} target={target} disabled={disabled} point={point}/>
   } else if (block.kind === 'math') {
     inner = <MathVisual block={block} target={target} disabled={disabled} point={point}/>
+  } else if (block.kind === 'plot') {
+    inner = <PlotVisual block={block} target={target} disabled={disabled} point={point}/>
+  } else if (block.kind === 'quiz') {
+    inner = <QuizVisual block={block} target={target} disabled={disabled} point={point} check={check}/>
   } else {
     const kind = block.kind === 'title' || block.kind === 'step' || block.kind === 'note' ? block.kind : 'note'
     inner = (
@@ -64,5 +72,5 @@ export function BoardVisual({block, target, disabled, point}: BoardVisualProps){
   }
 
   if (!inner) return null
-  return <div className="bv-root">{inner}</div>
+  return <div className="bv-root" data-speaking={speaking ? 'true' : undefined}>{inner}</div>
 }

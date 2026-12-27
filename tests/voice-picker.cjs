@@ -44,7 +44,7 @@ async function main(){
         }
         window.WebSocket=FakeSocket
       })
-      await page.goto(base)
+      await page.goto(base+'/?topic=motion')
       const phase=state=>page.locator('[data-phase="'+state+'"]').waitFor()
       const inject=(type,data,turn=1)=>page.evaluate(args=>window.inject(...args),[type,data,turn])
       const audio=()=>page.evaluate(()=>window.inject('audio',btoa('ab'.repeat(24000))))

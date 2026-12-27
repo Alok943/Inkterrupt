@@ -1,0 +1,75 @@
+const assert=require('node:assert/strict')
+const {chromium}=require('playwright')
+const {serveLesson}=require('./offline-lesson.cjs')
+
+async function run(){
+  const server=await serveLesson()
+  const browser=await chromium.launch({channel:'chrome',args:['--mute-audio']})
+  try{
+    const p=await browser.newPage({reducedMotion:'reduce'})
+    p.setDefaultTimeout(8000)
+    const errors=[]
+    p.on('pageerror',error=>errors.push(error.message))
+    await p.route('**/api/health',r=>r.fulfill({json:{keyPresent:false}}))
+    await p.route('**/api/voices',r=>r.fulfill({json:['mohit']}))
+    await p.addInitScript(()=>{
+      navigator.mediaDevices.getUserMedia=async()=>{throw Error('Unexpected microphone request')}
+    })
+    const button=name=>p.getByRole('button',{name,exact:typeof name==='string'})
+    const link=name=>p.getByRole('link',{name,exact:typeof name==='string'})
+    const check=async theme=>{
+      await p.locator('.studio.'+theme).waitFor()
+      await p.evaluate(()=>document.fonts.ready)
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),p.url())
+    }
+    for(const width of [320,390,768,1024,1440]){
+      await p.setViewportSize({width,height:840})
+      await p.goto(server.url+'/?page=preview&theme=field')
+      for(const [theme,name] of [['field','Field Notes'],['orbit','Orbit'],['play','Playground']]){
+        await button(/^Themes/).click()
+        await button(new RegExp('^'+name)).click()
+        await check(theme)
+        assert.equal(await p.locator('.entry').count(),3)
+        await link(/Separating mixtures/).click()
+        await check(theme)
+        await button('Sand only').click()
+        await button('Follow salt').click()
+        await button(/^Themes/).click()
+        await button(/^Field Notes/).click()
+        assert.equal(await button('Follow salt').getAttribute('aria-pressed'),'true')
+        await link('Inkterrupt home').click()
+        await link('All lessons').click()
+        await check('field')
+        assert.equal(await p.locator('.entry').count(),5)
+        await button('Astronomy').click()
+        assert.equal(await p.locator('.entry').count(),1)
+        await button('Save Solar eclipses').click()
+        await link('Saved').click()
+        await link(/Solar eclipses/).click()
+        await check('field')
+        const slider=p.getByRole('slider')
+        await slider.press('Home')
+        await slider.press('PageUp')
+        await slider.press('PageUp')
+        await p.getByText('Partial eclipse',{exact:true}).waitFor()
+        await slider.press('PageUp')
+        await slider.press('PageUp')
+        await slider.press('PageUp')
+        await button('A cloud').click()
+        await p.getByText(/Clouds can/).waitFor()
+        await button('The Moon').click()
+        await p.getByText(/Exactly/).waitFor()
+        await button('Reset').click()
+        await p.getByText('No eclipse',{exact:true}).waitFor()
+        await link('All lessons').click()
+        await link('Saved').click()
+        await button('Save Solar eclipses').click()
+        await link('Browse lessons').click()
+        await link('Home').click()
+      }
+      console.log(width,'all three themes, saved lessons, learner state and eclipse passed')
+    }
+    assert.deepEqual(errors,[])
+  }finally{await browser.close();server.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

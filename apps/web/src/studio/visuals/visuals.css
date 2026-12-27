@@ -614,6 +614,227 @@
   font-weight: 500;
 }
 
+/* ==================== LIVE SPEAKING CURSOR ==================== */
+.bv-root[data-speaking="true"] {
+  position: relative;
+  padding-left: 12px;
+  border-left: 4px solid var(--bv-gold-border);
+  background: linear-gradient(90deg, rgba(255, 210, 126, 0.22), transparent 55%);
+  border-radius: 6px;
+}
+
+/* ==================== PLOT ==================== */
+.bv-plot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--bv-navy-border);
+  background: var(--bv-ivory);
+}
+
+.bv-plot-head {
+  display: flex;
+}
+
+.bv-plot-expr {
+  min-height: 40px;
+  padding: 8px 12px;
+  background: var(--bv-navy-tint);
+  border-color: var(--bv-navy-border);
+  font: 600 16px/1.3 Cambria, Georgia, serif;
+}
+
+.bv-plot-canvas {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--bv-ivory-warm);
+  border: 1px solid var(--bv-line);
+}
+
+.bv-plot-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bv-plot-grid {
+  stroke: var(--bv-line);
+  stroke-width: 0.8;
+  stroke-dasharray: 2 3;
+}
+
+.bv-plot-axis {
+  stroke: var(--bv-navy-soft);
+  stroke-width: 1.4;
+}
+
+.bv-plot-tick {
+  fill: var(--bv-navy-soft);
+  font-size: 11px;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.bv-plot-curve {
+  stroke: var(--bv-navy);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bv-plot-mark {
+  cursor: pointer;
+}
+
+.bv-plot-dot {
+  fill: #ce4d24;
+  stroke: var(--bv-ivory);
+  stroke-width: 2;
+}
+
+.bv-plot-mark.is-selected .bv-plot-dot {
+  fill: var(--bv-navy);
+  stroke: var(--bv-gold);
+  stroke-width: 3;
+}
+
+.bv-plot-mlabel {
+  fill: var(--bv-navy-ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.bv-plot-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bv-plot-pill {
+  width: auto;
+  flex: 1 1 140px;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 14px;
+  background: var(--bv-gold-soft);
+  border-color: var(--bv-gold-border);
+}
+
+.bv-plot-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--bv-navy);
+  color: var(--bv-ivory);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.bv-plot-pill[aria-pressed="true"] .bv-plot-badge {
+  background: var(--bv-gold);
+  color: var(--bv-navy-deep);
+}
+
+/* ==================== QUIZ ==================== */
+.bv-quiz {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--bv-gold-border);
+  background: var(--bv-gold-soft);
+}
+
+.bv-quiz-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bv-quiz-kicker {
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  color: var(--bv-gold-ink);
+}
+
+.bv-quiz-prompt {
+  margin: 0;
+  font: 700 17px/1.38 Georgia, serif;
+  color: var(--bv-navy-ink);
+}
+
+.bv-quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bv-quiz-opt {
+  background: var(--bv-ivory);
+  border-color: var(--bv-line);
+  font-size: 15px;
+}
+
+.bv-quiz-tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--bv-navy-tint);
+  color: var(--bv-navy);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.bv-quiz-opt[aria-pressed="true"] .bv-quiz-tag {
+  background: var(--bv-gold);
+  color: var(--bv-navy-deep);
+}
+
+.bv-quiz-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.bv-quiz-check {
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 16px;
+  background: var(--bv-navy);
+  color: var(--bv-ivory);
+  font: 700 14px/1.2 "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.bv-quiz-check:hover:not(:disabled) {
+  background: #294776;
+}
+
+.bv-quiz-check:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.bv-quiz-hint {
+  font-size: 13px;
+  color: var(--bv-navy-soft);
+}
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .bv-node {

@@ -1,22 +1,45 @@
+import type {BoardCue,Language} from './session'
 import {useEffect, useRef, useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {DistanceTimeGraph} from './classroom/DistanceTimeGraph'
 import {DISTANCE_TIME_POINTS, DISTANCE_TIME_SEGMENTS, INITIAL_BOARD_REVISION} from './classroom/motionFixture'
-import {openSession} from './session'
+import {openSession,type InputState} from './session'
+import {LimitCard,TurnsLeft,judgeLink,limitOf,ownKey,type Access} from './limits'
 import {TurnPanel,emptyProgress,probeSocket,type Phase} from './turns'
 import './classroom/classroom.css'
 import './style.css'
 import {DrawRide} from './lesson/RideDrawing'
 import {MotionLesson} from './lesson/MotionLesson'
 import './lesson/motion.css'
+import './home.css'
+import {FilterLab,type Guess,type Focus} from './lesson/FilterLab'
+
+import {Studio} from './studio/Studio'
+import {NightHome,SubjectBrowser} from './landing/NightSignal'
+import type {Guide} from './studio/guide'
+import {PointLesson} from './studio/PointLesson'
+import {Playground} from './studio/Playground'
 
 function voiceName(id:string){
   return id.charAt(0).toUpperCase()+id.slice(1)
 }
 
 const levels=['6','7','8','9','10','11','12','college'] as const
-function Lab({open}:{open:boolean}){
-  const [level,setLevel]=useState<typeof levels[number]>('9')
+function Lab({open,chemistry=false,board=false,dynamic=false}:{open:boolean,chemistry?:boolean,board?:boolean,dynamic?:boolean}){
+  const [blocks,setBlocks]=useState<BoardCue[]>([])
+  const [target,setTarget]=useState<string|null>(null)
+  const [speakingIndex,setSpeakingIndex]=useState<number|null>(null)
+  const [lang,setLang]=useState<Language>(() => {
+    const raw=params.get('lang')
+    return raw==='en'||raw==='hi'?raw:'hinglish'
+  })
+  const [input,setInput]=useState<InputState>('idle')
+  const meter=useRef<HTMLDivElement>(null)
+  const [guide,setGuide]=useState<Guide>()
+  const [focus,setFocus]=useState<Focus|undefined>(board?'sand':undefined)
+  const [guess,choose]=useState<Guess|null>(null)
+
+  const [level,setLevel]=useState<typeof levels[number]>(dynamic?(params.get('class')==='11'?'11':'10'):'9')
   const [status, setStatus] = useState('Checking backend…')
   const [ready, setReady] = useState(false)
   const [active, setActive] = useState(false)
@@ -28,6 +51,7 @@ function Lab({open}:{open:boolean}){
   const [connected, connect] = useState(false)
   const [voices, setVoices] = useState<string[]>([])
   const [voice, setVoice] = useState('')
+  const showTutor=!chemistry || (guess!==null && (active || (ready && !!voice)))
   const sample = useRef<HTMLAudioElement>(null)
   const session=useRef<ReturnType<typeof openSession>|null>(null)
   const [checking,setChecking]=useState(true)
@@ -35,6 +59,7 @@ function Lab({open}:{open:boolean}){
   const [notice,note]=useState('')
   const [progress,checks]=useState(emptyProgress)
   const [failed,fail]=useState(false)
+  const [access,setAccess]=useState<Access>({})
   const checkingRef=useRef<AbortController|null>(null)
 
   async function check(){
@@ -44,9 +69,10 @@ function Lab({open}:{open:boolean}){
     const {signal}=controller
     const timeout=window.setTimeout(()=>controller.abort(),7000)
     setChecking(true);setReady(false);fail(false);setStatus('Checking the lesson server…')
+    const judge=await judgeLink
     let error='Server unavailable. Check that the voice lab is running.'
     try{
-      const [options,{keyPresent}]=await Promise.all(
+      const [options,{keyPresent,...allowance}]=await Promise.all(
         ['/api/voices','/api/health'].map(async path=>{
           const res=await fetch(path,{signal,cache:'no-store'})
           if(!res.ok) throw Error()
@@ -59,8 +85,11 @@ function Lab({open}:{open:boolean}){
       error='Socket unavailable. Check your connection and try again.'
       await probeSocket(signal)
       if(signal.aborted) throw Error()
-      setReady(keyPresent);fail(!keyPresent)
-      setStatus(keyPresent?'Server ready · Microphone off':'Server online · Add a Sarvam API key and recheck.')
+      const personal=!!ownKey(), usable=keyPresent||personal
+      setAccess(personal?{tier:'byok'}:allowance)
+      setReady(usable);fail(!usable)
+      if(judge===false&&allowance.tier==='public') note('That judge link was not accepted. You have the public demo.')
+      setStatus(usable?'Server ready · Microphone off':'Server online · Add a Sarvam API key and recheck.')
     }catch{
       if(checkingRef.current===controller){
         fail(true)
@@ -82,43 +111,144 @@ function Lab({open}:{open:boolean}){
       stop()
     }
   },[])
+  const spent=!!limitOf(access)
+  useEffect(()=>{
+    // Free the line once the last free answer has played or failed.
+    if(active&&spent&&(phase==='listen'||phase==='retry')) session.current?.stop()
+  },[active,spent,phase])
   function start(){
+    if(dynamic){setBlocks([]);setTarget(null);setSpeakingIndex(null)}
     sample.current?.pause()
     setPhase('opening');note('');checks(emptyProgress)
     setActive(true);fail(false)
     setStatus('Starting session')
     session.current=openSession(voice,{
+      guide:setGuide,
+      board:cue=>{
+        if(!cue)setTarget(null)
+        setBlocks(prev=>cue?[...prev,cue]:[])
+      },
+      speaking:setSpeakingIndex,
+      language:setLang,
+      access:value=>setAccess(prev=>({...prev,...value})),
+      input:setInput,
+      level:rms=>{
+        // Map -65 to -15 dBFS onto the button without re-rendering the diagram.
+        const strength=Math.min(1,Math.max(0,(20*Math.log10(Math.max(.00001,rms))+65)/50))
+        meter.current?.style.setProperty('--level',strength.toFixed(3))
+      },
       cue:(next,message='')=>{setPhase(next);note(message)},
       checks,select,question:ask,reply:part=>say(prev=>part?prev+part:''),
       serverTime:metric,playbackTime:playback,
       connected:()=>{connect(true);setStatus('Voice connected · Mic on')},
       end:(message,error)=>{
-        setActive(false);connect(false);fail(error);setStatus(message)
+        setActive(false);note('');connect(false);fail(error);setStatus(message);setSpeakingIndex(null)
         ask('');say('');metric(0);playback(0);select('')
       }
-    },open?{topic:'open',level}:undefined)
+    },open?{topic:'open',level,playground:dynamic,lang:dynamic?lang:undefined,filterBoard:board,filterGuess:guess??undefined,filterFocus:focus}:undefined)
   }
+  function point(object:Focus){
+    if(active) session.current?.interrupt(object)
+    setFocus(object)
+  }
+  // These pages listen continuously, which the public tier does not allow.
+  const handsFree=limitOf(access,true)
+  if(dynamic) return <Playground blocks={blocks} target={target} speakingIndex={speakingIndex}
+    lang={lang} setLang={next=>{setLang(next);session.current?.setLanguage(next)}} grade={level} guide={guide}
+    point={id=>{if(session.current?.point(id))setTarget(id)}}
+    check={id=>{if(session.current?.check(id))setTarget(id)}}
+    pause={()=>session.current?.togglePause()} interrupt={()=>session.current?.interrupt()}
+    active={active} connected={connected}
+    ready={ready&&!!voice} checking={checking} failed={failed} status={status} notice={notice}
+    phase={phase} progress={progress} teacher={voiceName(voice)} question={question} reply={reply}
+    input={input} meter={meter} press={()=>session.current?.press()??false} release={()=>session.current?.release()}
+    access={access} start={start} stop={()=>session.current?.stop()} retry={check}/>
+  if(board) return <PointLesson guide={guide} togglePause={()=>session.current?.togglePause()} focus={focus??'sand'} point={point} active={active} connected={connected}
+    ready={ready&&!!voice} checking={checking} failed={failed} status={status} notice={notice}
+    phase={phase} progress={progress} teacher={voiceName(voice)} question={question} reply={reply}
+    input={input} meter={meter} press={()=>session.current?.press()??false} release={()=>session.current?.release()}
+    access={access} start={start} stop={()=>session.current?.stop()} retry={check}/>
+  if(open) return <main className={chemistry?"home chemistry":"home"}>
+    <header>
+      {(!chemistry||active)&&<div role="status" className="home-status" data-ready={!failed && !checking && (!active || connected)}>
+        {checking?'Checking connection…':failed?'Connection issue':connected?'Connected · Mic on':active?'Connecting…':'Server ready · Microphone off'}
+      </div>}
+    </header>
+    <section>
+      {chemistry?<FilterLab guess={guess} focus={focus} connecting={active&&!connected} inspect={point} choose={value=>{setFocus(undefined);choose(value)}} active={active}/>:!active && <>
+        <h1>Where are you stuck<span>?</span></h1>
+        <p>Ask your AI tutor in Hinglish. You can interrupt mid-sentence.</p>
+      </>}
+      {showTutor&&<>
+      <div className="preferences">
+        {!chemistry&&<select aria-label="Level" disabled={active} value={level}
+          onChange={e=>setLevel(levels[e.currentTarget.selectedIndex])}>
+          {levels.map(value=><option key={value} value={value}>{value==='college'?'College':'Class '+value}</option>)}
+        </select>}
+        {voice && <>
+          <select aria-label="Teacher voice" disabled={active} value={voice}
+            onChange={e=>{sample.current?.pause();setVoice(e.currentTarget.value)}}>
+            {voices.map(id=><option key={id} value={id}>{voiceName(id)}</option>)}
+          </select>
+          {!active && <>
+            <button className="preview" aria-label={'Preview '+voiceName(voice)} title="Play or stop voice sample"
+              onClick={()=>{
+                const player=sample.current
+                if(!player) return
+                if(!player.paused) player.pause()
+                else {player.currentTime=0;void player.play().catch(()=>note('Voice sample unavailable.'))}
+              }}>
+              <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6m3-9q6 6 0 12"/>
+              </svg>
+            </button>
+            <audio key={voice} ref={sample} preload="none" src={'/voices/'+voice+'.wav'}/>
+          </>}
+        </>}
+      </div>
+      {active ? <>
+        <TurnPanel teacher={voiceName(voice)} phase={phase} notice={notice} progress={progress} connected={connected}/>
+        <div className="home-actions">
+          <button className="primary" disabled={!connected} onClick={()=>session.current?.interrupt()}>Interrupt</button>
+          <button onClick={()=>session.current?.stop()}>End session</button>
+        </div>
+        <article aria-live="polite">
+          {question && <p><b>You</b>{question}</p>}
+          {reply && <p><b>{voiceName(voice)}</b>{reply}</p>}
+        </article>
+      </> : <>
+        {failed && <div role="alert">{status} <button onClick={check}>Check connection</button></div>}
+        {!failed && notice && <div role="status">{notice}</div>}
+        {handsFree?<LimitCard limit={handsFree} retry={check}/>:<>
+        <button className="primary" disabled={!ready || !voice} onClick={start}>
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
+            <rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4"/>
+          </svg>{chemistry?'Ask about the experiment':'Start microphone'}
+        </button>
+        <small>Audio goes to Sarvam when you start. API charges may apply.</small><TurnsLeft access={access}/></>}
+        {!chemistry&&<a className="lesson" href="?lesson=mixtures">Try pointing at the diagram <span>→</span></a>}
+      </>}
+      </>}
+      {chemistry && guess && !showTutor && <small>Voice tutor unavailable. You can still try the experiment.</small>}
+    </section>
+    <footer><span>AI can make mistakes. Check important answers.</span>
+      {!active && chemistry && <a href="?topic=open">Ask any topic ↗</a>}
+      {!active && !chemistry && <a href="?topic=motion">Voice lab ↗</a>}
+    </footer>
+  </main>
   return <main className="voice-lab">
-    <header>inkterrupt<span>.</span><small>01 / Voice lab</small></header>
+    <header>Voice lab</header>
     <section>
       <div className="connection" data-state={failed?'error':connected?'live':checking||active?'busy':'local'} role="status">
         {status}
       </div>
-      {open?<><h1>Ask any topic</h1>
-        <p>Ask a school or college question in Hinglish. AI answers can be wrong.</p>
-        <label>Level <select disabled={active} value={level}
-          onChange={e=>setLevel(levels[e.currentTarget.selectedIndex])}>
-          {levels.map(value=><option key={value} value={value}>{value==='college'?'College':'Class '+value}</option>)}
-        </select></label>
-        {!active&&<a className="practice-link" href="/">Back to motion</a>}
-      </>:<>
       <h1>Read a distance–time graph.</h1>
       {!active&&<a className="practice-link" href="?topic=open">Ask any topic</a>}
+      <a className="practice-link" href="?lesson=guided">Guided lesson</a>
       <p>Class 9 Science · Motion · Hinglish</p>
       {!active && <a className="practice-link" href="?lesson=guided">Learn with Mohit · Guided ride →</a>}
       {!active && <a className="practice-link" href="?lesson=motion">Try the cyclist experiment · No microphone needed →</a>}
       {!active && <p>Try the teacher’s voice below. Start the microphone to connect, then select AB and ask “Yahaan distance kyun nahi badh raha?”</p>}
-      </>}
       {!active && voice && <fieldset className="teacher-picker">
         <legend>Choose your teacher’s voice</legend>
         <div className="teacher-options">
@@ -137,8 +267,9 @@ function Lab({open}:{open:boolean}){
       <div className={active?'live-controls':''}>
       {active && <TurnPanel teacher={voiceName(voice)} phase={phase} notice={notice}
         progress={progress} connected={connected}/>}
+      {handsFree&&!active&&<LimitCard limit={handsFree} retry={check}/>}
       <div className="controls">
-        <button disabled={(!ready || !voice) && !active} onClick={()=>active?session.current?.stop():start()}>{active?'End session':'Start microphone'}</button>
+        <button disabled={(!ready || !voice || !!handsFree) && !active} onClick={()=>active?session.current?.stop():start()}>{active?'End session':'Start microphone'}</button>
         {active?<button disabled={!connected} onClick={()=>session.current?.interrupt()}>Interrupt</button>:<button disabled={checking} onClick={check}>Check connection</button>}
       </div>
       </div>
@@ -160,8 +291,23 @@ function Lab({open}:{open:boolean}){
     </details></>}
   </main>
 }
-const lesson=new URLSearchParams(location.search).get('lesson')
+const params=new URLSearchParams(location.search)
+const lesson=params.get('lesson')
+const topic=params.get('topic')
+const page=params.get('page')
+const home=!lesson&&!topic&&!page&&!params.has('theme')
+
+if(topic==='playground')document.title='Voice playground · Inkterrupt'
+if(home)document.title='Inkterrupt · Interactive learning'
+if(page==='subjects'&&!lesson&&!topic)document.title='Explore subjects · Inkterrupt'
 createRoot(document.getElementById('root')!).render(
-  lesson==='draw'?<DrawRide/>:
-  lesson==='motion'||lesson==='guided'?<MotionLesson guided={lesson==='guided'}/>:<Lab open={new URLSearchParams(location.search).get('topic')==='open'}/>
+  topic==='playground'?<Lab open dynamic/>:
+  topic==='board'?<Lab open board/>:
+  !lesson&&!topic&&page==='subjects'?<SubjectBrowser grade={params.get('class')==='11'?'11':'10'}/>:
+  home?<NightHome/>:<Studio>
+    {lesson==='mixtures'?<Lab open chemistry/>:
+      lesson==='draw'?<DrawRide/>:
+      lesson==='motion'||lesson==='guided'?<MotionLesson guided={lesson==='guided'}/>:
+      topic==='motion'||topic==='open'?<Lab open={topic==='open'}/>:null}
+  </Studio>
 )

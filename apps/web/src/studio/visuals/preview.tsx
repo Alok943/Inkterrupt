@@ -18,6 +18,9 @@ import {
   MATH_PHYSICS_CHEM,
   MATH_STEPS,
   MISSING_ID_BLOCK,
+  PLOT_DISCONTINUOUS,
+  PLOT_QUADRATIC,
+  QUIZ_PROTON,
   TURN_ONE_CUES,
   TURN_TWO_CUES,
   WHITESPACE_BLOCK,
@@ -52,6 +55,11 @@ function PreviewApp(){
   function handlePoint(id: string | null){
     setTarget(id)
     setLastLog(id ?? 'cleared')
+  }
+
+  function handleCheck(id: string){
+    setTarget(id)
+    setLastLog(`check:${id}`)
   }
 
   function handleSimPoint(id: string | null){
@@ -228,7 +236,38 @@ function PreviewApp(){
           </section>
         </div>
 
-        {/* 4. Empty & malformed inputs */}
+        {/* 4. Plot & Quiz */}
+        <div className="pv-two-col">
+          <section className="pv-board" data-case="plot" aria-label="Plot visuals">
+            <div className="pv-bar">
+              <span className="pv-bar-title">Plot · Parametric SVG &amp; landmarks</span>
+            </div>
+            <div className="pv-sheet">
+              <div className="pv-sub" data-fixture="plot-quadratic">
+                <p className="pv-caption">Quadratic with 4 selectable landmarks</p>
+                <BoardVisual block={PLOT_QUADRATIC} target={target} disabled={disabled} point={handlePoint}/>
+              </div>
+              <div className="pv-sub" data-fixture="plot-discontinuous">
+                <p className="pv-caption">Discontinuous curve (1 / x)</p>
+                <BoardVisual block={PLOT_DISCONTINUOUS} target={target} disabled={disabled} point={handlePoint}/>
+              </div>
+            </div>
+          </section>
+
+          <section className="pv-board" data-case="quiz" aria-label="Quiz visuals">
+            <div className="pv-bar">
+              <span className="pv-bar-title">Quiz · Socratic micro-checkpoint</span>
+            </div>
+            <div className="pv-sheet">
+              <div className="pv-sub" data-fixture="quiz-proton">
+                <p className="pv-caption">Selectable options &amp; Check with tutor</p>
+                <BoardVisual block={QUIZ_PROTON} target={target} disabled={disabled} point={handlePoint} check={handleCheck}/>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        {/* 5. Empty & malformed inputs */}
         <section className="pv-board" data-case="edge" aria-label="Empty and edge inputs">
           <div className="pv-bar">
             <span className="pv-bar-title">Edge cases · Empty, blank &amp; missing ID</span>

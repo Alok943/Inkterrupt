@@ -318,7 +318,38 @@ async function run(){
       await sim.locator('[data-empty-board="true"]').waitFor()
       assert.equal(await sim.locator('.bv-root').count(), 0)
 
-      // 7. Edge inputs: empty array, whitespace labels, missing server ID.
+      // 7. Plot & Quiz checks: SVG curve, landmarks, discontinuity split, option selection & Check with tutor.
+      const plotQuad = page.locator('[data-fixture="plot-quadratic"]')
+      assert.equal(await plotQuad.locator('.bv-plot-curve').count(), 1)
+      const quadD = await plotQuad.locator('.bv-plot-curve').getAttribute('d')
+      assert.ok(quadD && quadD.startsWith('M ') && quadD.includes('L '), `${vp.width}px: expected SVG path for quadratic`)
+      assert.equal(await plotQuad.locator('.bv-plot-dot').count(), 4)
+      const vertexBtn = plotQuad.getByRole('button', {name: 'Vertex (2, −1)', exact: true})
+      await vertexBtn.click()
+      assert.equal(await vertexBtn.getAttribute('aria-pressed'), 'true')
+      assert.equal(await page.locator('.pv-status').getAttribute('data-selected-id'), '5:0:2')
+
+      const plotDisc = page.locator('[data-fixture="plot-discontinuous"]')
+      const discD = await plotDisc.locator('.bv-plot-curve').getAttribute('d')
+      assert.ok((discD.match(/M /g) || []).length >= 2, `${vp.width}px: 1/x must split across discontinuity`)
+
+      const mathUpper = await page.evaluate(async () => {
+        const mod = await import('/src/studio/visuals/plotMath.ts')
+        const fn = mod.compilePlotExpression('Sin(PI * X / 2) + E^(-X)')
+        return fn ? [fn(0), fn(1)] : null
+      })
+      assert.ok(mathUpper && Math.abs(mathUpper[0] - 1) < 1e-9 && Math.abs(mathUpper[1] - (1 + Math.exp(-1))) < 1e-9)
+
+      const quizBox = page.locator('[data-fixture="quiz-proton"]')
+      assert.equal(await quizBox.locator('.bv-quiz-opt').count(), 3)
+      const boronBtn = quizBox.getByRole('button', {name: 'Boron (5 protons)', exact: true})
+      await boronBtn.click()
+      assert.equal(await boronBtn.getAttribute('aria-pressed'), 'true')
+      assert.equal(await page.locator('.pv-status').getAttribute('data-selected-id'), '6:0:2')
+      await quizBox.getByRole('button', {name: 'Check with tutor', exact: true}).click()
+      assert.match(await page.locator('.pv-status').innerText(), /check:6:0:2/)
+
+      // 8. Edge inputs: empty array, whitespace labels, missing server ID.
       assert.equal(await page.locator('[data-fixture="empty"] .bv-root').count(), 0)
       assert.equal(await page.locator('[data-fixture="whitespace"] .bv-root').count(), 0)
       const missingIdBox = page.locator('[data-fixture="missing-id"]')

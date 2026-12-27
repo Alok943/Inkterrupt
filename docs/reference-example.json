@@ -1,0 +1,15 @@
+{
+  "sourceId": "demo-walk-1",
+  "title": "A walk to the gate",
+  "edition": "Synthetic demo",
+  "level": "9",
+  "subject": "Science",
+  "chapter": "Motion",
+  "section": "Waiting",
+  "pdfPage": 2,
+  "printedPage": "1",
+  "language": "en",
+  "kind": "explanation",
+  "text": "A student walks 25 metres and waits at the gate for ten seconds. The clock advances during the wait. The total distance travelled remains 25 metres.",
+  "synthetic": true
+}

@@ -1,0 +1,47 @@
+# Deny-by-default build context so private notes, briefs, datasets, tests,
+# credentials, and local caches can never enter the container image.
+*
+
+# Allow only the files required to build apps/web and run apps/api.
+!pyproject.toml
+!uv.lock
+!apps/
+!apps/api/
+!apps/api/**
+!apps/web/
+!apps/web/index.html
+!apps/web/package.json
+!apps/web/package-lock.json
+!apps/web/tsconfig.json
+!apps/web/vite.config.*
+!apps/web/public/
+!apps/web/public/**
+!apps/web/src/
+!apps/web/src/**
+
+# Explicitly re-exclude caches, build outputs, previews, logs, and secrets
+# inside the allowed subtrees (and belt-and-suspenders private paths).
+.git
+.venv
+.pytest_cache
+.sarvam-output
+docs/
+docs/private/
+tools/
+tests/
+AGENTS.md
+HANDOFF.md
+*STEP_*.md
+*.jsonl
+*.log
+.env
+.env.*
+**/.env
+**/.env.*
+**/__pycache__/
+**/*.py[cod]
+apps/web/node_modules/
+apps/web/dist/
+apps/web/*.tsbuildinfo
+apps/web/board-preview.html
+apps/web/classroom-preview.html
