@@ -567,3 +567,32 @@ def test_guided_checkin_only_after_substantial_explanation(monkeypatch, language
             assert not any(e["type"] == "playground.cue" and e["data"]["kind"] == "quiz" for e in events)
             ws.send_json({"type": "playback.done", "turn": turn})
     assert sum("?" in part for part in spoken) == 1
+
+
+@pytest.mark.parametrize("review", [False, True])
+def test_chapter_explain_then_voice_same_connection(monkeypatch, tmp_path, review):
+    monkeypatch.setenv("INKTERRUPT_REVIEW", "1" if review else "0")
+    monkeypatch.setenv("INKTERRUPT_REVIEW_DIR", str(tmp_path))
+    prompts, _ = fake_provider(monkeypatch, [
+        (None, ["[[step:Degree]]Look for the highest power."]),
+        ("Degree kaise pata chalta hai?", ["[[step:घात]]सबसे बड़ा घातांक देखिए।"]),
+    ], [], [])
+    ref = {"chapter": "polynomials", "topic": 0, "lines": 1, "teaching": False}
+    with TestClient(main.app) as c, c.websocket_connect(
+            "/ws?topic=open&level=10&playground=1&pushToTalk=1&lang=en&voice=mohit",
+            headers={"origin": "http://localhost:8765"}) as ws:
+        assert ws.receive_json()["type"] == "ready"
+        ws.send_json({"type": "playground.ask", "text": "Explain this step without giving away the exercise answer.",
+                      "more": False, "lesson": ref, "focus": None, "visible": []})
+        first = read_turn(ws, 40)
+        assert any(p["type"] == "audio" for p in first)
+        assert any(p["type"] == "playground.cue" for p in first)
+        ws.send_json({"type": "playground.lang", "lang": "hi"})
+        assert ws.receive_json()["data"] == "hi"
+        ws.send_json({"type": "playground.start", "focus": None, "lesson": ref})
+        ws.send_bytes(bytes(1280))
+        ws.send_text("speech_end")
+        second = read_turn(ws, 40)
+        assert any(p["type"] == "audio" for p in second)
+        assert len(prompts) == 2
+        assert all("Degree and coefficients" in p[-1]["content"] for p in prompts)

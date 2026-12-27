@@ -453,7 +453,8 @@ async def session(ws, client, stt, step="reading-graphs", revision=1, speaker=No
     def pointed():
         # A label for review only. Selection rules live in filtration.py.
         if board and board_focus:
-            return json.loads(board_focus)["selected"]
+            # Chapter steps have visible working but no selected diagram label.
+            return json.loads(board_focus).get("selected", "")
         return activity_note.split(".")[0].removeprefix("Selected: ") if filtration else selected
 
     def release(number):
