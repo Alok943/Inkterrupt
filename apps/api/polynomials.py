@@ -74,7 +74,11 @@ TOPICS = [
 
 
 @router.get("")
-async def chapter():
+async def chapter(sequence: int = 1):
+    if sequence == 2:
+        from .sequence import load, public
+        if load():
+            return [public(t) for t in load()]
     return [{k: v for k, v in t.items() if k not in ("correct", "hint")} for t in TOPICS]
 
 
@@ -86,7 +90,15 @@ def get_topic(index):
 
 @router.post("/check")
 async def check(body: dict):
-    t = get_topic(body.get("topic"))
+    if body.get("sequence") == 2:
+        from .sequence import resolve, LANG
+        _,q = resolve(body)
+        lang = body.get("lang","en")
+        if lang not in LANG:
+            raise HTTPException(422,"Unknown language")
+        t = dict(q, hint=q["hint"][lang])
+    else:
+        t = get_topic(body.get("topic"))
     value = body.get("value")
     if type(value) is not int or value not in t["options"]:
         raise HTTPException(422, "Unknown option")
@@ -95,12 +107,46 @@ async def check(body: dict):
     return {"correct": True}
 
 
+# Only the server defines selectable chapter objects. Never relay a client label.
+_SUB = ("polyDef varSlot", "subLine", "evalLine zeroVerdict")
+_FACTORS = ("quadExpr", "splitPair", "groupedExpr", "factoredExpr rootsResult")
+_SUM = ("expandedForm standardForm", "sumFormula", "productFormula")
+
+
+def selection(ref, scene, stage):
+    target = ref.get("target")
+    if target is None:
+        return {}
+    def shown(groups, current=stage):
+        return " ".join(groups[:current+1])
+
+    allowed = {
+        0: ("originalExpr term-0 term-1 term-2 term-3 likePair" + (" cancelStroke" if stage else "")
+            if stage < 2 else "polyExpr leadingTerm degreeBadge coeffA coeffB coeffC"),
+        1: shown(_SUB, (0, 2, 1)[stage] if stage < 3 else 2),
+        2: "eqStrip xAxis yAxis yIntercept" + (" line" if stage >= 1 else "") + (" xZero" if stage >= 2 else ""),
+        4: " ".join(["caseTwo", "caseOne", "caseNone"][:stage+1]),
+        5: shown(_SUM),
+        6: shown(("givenZeros sumCalc productCalc", "templateSlot", "builtPoly")),
+        7: shown((*_SUM[:2], "productFormula cubicTriple"), min(2, stage // 2)),
+        8: shown(_SUB, stage * 2) if stage < 2 else shown(_FACTORS),
+        "factor": shown(_FACTORS),
+    }
+    if target not in allowed.get(scene, "").split():
+        raise HTTPException(422, "Unknown board selection")
+    terms = {"term-0": "3x²", "term-1": "+2x", "term-2": "−x²", "term-3": "+5"}
+    return {"selected": target, **({"term": terms[target]} if target in terms else {})}
+
+
 def context(ref, language):
+    if ref.get("sequence") == 2:
+        from .sequence import context as step_context
+        return step_context(ref, language)
     t = get_topic(ref.get("topic"))
     count = ref.get("lines")
     if type(count) is not int or not 1 <= count <= len(t["board"]):
         raise HTTPException(422, "Unknown step")
     i = ("en", "hi", "hinglish").index(language)
-    return json.dumps(dict(kind="polynomials", section=t["section"], topic=t["title"],
+    return json.dumps(dict(kind="polynomials", **selection(ref, ref["topic"], count-1), section=t["section"], topic=t["title"],
                            idea=t["idea"][i], visible=t["board"][:count],
                            exercise=t["prompt"][i] if count == len(t["board"]) else ""), ensure_ascii=False)

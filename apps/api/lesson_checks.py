@@ -51,10 +51,12 @@ def _sqrt(value):
     return math.sqrt(value)
 
 
-def _answer(kind, params):
+def _answer(kind, params, unit=None):
     """The sorted correct values. Raises ValueError outside the supported domain."""
     if not isinstance(kind, str) or kind not in UNITS:
         raise ValueError("unsupported scene kind")
+    if unit is not None and unit != UNITS[kind] and (kind, unit) != ("polynomial", "count"):
+        raise ValueError("Unsupported unit")
     if not isinstance(params, dict) or set(params) != PARAMS[kind]:
         raise ValueError("params must be exactly " + ", ".join(sorted(PARAMS[kind])))
     numbers = {name: _number(value) for name, value in params.items()}
@@ -72,6 +74,12 @@ def _answer(kind, params):
     if not a:
         raise ValueError("a must not be zero")
     discriminant = b * b - 4 * a * c
+    if unit == "count":
+        vertex = -b / (2 * a)
+        margin = min(vertex - exact["xMin"], exact["xMax"] - vertex)
+        if margin <= 0 or 4 * a * a * margin**2 <= discriminant:
+            raise ValueError("vertex and all real zeros must be inside the visible x range")
+        return [Fraction(int(discriminant >= 0) + int(discriminant > 0))]
     if discriminant <= 0:
         raise ValueError("the curve must have two distinct real roots")
     try:
@@ -94,14 +102,14 @@ def _match(claim, value):
     return None if not typeable and _rounds_to(claim, value) else False
 
 
-def grade_answer(kind, params, values):
+def grade_answer(kind, params, values, unit=None):
     """True, False, or None when the input is unsupported or ambiguous.
 
     kind and params are a scene's. values is a list of numbers. Root order is ignored, but a
     repeated root is a wrong answer, not a shorter one.
     """
     try:
-        expected = _answer(kind, params)
+        expected = _answer(kind, params, unit)
     except ValueError:
         return None
     claims = _numbers(values)
@@ -109,6 +117,8 @@ def grade_answer(kind, params, values):
         return None  # Two angles do not say which one is the answer.
     if len(claims) != len(expected):
         return False
+    if unit == "count":
+        return claims[0] == expected[0]
     results = [_match(claim, value) for claim, value in zip(sorted(claims), expected)]
     return False if False in results else None if None in results else True
 
@@ -126,7 +136,7 @@ def _check_errors(kind, params, check):
     if not isinstance(check, dict):
         return ["check: missing or malformed"]
     errors = []
-    if check.get("unit") != UNITS[kind]:
+    if check.get("unit") != UNITS[kind] and (kind, check.get("unit")) != ("polynomial", "count"):
         errors.append(f"check.unit: must be {UNITS[kind]}")
     choices = check.get("choices")
     if not isinstance(choices, list) or len(choices) < 2:
@@ -150,7 +160,7 @@ def _check_errors(kind, params, check):
         if any(_same(numbers, other) for other in seen):
             errors.append(where + ".value: same as another choice")
         seen.append(numbers)
-        result = grade_answer(kind, params, numbers)
+        result = grade_answer(kind, params, numbers, check.get("unit"))
         if result is None:
             errors.append(where + ".value: cannot be graded")
         elif result:
@@ -178,9 +188,10 @@ def validate_lesson(lesson):
     kind, params = scene.get("kind"), scene.get("params")
     if not isinstance(kind, str) or kind not in UNITS:
         return errors + ["scene.kind: unsupported"]
+    unit = "count" if kind == "polynomial" and isinstance(lesson.get("check"), dict) and lesson["check"].get("unit") == "count" else UNITS[kind]
     answer = None
     try:
-        answer = _answer(kind, params)
+        answer = _answer(kind, params, unit)
     except ValueError as exc:
         errors.append(f"scene.params: {exc}")
     else:
@@ -191,13 +202,13 @@ def validate_lesson(lesson):
     transfer = lesson.get("transfer")
     if not isinstance(transfer, dict):
         return errors + ["transfer: missing or malformed"]
-    if transfer.get("unit") != UNITS[kind]:
-        errors.append(f"transfer.unit: must be {UNITS[kind]}")
+    if transfer.get("unit") != unit:
+        errors.append(f"transfer.unit: must be {unit}")
     try:
-        other = _answer(kind, transfer.get("params"))
+        other = _answer(kind, transfer.get("params"), unit)
     except ValueError as exc:
         return errors + [f"transfer.params: {exc}"]
-    if grade_answer(kind, transfer["params"], transfer.get("expected")) is not True:
+    if grade_answer(kind, transfer["params"], transfer.get("expected"), unit) is not True:
         errors.append("transfer.expected: does not match its params")
     if answer and _same([float(v) for v in answer], [float(v) for v in other]):
         errors.append("transfer.params: same answer as the check")

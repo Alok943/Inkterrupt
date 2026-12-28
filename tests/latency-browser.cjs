@@ -18,6 +18,14 @@ const origin='http://127.0.0.1:'+port
   p.setDefaultTimeout(30000)
   await p.addInitScript(base64=>{
    const now=()=>performance.now()
+   const play=HTMLMediaElement.prototype.play
+   HTMLMediaElement.prototype.play=function(){window.clip=this;return play.call(this)}
+   window.addEventListener('keydown',e=>{if(e.code==='Space')window.keyAt=now()},true)
+   const pause=HTMLMediaElement.prototype.pause
+   HTMLMediaElement.prototype.pause=function(){
+     if(this===window.clip&&!this.paused&&window.keyAt)window.stopMs=Math.round(now()-window.keyAt)
+     return pause.call(this)
+   }
    const pcm=new Int16Array(Uint8Array.from(atob(base64),c=>c.charCodeAt(0)).buffer)
    window.rows=[];window.stalls=[]
    new PerformanceObserver(l=>l.getEntries().forEach(e=>stalls.push([Math.round(e.startTime),Math.round(e.duration)]))).observe({type:'longtask',buffered:true})
@@ -84,12 +92,30 @@ const origin='http://127.0.0.1:'+port
    await show()
   }
   for(let i=0;i<turns&&!process.env.TYPED;i++){
+   if(process.env.INTERRUPT){
+     const btn=name=>p.getByRole('button',{name,exact:true})
+     if(i){
+       await p.waitForFunction(()=>document.querySelector('[aria-label="Chapter topic"]')?.disabled===false)
+       await btn(i%2?'हिन्दी':'Hinglish').click()
+     }
+     await btn('Play narration').click()
+     await p.waitForFunction(()=>window.clip&&!clip.paused&&clip.currentTime>.65)
+     console.log('before',await p.evaluate(()=>({audio:clip.currentTime/clip.duration,board:Number(document.querySelector('.chapter-board-stage [data-progress]')?.dataset.progress)})))
+   }
    await p.evaluate(()=>document.activeElement?.blur?.())
    await p.keyboard.down('Space')
    await p.waitForTimeout(150)
    await p.evaluate(()=>say())
+   if(process.env.INTERRUPT)console.log('during',await p.evaluate(()=>({stopMs:window.stopMs,paused:clip.paused,audio:clip.currentTime/clip.duration,board:Number(document.querySelector('.chapter-board-stage [data-progress]')?.dataset.progress)})))
    await p.keyboard.up('Space')
    await heard();await p.waitForTimeout(3500);await show()
+   if(process.env.INTERRUPT){
+     const resume=p.getByRole('button',{name:'Resume narration',exact:true})
+     await resume.click()
+     await p.waitForTimeout(450)
+     console.log('resume',await p.evaluate(()=>({paused:clip.paused,audio:clip.currentTime/clip.duration,board:Number(document.querySelector('.chapter-board-stage [data-progress]')?.dataset.progress)})))
+     await p.getByRole('button',{name:'Pause narration',exact:true}).click()
+   }
   }
   await p.close()
  }finally{await b.close();server?.kill()}

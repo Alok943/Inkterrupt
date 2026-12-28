@@ -116,7 +116,7 @@ async def submit(payload: dict):
     else:
         values = payload.get("values")
     params = lesson["scene" if stage == "check" else "transfer"]["params"]
-    result = grade_answer(lesson["scene"]["kind"], params, values)
+    result = grade_answer(lesson["scene"]["kind"], params, values, lesson["check"]["unit"])
     if result is None:
         raise HTTPException(422, "Enter a clear numeric answer.")
     state.attempts += 1

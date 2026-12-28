@@ -12,7 +12,7 @@ type Lesson={
   check:{prompt:Local,unit:string,choices:{id:string,value:number[]}[]}
 }
 type Transfer={params:Params,prompt:Local}
-export type LessonRef={chapter:'polynomials',topic:number,lines:number,teaching:false}|{session:string,step:number,target:string,teaching:boolean}
+export type LessonRef={chapter:'polynomials',topic:number,lines:number,sequence?:number,target?:string,phase?:string,teaching:false}|{session:string,step:number,target:string,teaching:boolean}
 export type PracticeControl={done?:(ref:LessonRef,checkin:boolean)=>void,ref?:LessonRef,pause?:()=>void,dictate?:(spoken:string)=>void}
 type Cache={voice:string,tracks:Record<Language,{file:string,id:string,text:string}[]>}
 type Props={onSolved?:()=>void,voice:string,onPlaying:(value:boolean)=>void,voiceReady:boolean,code:string,lang:Language,control:MutableRefObject<PracticeControl>,live:boolean,interrupt:()=>void}

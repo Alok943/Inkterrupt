@@ -40,15 +40,25 @@ async def cache(client, folder, text, locale, model, speaker, secret):
     return path.name
 
 
-async def generate():
+def scripts(chapter):
+    for code in curated.PILOTS:
+        yield code, curated.load_lesson(code)["steps"]
+    if chapter:
+        from apps.api.sequence import load
+        for t in load():
+            if t["order"] != 4:
+                yield f"POL-T{t['order']}", [dict(id=str(i+1),speech=s["speech"])
+                                            for i,s in enumerate(t["steps"])]
+
+
+async def generate(chapter=False):
     model, secret = main.http_model(True), main.key()
     voice = next(iter(main.VOICES))
     if not model or not secret:
         raise SystemExit("Configure timed Sarvam speech and credentials first")
     CACHE.mkdir(parents=True, exist_ok=True)
     async with httpx.AsyncClient(timeout=60) as client:
-        for code in curated.PILOTS:
-            lesson = curated.load_lesson(code)
+        for code, steps in scripts(chapter):
             tracks = {}
             for language, (_, _, locale) in main.SPEECH.items():
                 print(code, language, voice, model, flush=True)
@@ -56,7 +66,7 @@ async def generate():
                     dict(id=s["id"], text=s["speech"][language],
                          file=await cache(client, CACHE, s["speech"][language], locale,
                                           model, main.VOICES[voice], secret))
-                    for s in lesson["steps"]
+                    for s in steps
                 ]
             tmp = CACHE / (code + ".tmp")
             tmp.write_text(json.dumps(dict(voice=voice, tracks=tracks), ensure_ascii=False), encoding="utf8")
@@ -64,4 +74,7 @@ async def generate():
 
 
 if __name__ == "__main__":
-    asyncio.run(generate())
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--chapter", action="store_true", help="Include reviewed Polynomials teaching steps")
+    asyncio.run(generate(parser.parse_args().chapter))

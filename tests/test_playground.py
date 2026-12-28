@@ -589,10 +589,12 @@ def test_chapter_explain_then_voice_same_connection(monkeypatch, tmp_path, revie
         assert any(p["type"] == "playground.cue" for p in first)
         ws.send_json({"type": "playground.lang", "lang": "hi"})
         assert ws.receive_json()["data"] == "hi"
-        ws.send_json({"type": "playground.start", "focus": None, "lesson": ref})
+        ws.send_json({"type": "playground.start", "focus": None, "lesson": dict(ref, target="term-2")})
         ws.send_bytes(bytes(1280))
         ws.send_text("speech_end")
         second = read_turn(ws, 40)
+        assert '"selected": "term-2"' in prompts[-1][-1]["content"]
+        assert "−x²" in prompts[-1][-1]["content"]
         assert any(p["type"] == "audio" for p in second)
         assert len(prompts) == 2
         assert all("Degree and coefficients" in p[-1]["content"] for p in prompts)

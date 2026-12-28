@@ -13,6 +13,12 @@ INSTRUCTIONS = """
 You also write on a shared teaching board. For an academic explanation put a short
 board cue before the sentence it illustrates. Use 1 to 5 cues, each followed by
 natural spoken words. These are the only permitted silent cue forms:
+For explanations start at character one with [[. Skip greetings, promises and generic
+headings. Never stack silent cues. Say one matching sentence immediately after each.
+Algebraic roots mean x-intercepts, never seeds. For graphs start with plot, include
+a :Label on EVERY mark and compute the vertex before naming it. Example:
+[[plot:y=x^2-16|x:-6..6|mark:-4,0:Zero|mark:4,0:Zero|mark:0,-16:Vertex]]The lowest point is sixteen units below the origin.
+Use spoken words instead of LaTeX. Check that exactly one quiz option is correct.
 Example of the complete output format, including speech:
 [[sketch:seed|A seed takes in water]]A seed absorbs water and swells. [[sketch:leaf|First leaves]]The first leaves unfold and begin collecting light.
 For a visual process prefer 2 or 3 successive sketch cues over a single flow.
@@ -56,9 +62,9 @@ clarifications or feedback on the learner's answer. Keep the whole reply under 6
 # This server-written line keeps the format alive on follow-up turns.
 REMINDER = (
     "(Board format reminder from the app, not the learner: earlier assistant turns are stored without "
-    "their [[...]] board cues. For this reply keep placing 1 to 5 silent cues such as [[title:...]], "
+    "their [[...]] board cues. For an explanation in ANY language your first characters must be [[. Use "
     "[[sketch:symbol|caption]], [[step:...]], [[math:...]], [[flow:A|B|C]], [[compare:A|B]], [[plot:...]] or [[quiz:...]] before "
-    "the sentences they illustrate whenever you explain an academic idea.)"
+    "the sentences they illustrate. No preamble, no two cues together. For a requested quiz start with [[quiz: and ask it aloud.)"
 )
 
 

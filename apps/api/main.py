@@ -1,7 +1,7 @@
 """Local Phase 0 transport. Each socket owns one cancellable voice session."""
 import asyncio
 import base64
-from contextlib import aclosing
+from contextlib import aclosing, asynccontextmanager
 import json
 import os
 import re
@@ -28,7 +28,16 @@ from .recognizer import HoldToTalkRecognizer
 from .review_log import ReviewLog, enabled as review_enabled
 from .filtration import experiment_note, relates_to_experiment, selection_note
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(app):
+    # Load HTTP transport dependencies before the first learner connects.
+    # No network request, credentials or client shared between sessions.
+    async with connections.pool():
+        pass
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
 app.include_router(curated.router)
 app.include_router(polynomials.router)
 
@@ -245,12 +254,12 @@ async def answer(client, question, send, *, step="reading-graphs", selected=None
             )
         elif playground_focus is not None:
             instructions += INSTRUCTIONS + (" " + hint if hint else "") + graph_facts(question)
-            instructions += (" Start with a short direct sentence of about ten words. Avoid a long opening board label."
+            instructions += (" For explanations output the first complete [[cue]] before any speech in every language. Follow it with about ten spoken words."
                              " Finish one coherent step in at most four short sentences. For a long solution,"
                              " stop after a completed calculation and wait for Continue. Never start the next"
                              " step in the final sentence. Treat visible items as context only when relevant.")
             if focus and (focus.get("kind") in ("mirror", "polynomial", "polynomials") or "lesson" in focus):
-                instructions += (" The student paused a prepared lesson. Explain their selected part in context."
+                instructions += (" The student paused a prepared lesson. Address the selection in the current lesson context first, even if earlier turns discussed another item. Skip greetings and confirmation requests."
                                  " Avoid revealing an unfinished exercise answer. Do not add a second quiz.")
         content = ("Pointed board data: " + playground_focus + "\n" if playground_focus else "") + question
         if playground_focus is not None and history and not feedback:

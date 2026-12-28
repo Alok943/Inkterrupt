@@ -25,3 +25,11 @@
   .chapter-board-stage{margin-bottom:8px}
   .chapter-work li{padding:7px 10px;font-size:17px}
 }
+
+.chapter-board-meta .chapter-board-toggle:disabled { opacity:.65; cursor:wait }
+.chapter-board-stage > svg { display:block; width:100%; max-height:340px }
+@media (prefers-reduced-motion:no-preference) {
+  .chapter-board-stage [data-paused="false"] .cs-pointer { transition:transform 65ms linear }
+  .chapter-work li[aria-current] { animation:chapter-step-in 180ms ease-out }
+  @keyframes chapter-step-in { from { opacity:.4; transform:translateY(3px) } }
+}

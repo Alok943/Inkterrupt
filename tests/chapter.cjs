@@ -13,7 +13,9 @@ const {installFakes}=require('./offline-lesson.cjs')
   await p.goto((process.env.PILOT_URL||'http://127.0.0.1:8767/')+'?topic=playground&class=10&lang=en&pilot=M10-POL-01&chapter=polynomials')
   const menu=p.getByLabel('Chapter topic')
   await menu.waitFor()
-  const values=[1,-2,-2,null,1,4,-7,6,-3]
+  const extended=await menu.locator('option').count()===11
+  const values=extended?[1,3,4,null,0,2,5,-4,5,4,-4]:[1,-2,-2,null,1,4,-7,6,-3]
+  const transfers=[3,-4,-3,null,1,4,7,-3,-6,8,5]
   for(const [index,value] of values.entries()){
     await p.waitForFunction(n=>document.querySelector('select[aria-label="Chapter topic"]')?.value===String(n),index)
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
@@ -38,11 +40,17 @@ const {installFakes}=require('./offline-lesson.cjs')
       }
       while(await button('Next step').count())await button('Next step').click()
       if(index===0){
-        await button('3').click()
+        await button(extended?'2':'3').click()
         await p.getByText(/Try again ·/).waitFor()
         assert.equal(await button('Next topic').count(),0)
       }
       await button(String(value)).click()
+      if(extended){
+        await p.getByText('New example',{exact:true}).waitFor()
+        await p.locator('.chapter-work details summary').first().click()
+        assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+        await button(String(transfers[index])).click()
+      }
       await p.getByText('Correct',{exact:true}).waitFor()
     }
     if(index===3&&await button('Try unequal roots').count()){
@@ -53,7 +61,7 @@ const {installFakes}=require('./offline-lesson.cjs')
     if(index!==values.length-1)await button('Next topic').click()
   }
   await p.getByText('Chapter review complete ✓').waitFor()
-  await p.getByText('9 / 9 checked').waitFor()
-  console.log('Chapter passed with all nine topics, hint, language change, reload, graph and transfer.')
+  await p.getByText(values.length+' / '+values.length+' checked').waitFor()
+  console.log('Chapter passed with all topics, hint, language change, reload, graph and transfer.')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
