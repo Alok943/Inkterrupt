@@ -207,7 +207,7 @@ export function LessonPlayer({lesson,onBack,next}:{lesson:Lesson,onBack:()=>void
 
   return <div className="rx-page">
     {mode==='lesson'&&url&&<audio ref={media} key={url+replay} src={url} muted={muted} preload="auto"/>}
-    <header className="rx-bar">
+    <header className="rx-bar" data-voiced={mode==='lesson'&&url?true:undefined}>
       <button type="button" className="rx-back" onClick={onBack}>‹ Back</button>
       <strong>{lesson.title}</strong>
       {mode==='lesson'&&url&&(failed===url?

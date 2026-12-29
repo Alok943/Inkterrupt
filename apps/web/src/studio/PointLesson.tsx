@@ -37,7 +37,7 @@ export function PointLesson(props:Props){
     replay(n=>n+1)
   }
   const next=focus==='sand'?'blue dots':'sand grain'
-  return <div className="studio field point-lesson">
+  return <div className="point-lesson">
     <header className="mast"><div className="wrap bar">
       <a className="wordmark" href="./" aria-label="Inkterrupt home"><Emblem/>Inkterrupt</a>
       <div className="mic-status" role="status" data-on={held}><i/>{held?'Mic on':connected?'Mic ready':busy?'Connecting…':'Mic off'}</div>

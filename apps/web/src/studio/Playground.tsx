@@ -78,7 +78,7 @@ export function Playground(props:PlaygroundProps){
   // Cards scroll to follow the voice, so the sentence being spoken stays pinned above them.
   const sentence=blocks.length?reply.trim().split(/(?<=[.!?।])\s+/).pop():''
   const langMeta=LANGS.find(l=>l.id===lang)??LANGS[0]
-  return <div className={'studio field point-lesson live-page'+(props.pilot?' guided-page lesson-live':'')+(discovery?' discovery-live':'')}>
+  return <div className={'studio point-lesson live-page'+(props.pilot?' guided-page lesson-live':'')+(discovery?' discovery-live':'')}>
     <header className="live-bar">
       <a href="./" aria-label="Inkterrupt home"><Icon id="wave" size={28}/>inkterrupt.</a>
       {props.pilot==='M10-POL-01'?<a href="?page=course&class=10&chapter=2">← Chapter 2 topics</a>:

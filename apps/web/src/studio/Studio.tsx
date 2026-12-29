@@ -4,6 +4,7 @@ import {Eclipse} from './Eclipse'
 import './studio.css'
 import './directions.css'
 import './responsive.css'
+import './lessonTheme.css'
 
 const styles={
   field:['Field Notes','Illustrated journal'],
@@ -15,12 +16,20 @@ const themes=Object.keys(styles) as Theme[]
 const params=new URLSearchParams(location.search)
 const paths={home:'./',lessons:'?page=lessons',saved:'?page=saved',tutor:'?topic=open'}
 type Page=keyof typeof paths | 'activity'
+const recorded={
+  electricity:'?page=science&class=10&electricity=ohms-law',
+  balancing:'?page=science&class=10&chem=3',
+  story:'?page=english&class=10&part=1'
+}
 const activities=[
   {id:'mixtures',subject:'Chemistry',title:'Separating mixtures',type:'Experiment',time:3,art:0},
   {id:'eclipse',subject:'Astronomy',title:'Solar eclipses',type:'Simulation',time:2,art:1},
-  {id:'motion',subject:'Physics',title:'Motion graphs',type:'Prediction',time:4,art:2},
+  {id:'motion',subject:'Physics',title:'Motion graphs',type:'Prediction',time:null,art:2},
   {id:'guided',subject:'Physics',title:'A guided ride',type:'Narrated lesson',time:5,art:3},
   {id:'draw',subject:'Physics',title:'Draw her ride',type:'Graph practice',time:3,art:4},
+  {id:'electricity',subject:'Physics',title:'Ohm’s law',type:'Narrated experiment',time:null,art:2},
+  {id:'balancing',subject:'Chemistry',title:'Balancing equations',type:'Narrated experiment',time:null,art:0},
+  {id:'story',subject:'English',title:'A Letter to God',type:'Narrated story',time:null,art:3},
 ] as const
 type Activity=typeof activities[number]
 
@@ -30,8 +39,9 @@ function read(key:string){
 
 const landing=!params.has('lesson')&&!params.has('topic')&&(!params.has('page')||params.get('page')==='preview')
 function initialTheme():Theme{
-  if(landing&&!params.has('theme'))return 'field'
-  const value=params.get('theme')??read('theme')
+  const current=new URLSearchParams(location.search)
+  if(landing&&!current.has('theme'))return 'field'
+  const value=current.get('theme')??read('theme')
   return themes.find(t=>t===value)??'field'
 }
 
@@ -90,11 +100,11 @@ function Hero({theme}:{theme:Theme}){
 
 function LessonCard({item,saved,toggle}:{item:Activity,saved:boolean,toggle:()=>void}){
   return <article className={'entry art-'+item.art}>
-    <a href={'?lesson='+item.id}>
+    <a href={item.id in recorded?recorded[item.id as keyof typeof recorded]:'?lesson='+item.id}>
       <div className="spot" aria-hidden="true"><Icon id={item.id} size={54}/></div>
       <div className="label"><Icon id={item.id} size={16}/>{item.subject}</div>
       <h3>{item.title}</h3>
-      <div className="duration"><Icon id="clock" size={15}/>{item.time} min <i/> {item.type}</div>
+      <div className="duration">{item.time?<><Icon id="clock" size={15}/>{item.time} min</>:<><Icon id="wave" size={15}/> Hinglish</>} <i/> {item.type}</div>
       <span className="launch"><Icon id="diagonal" size={19}/></span>
     </a>
     <button className="save" aria-pressed={saved} aria-label={'Save '+item.title}
@@ -149,7 +159,7 @@ function Collection({page,theme}:{page:'home'|'lessons'|'saved',theme:Theme}){
   </main>
 }
 
-export function Studio({children}:{children?:ReactNode}){
+export function Studio({children,embedded=false}:{children?:ReactNode,embedded?:boolean}){
   const [theme,update]=useState(initialTheme)
   const page:Page=activities.some(item=>item.id===params.get('lesson'))?'activity':['open','motion'].includes(params.get('topic')??'')?'tutor':
     params.get('page')==='lessons'?'lessons':params.get('page')==='saved'?'saved':'home'
@@ -162,22 +172,24 @@ export function Studio({children}:{children?:ReactNode}){
   }
   useEffect(()=>{
     if(params.has('theme'))change(theme)
-    const refresh=()=>update(landing ? (themes.find(t=>t===new URLSearchParams(location.search).get('theme'))??'field') : themes.find(t=>t===read('theme'))??initialTheme())
+    else if(landing){try{localStorage.setItem('inkterrupt.theme','field')}catch{/* Storage may be blocked. */}}
+    const refresh=()=>update(initialTheme())
     window.addEventListener('pageshow',refresh)
     return ()=>window.removeEventListener('pageshow',refresh)
   },[])
   const lesson=params.get('lesson')
   const title=activities.find(item=>item.id===lesson)?.title??
     ({home:'Interactive science',lessons:'All lessons',saved:'Saved lessons',tutor:'Voice tutor',activity:'Lesson'})[page]
-  useEffect(()=>{document.title=title+' · Inkterrupt'},[title])
-  const compact=page==='activity'||page==='tutor'
-  return <div className={'studio '+theme+(compact?' studying':'')}>
+  useEffect(()=>{if(!embedded)document.title=title+' · Inkterrupt'},[title,embedded])
+  const homeURL=theme==='play'||theme==='orbit'?'?theme='+theme:paths.home
+  const compact=embedded||page==='activity'||page==='tutor'
+  return <div className={'studio '+theme+(compact?' studying':'')+(embedded?' embedded':'')}>
     <header className="mast">
       <div className="wrap bar">
-        <a className="wordmark" href={paths.home} aria-label="Inkterrupt home"><Emblem/>Inkterrupt</a>
+        <a className="wordmark" href={homeURL} aria-label="Inkterrupt home"><Emblem/>Inkterrupt</a>
         <nav aria-label="Main">
           {(['home','lessons','saved','tutor'] as const).map(id=>
-            <a key={id} href={paths[id]} aria-current={page===id?'page':undefined}>
+            <a key={id} href={id==='home'?homeURL:paths[id]} aria-current={(embedded?'lessons':page)===id?'page':undefined}>
               {id==='tutor'&&<Icon id="wave" size={17}/>}
               {{home:'Home',lessons:'Lessons',saved:'Saved',tutor:'Voice tutor'}[id]}
             </a>)}
@@ -185,7 +197,7 @@ export function Studio({children}:{children?:ReactNode}){
         <ThemePicker theme={theme} change={change}/>
       </div>
     </header>
-    {page==='tutor'||page==='activity'?lesson==='eclipse'?<Eclipse/>:children:
+    {embedded?children:page==='tutor'||page==='activity'?lesson==='eclipse'?<Eclipse/>:children:
       <Collection page={page} theme={theme}/>}
   </div>
 }

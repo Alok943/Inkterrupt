@@ -321,7 +321,7 @@ const page=params.get('page')
 if(topic==='playground')document.title='Voice playground · Inkterrupt'
 if(page==='subjects'&&!lesson&&!topic)document.title='Explore subjects · Inkterrupt'
 if(page==='course'&&!lesson&&!topic)document.title='Class 10 Maths · Inkterrupt'
-createRoot(document.getElementById('root')!).render(
+const standalone=(
   topic==='playground'?<Lab open dynamic/>:
   topic==='board'?<Lab open board/>:
   page==='showcase'?<Showcase/>:
@@ -329,10 +329,13 @@ createRoot(document.getElementById('root')!).render(
   !lesson&&!topic&&page==='english'?<English/>:
   !lesson&&!topic&&page==='course'?<CourseContents/>:
   !lesson&&!topic&&page==='subjects'?<SubjectBrowser grade={params.get('class')==='11'?'11':'10'}/>:
-  <Studio>
-    {lesson==='mixtures'?<Lab open chemistry/>:
+  null
+)
+createRoot(document.getElementById('root')!).render(
+  <Studio embedded={!!standalone}>
+    {standalone??(lesson==='mixtures'?<Lab open chemistry/>:
       lesson==='draw'?<DrawRide/>:
       lesson==='motion'||lesson==='guided'?<MotionLesson guided={lesson==='guided'}/>:
-      topic==='motion'||topic==='open'?<Lab open={topic==='open'}/>:null}
+      topic==='motion'||topic==='open'?<Lab open={topic==='open'}/>:null)}
   </Studio>
 )

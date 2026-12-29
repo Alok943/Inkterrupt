@@ -91,13 +91,13 @@ export function DrawRide(){
           {metres.map(m=><div className="draw-row" key={m} style={{bottom:m*1.25+'%'}}><span>{m}</span></div>)}
           <svg viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true">
             {a!==null&&<polyline points={'0,80 50,'+y(a)+(b===null?'':' 100,'+y(b))}
-              vectorEffect="non-scaling-stroke" stroke={outcome==='correct'?'#89f0bd':'#ffbc42'} fill="none" strokeWidth="3"/>}
+              vectorEffect="non-scaling-stroke" stroke={outcome==='correct'?'var(--ui-primary)':'var(--ui-warm)'} fill="none" strokeWidth="3"/>}
             {coach.focus&&a!==null&&b!==null&&<>
               <line className="coach-segment" data-mark={coach.focus==='first'?'focus':a===40?'matched':'context'}
-                x1="0" y1="80" x2="50" y2={y(a)} stroke={coach.focus==='first'?'#ffbc42':a===40?'#89f0bd':'#889298'}
+                x1="0" y1="80" x2="50" y2={y(a)} stroke={coach.focus==='first'?'var(--ui-warm)':a===40?'var(--ui-primary)':'#889298'}
                 strokeWidth={coach.focus==='first'?6:4} vectorEffect="non-scaling-stroke"/>
               {coach.focus==='second'&&<line className="coach-segment" data-mark="focus"
-                x1="50" y1={y(a)} x2="100" y2={y(b)} stroke="#ffbc42" strokeWidth="6"
+                x1="50" y1={y(a)} x2="100" y2={y(b)} stroke="var(--ui-warm)" strokeWidth="6"
                 strokeDasharray="10 4" vectorEffect="non-scaling-stroke"/>}
             </>}
           </svg>

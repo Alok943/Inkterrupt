@@ -11,6 +11,9 @@ const paths={
   motion:'M3 3v18h18M6 16l6-7 3 3 6-8m-5 0h5v5',
   guided:'m8 5 12 7-12 7z',
   draw:'m4 16 12-12q1-1 2 0l2 2q1 1 0 2L8 20l-5 1zM14 6l4 4',
+  electricity:'M14 2 4 14h7l-1 8 10-13h-7z',
+  balancing:'M12 3v18m-6 0h12M3 7h18M6 7l-4 8h8L6 7zm12 0-4 8h8l-4-8z',
+  story:'M2 5h20v14H2zM2 5l10 8L22 5',
   saved:'M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4z',
 }
 export function Icon({id,size=20}:{id:keyof typeof paths,size?:number}){

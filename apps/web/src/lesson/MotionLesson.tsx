@@ -102,18 +102,18 @@ function Trace({t,prediction}:{t:number,prediction:Prediction|null}){
   return <svg className="trace" viewBox="0 0 600 268" role="img" aria-label={buildTraceDescription(t,prediction)}>
     <text x="58" y="20" textAnchor="start" className="axis-title">Distance (m)</text>
     {[0,20,40,60,80].map(m=><g key={m}>
-      <path d={`M58 ${y(m)}H566`} stroke="#2c3338"/>
+      <path d={`M58 ${y(m)}H566`} stroke="var(--ui-line)"/>
       <text x="48" y={y(m)+6} textAnchor="end" className="axis-tick">{m}</text>
     </g>)}
     {[0,10,20,30,40].map(s=><g key={s}>
-      <path d={`M${x(s)} 42V199`} stroke="#2c3338"/>
+      <path d={`M${x(s)} 42V199`} stroke="var(--ui-line)"/>
       <text x={x(s)} y="227" className="axis-tick">{s}</text>
     </g>)}
-    <path d="M58 42V199H566" fill="none" stroke="#b8c9c9" strokeWidth="2"/>
+    <path d="M58 42V199H566" fill="none" stroke="var(--ui-muted)" strokeWidth="2"/>
     <text x="312" y="255" className="axis-title">Time (s)</text>
 
     {/* Subtle guide crosshair for the live playhead */}
-    <path d={`M58 ${cy}H${cx}V199`} stroke="#ffbc42" strokeOpacity="0.65" strokeDasharray="4 5" fill="none"/>
+    <path d={`M58 ${cy}H${cx}V199`} stroke="var(--ui-warm)" strokeOpacity="0.65" strokeDasharray="4 5" fill="none"/>
 
     {/* Prediction sketch (drawn only after the learner chooses a direction) */}
     {prediction && predMeta && <g className="prediction-overlay" aria-hidden="true">
@@ -121,7 +121,7 @@ function Trace({t,prediction}:{t:number,prediction:Prediction|null}){
         {/* Wider dashed outer rail keeps overlapping flat prediction legible even without colour */}
         <path
           d={`M${ax} ${ay}H${endX}`}
-          stroke="#ffbc42"
+          stroke="var(--ui-warm)"
           strokeWidth="13"
           strokeDasharray="10 7"
           strokeLinecap="butt"
@@ -130,7 +130,7 @@ function Trace({t,prediction}:{t:number,prediction:Prediction|null}){
         />
         {t > stop.t && <path
           d={`M${ax} ${ay}H${cx}`}
-          stroke="#111517"
+          stroke="var(--ui-panel)"
           strokeWidth="8.5"
           strokeLinecap="round"
           fill="none"
@@ -141,14 +141,14 @@ function Trace({t,prediction}:{t:number,prediction:Prediction|null}){
           width="11"
           height="11"
           transform={`rotate(45 ${endX} ${ay})`}
-          fill="#111517"
-          stroke="#ffbc42"
+          fill="var(--ui-panel)"
+          stroke="var(--ui-warm)"
           strokeWidth="2.2"
         />
       </> : <>
         <path
           d={`M${ax} ${ay}L${endX} ${predEndY}`}
-          stroke="#ffbc42"
+          stroke="var(--ui-warm)"
           strokeWidth="3.2"
           strokeDasharray="9 7"
           strokeLinecap="round"
@@ -158,15 +158,15 @@ function Trace({t,prediction}:{t:number,prediction:Prediction|null}){
         {/* Hollow diamond distinguishes the sketch endpoint from the actual trace */}
         <polygon
           points={`${endX},${predEndY - 6.5} ${endX + 6.5},${predEndY} ${endX},${predEndY + 6.5} ${endX - 6.5},${predEndY}`}
-          fill="#111517"
-          stroke="#ffbc42"
+          fill="var(--ui-panel)"
+          stroke="var(--ui-warm)"
           strokeWidth="2.4"
         />
       </>}
     </g>}
 
     {/* Observed actual motion trace (always solid) */}
-    <path d={actualPath} stroke="#89f0bd" strokeWidth="4.8" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+    <path d={actualPath} stroke="var(--ui-primary)" strokeWidth="4.8" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
 
     {/* Milestone labels (B stays hidden until t reaches 40 s; drops below when Rises diamond sits above) */}
     {t>=stop.t && <text x={ax} y={ay-18} className="milestone-label">A</text>}
@@ -180,8 +180,8 @@ function Trace({t,prediction}:{t:number,prediction:Prediction|null}){
         width={pillW}
         height="24"
         rx="12"
-        fill="#191610"
-        stroke="#ffbc42"
+        fill="var(--ui-panel)"
+        stroke="var(--ui-warm)"
         strokeOpacity="0.82"
         strokeWidth="1.2"
       />
@@ -191,7 +191,7 @@ function Trace({t,prediction}:{t:number,prediction:Prediction|null}){
     </g>}
 
     {/* Live amber playhead */}
-    <circle cx={cx} cy={cy} r="6.8" fill="#ffbc42" stroke="#101417" strokeWidth="2"/>
+    <circle cx={cx} cy={cy} r="6.8" fill="var(--ui-warm)" stroke="var(--ui-panel)" strokeWidth="2"/>
   </svg>
 }
 

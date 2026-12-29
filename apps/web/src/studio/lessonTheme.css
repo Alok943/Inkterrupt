@@ -1,0 +1,126 @@
+/* Share the studio palette even inside components that define their own paper and ink. */
+.studio:not(.live-page){
+ --ui-bg:var(--paper);--ui-panel:var(--panel);--ui-ink:var(--text);--ui-muted:var(--soft);
+ --ui-line:var(--line);--ui-primary:var(--accent);--ui-on:var(--on);--ui-warm:#97461d;
+ --ui-error:#ad3026;--ui-success:#126349;--ui-font:var(--body);--ui-title:var(--display);
+ --ui-radius:16px;--ui-tint:color-mix(in srgb,var(--ui-primary) 9%,var(--ui-panel))
+}
+.studio.play{--ui-primary:#5436c6;--ui-radius:12px}
+.studio.orbit{--ui-warm:#ffcb80;--ui-error:#ffaca3;--ui-success:#91ebbb;--ui-radius:10px}
+.studio.embedded{--head:58px}
+.studio.embedded>.mast{z-index:20}
+.studio.embedded>.mast .wrap{width:min(94%,1180px)}
+.studio.embedded>.mast .wordmark{font-size:25px}
+.studio.embedded>.mast .wordmark svg{width:32px}
+.studio .choices{max-height:calc(100dvh - 90px);overflow:auto}
+.studio.embedded :is(.course-contents,.rx-page,.course-page,.night-signal,.live-page){
+ --paper:var(--ui-bg);--card:var(--ui-panel);--ink:var(--ui-ink);--soft:var(--ui-muted);--navy:var(--ui-primary);
+ --accent:var(--ui-primary);--line:var(--ui-line);--body:var(--ui-font);
+ background:var(--ui-bg);color:var(--ui-ink);font-family:var(--ui-font);
+ min-height:calc(100dvh - var(--head) - 1px)
+}
+.studio.embedded :is(.course-contents header a:first-child,.night-home-link,.live-bar a:first-child,.point-lesson>.mast .wordmark){display:none}
+.studio.embedded :is(.course-contents header,.night-header,.live-bar,.point-lesson>.mast .bar){justify-content:flex-end;min-height:38px;height:auto;padding-block:4px}
+.studio.embedded :is(.course-contents h1,.cc-card b,.rx-cover h1,.rx-prompt,.live-intro h1,.cl h1,.night-catalog h1,.night-catalog h2){font-family:var(--ui-title);font-weight:var(--weight);letter-spacing:-.035em}
+.studio.embedded :is(.cc-card,.night-subject-card){border-radius:var(--ui-radius);background:var(--ui-panel);box-shadow:0 3px var(--ui-line)}
+.studio.play :is(.cc-card,.night-subject-card,.motion-stage,.motion-task,.draw-board,.draw-help,.filter-art){border:2px solid var(--text);box-shadow:4px 4px var(--text)}
+.studio.embedded :is(.cc-card small,.live-label,.rx-heading b,.rx-eyebrow,.rx-row th,.cl-progress b){color:var(--ui-warm)}
+.studio.embedded :is(.cc-card i,.rx-page .rx-solid,.rx-page .rx-go,.live-langs button[aria-pressed=true],.cl .cl-primary){background:var(--ui-primary);color:var(--ui-on);border-color:var(--ui-primary);border-radius:var(--round)}
+.studio.embedded .night-signal{--night-ink:var(--ui-ink);--night-muted:var(--ui-muted);--night-button:var(--ui-primary);--night-button-ink:var(--ui-on);--night-line:var(--ui-line);--night-page:var(--ui-bg);--night-accent:var(--ui-primary)}
+.studio.embedded .night-voice{background-color:color-mix(in srgb,var(--ui-primary) 55%,#101728)}
+.studio.embedded .night-voice .night-start{background:#fff5d5;color:#1a2336}
+.studio.embedded .night-answers button:is(:hover,[aria-pressed=true]),.studio.embedded .night-practice-close button{background:var(--ui-tint)}
+.studio.embedded .night-signal button:not([aria-pressed=true]):hover{color:var(--ui-ink);background:var(--ui-tint)}
+.studio.embedded :is(.rx-bar,.cp-bar){background:var(--ui-tint);color:var(--ui-ink);border-bottom:1px solid var(--ui-line)}
+.studio.embedded .rx-bar[data-voiced]{grid-template-columns:auto minmax(0,1fr) auto auto}
+.studio.embedded :is(.rx-bar strong,.cp-bar strong,.cp-bar a){color:var(--ui-ink)}
+.studio.embedded :is(.cp-bar button,.rx-page .rx-back,.rx-page button:not(.rx-solid,.rx-go),.rx-number input,.live-langs button:not([aria-pressed=true])){background:var(--ui-panel);color:var(--ui-ink);border:1px solid color-mix(in srgb,var(--ui-primary) 36%,var(--ui-line));border-radius:var(--ui-radius)}
+.studio.embedded .rx-page .rx-options button[aria-pressed=true]{background:var(--ui-tint);border-color:var(--ui-primary)}
+.studio.embedded .rx-cover{background:transparent;overflow:auto;justify-content:safe center;gap:16px}
+.studio.embedded .rx-cover h1{font-size:clamp(32px,5vw,62px)}
+.studio.embedded .rx-heading{padding-block:9px}
+.studio.embedded .rx-page .rx-foot{background:var(--ui-bg)}
+.studio.embedded .rx-main{max-width:960px;overflow:auto}
+.studio.embedded .rx-board{min-height:154px}
+.studio.embedded .rx-readings span{background:var(--ui-tint)}
+.studio.embedded .rx-feedback{color:var(--ui-error)}
+.studio.embedded :is(.rx-feedback[data-ok],.sx-readout){color:var(--ui-success)}
+/* Keep pigment, captions on SVGs and chemical symbols legible on a light drawing surface. */
+.studio.embedded :is(.rx-board,.live-paper,.bd,.cl-board){
+ --ink:#19283e;--soft:#465466;--navy:#192f52;--card:#fffdf6;--paper:#f7f2e5;--line:#d8ceb7;--accent:#192f52;
+ background:#fffdf6;color:#19283e
+}
+.studio.embedded .live-page{--display:var(--ui-title)}
+.studio.embedded .studio.live-page .live-bar{min-height:36px}
+.studio.embedded .live-page .live-langs button{font-family:var(--ui-font)}
+@media(min-height:520px){
+ .studio.embedded :is(.rx-page,.course-page,.studio.live-page){height:calc(100dvh - var(--head) - 1px);min-height:0}
+}
+@media(max-width:520px){
+ .studio.embedded .rx-bar{gap:5px;padding:4px 8px}
+ .studio.embedded .rx-bar strong{font-size:13px}
+ .studio.embedded .rx-bar .rx-back{padding:4px 8px;font-size:14px}
+ .studio.embedded .rx-foot button{min-width:0;padding:6px 10px}
+ .studio.embedded .rx-foot .rx-solid{min-width:78px}
+}
+.studio.studying:has(.motion,.voice-lab){background:var(--ui-bg)}
+.studio.studying :is(.motion,.voice-lab){font-family:var(--ui-font);color:var(--ui-ink)}
+.studio.studying .motion :is(h1,h2),.studio.studying .chemistry .filter-lab h1{font-family:var(--ui-title);font-weight:var(--weight);line-height:1.08;letter-spacing:-.038em}
+.studio.studying .motion h1{font-size:clamp(28px,3.3vw,46px)}
+.studio.studying .motion :is(button,select,text){font-family:var(--ui-font)}
+.studio.studying .motion :is(.motion-task,.motion-stage,.draw-help,.draw-board){border-radius:var(--ui-radius)}
+.studio.studying .motion button{border-color:color-mix(in srgb,var(--ui-ink) 30%,transparent)}
+.studio.studying .motion button:hover:enabled{border-color:var(--ui-primary)}
+.studio.studying .motion .motion-header{padding-bottom:10px}
+.studio.studying .motion .motion-meta{color:var(--ui-primary)}
+.studio.studying .home.chemistry section{max-width:720px;padding-block:18px}
+.studio.studying .filter-lab .filter-chapter{font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.studio.studying .chemistry .filter-lab h1{font-size:clamp(30px,4vw,50px)}
+.studio.studying .chemistry .filter-art{max-width:540px;border-radius:var(--ui-radius);margin:16px auto;background:color-mix(in srgb,var(--ui-primary) 7%,#fffdf5)}
+.studio.studying .filter-choices{max-width:540px}
+.studio.studying .filter-choices button{border-radius:var(--ui-radius);font-family:var(--ui-font)}
+.studio.studying .home .paths button[aria-pressed=true]{background:var(--ui-primary);color:var(--ui-on)}
+.studio.studying .filter-result{max-width:540px}
+.studio.studying .filter-result p{color:var(--ui-muted)}
+.studio.studying .home.chemistry:has(.home-actions) .filter-art{max-width:min(100%,390px)}
+/* Shared control states on both light and dark surfaces. */
+.studio.studying .voice-lab :is(p,footer,summary,.connection){color:var(--ui-muted)}
+.studio.studying .voice-lab :is(small,b,.connection[data-state=live],.practice-link){color:var(--ui-primary)}
+.studio.studying .voice-lab :is(.connection[data-state=error],.connection[data-state=busy]){color:var(--ui-error)}
+.studio.studying .voice-lab .practice-link{display:block;width:fit-content;padding:6px 0;text-underline-offset:4px}
+.studio.studying .voice-lab .live-controls{background:var(--ui-bg)}
+.studio.studying .teacher-options label:has(:checked){color:var(--ui-primary);border-color:currentColor;background:var(--ui-tint)}
+.studio.studying .teacher-options input{accent-color:var(--ui-primary)}
+.studio.studying .voice-lab .controls button:first-child,.studio.embedded .point-lesson :is(.live-ask button,.start-call:not([aria-pressed=true]),.pick-object button[aria-pressed=true],.cl-check){background:var(--ui-primary);color:var(--ui-on);border-color:var(--ui-primary)}
+.studio.embedded .point-lesson .start-call[aria-pressed=true]{color:white}
+.studio.embedded .point-lesson :is(.end-call,.voice-hint:has(button),.cl-problem){color:var(--ui-error)}
+.studio.embedded .point-lesson :is(.cl-eyebrow,.cl-caption b,.figure-heading span){color:var(--ui-warm)}
+.studio.embedded .point-lesson :is(.live-ask input,.cl-options input,.cp-drawer input,.cl-options button[aria-pressed=true],.live-turn button){background:var(--ui-panel);color:var(--ui-ink)}
+.studio.embedded .point-lesson .live-ask input::placeholder{color:var(--ui-muted)}
+.studio.embedded .point-lesson .cp-reply{color:#19283e}
+.studio.embedded .point-lesson .test-sound{color:var(--ui-primary)}
+@media(max-width:800px){
+ .studio.embedded .studio.live-page .voice-actions{background:var(--ui-bg);border-color:var(--ui-line)}
+}
+.studio.embedded .rx-cover .sx-outline li{padding:5px 12px;border:1px solid var(--ui-line);background:var(--ui-panel)}
+.studio.embedded .rx-heading li:not([data-done],[data-now]),.studio.embedded .cl-progress li:not([data-done],[data-now]){background:var(--ui-line)}
+.studio.embedded .rx-main .rx-board{background:color-mix(in srgb,var(--ui-primary) 4%,#fffdf6)}
+.studio.studying .motion .trace>g>path[stroke="var(--ui-line)"],.studio.studying .draw-row{opacity:.65}
+.studio.play .motion .trace>g>path[stroke="var(--ui-line)"]{opacity:.18}
+.studio.play .draw-row{opacity:1;border-color:#d2cfc7}
+.studio.studying .motion .header-pill{background:var(--ui-tint);border-color:var(--ui-line)}
+.studio.studying .motion .motion-meta{font-weight:650}
+@media(min-width:850px){
+ .studio.studying .motion{padding-top:8px}
+ .studio.studying .motion .motion-heading{margin:8px 0 12px}
+ .studio.studying .motion .motion-stage>svg{width:100%;display:block;margin-inline:auto}
+ .studio.studying .motion .motion-stage .road{max-height:clamp(85px,calc(30dvh - 128px),168px)}
+ .studio.studying .motion .motion-stage .trace{max-height:clamp(176px,calc(57dvh - 227px),320px);margin-block:4px}
+ .studio.studying .motion .motion-stage{padding-block:12px}
+}
+@media(max-width:520px){
+ .studio.studying .home.chemistry section{padding-block:10px}
+ .studio.studying .home.chemistry .preferences{margin:4px auto 10px}
+ .studio.studying .filter-lab .filter-art{margin:10px auto}
+ .studio.studying .filter-lab .filter-result{font-size:15px}
+}

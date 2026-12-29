@@ -11,7 +11,7 @@ function Grains({x,y}:{x:number,y:number}){
 }
 
 function Experiment(){
-  return <svg className="filter-art" viewBox="0 0 420 162" aria-hidden="true">
+  return <svg className="filter-art" viewBox="0 0 420 162" role="img" aria-label="A beaker of sand and salt water is poured through filter paper into a second beaker.">
     <path d="M26 91 Q60 84 94 91 V135 Q94 141 88 141 H32 Q26 141 26 135Z" fill="#95d6e2"/>
     <Grains x={60} y={137}/>
     <g fill="none" stroke="#1a494c" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
@@ -24,7 +24,7 @@ function Experiment(){
     <text x="360" y="114" fill="#1a494c" fontSize="34" textAnchor="middle">?</text>
     <g fontSize="14" fontWeight="600" fill="#1a494c" textAnchor="middle">
       <text x="60" y="27">Mixture</text><text x="210" y="27">Filter paper</text>
-      <text x="360" y="27">After</text>
+      <text x="360" y="27">Filtrate</text>
     </g>
   </svg>
 }
@@ -78,7 +78,7 @@ export function FilterLab({guess,choose,active,focus,inspect,connecting}:{connec
   }
   return <div className="filter-lab">
     {!active&&<div className="filter-chapter">Class 9 · Chemistry</div>}
-    <h1>What stays on the filter?</h1>
+    <h1>What stays on the filter paper?</h1>
     {guess===null?<><p>Stir salt into water until it dissolves. Add sand, then pour the mixture through paper.</p>
     <Experiment/></>:<>
       <p className="point-help">{active?'Tap an object to interrupt and ask about it.':'Tap the diagram or choose an object to explore.'}</p>
