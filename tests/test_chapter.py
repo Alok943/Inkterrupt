@@ -66,7 +66,10 @@ def test_chapter_sequence():
             for phase,q in [("diagnostic",t),("transfer",t["transfer"])]:
                 ref = dict(chapter="polynomials",sequence=2,topic=i,phase=phase,lines=len(t["board"]))
                 for j,lang in enumerate(["en","hi","hinglish"]):
-                    assert json.loads(curated.lesson_context(ref,lang))["exercise"] == q["prompt"][j]
+                    ctx = json.loads(curated.lesson_context(ref,lang))
+                    assert ctx["exercise"] == q["prompt"][j]
+                    if note := t["notes"][-1]:
+                        assert ctx["reason"] == note["reason"][j] and ctx["equation"] == note["equation"]
                 responses = [client.post(path+"/check",json=dict(ref,value=n)).json() for n in q["options"]]
                 assert sum(r["correct"] for r in responses) == 1
                 assert all(bool(r.get("hint")) != r["correct"] for r in responses)

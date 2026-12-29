@@ -1,0 +1,686 @@
+/* Scoped styles for Class 10 Science — Refraction through a Rectangular Glass Slab */
+.rf-page {
+  --rf-cream: #f7f2e5;
+  --rf-ivory: #fffdf5;
+  --rf-card: #f6efdb;
+  --rf-navy: #192f52;
+  --rf-navy-deep: #13233e;
+  --rf-ink: #19283e;
+  --rf-soft: #4d5665;
+  --rf-line: #d2cbbb;
+  --rf-border: #9eb3d1;
+  --rf-accent: #ce4d24;
+  --rf-accent-soft: rgba(206, 77, 36, 0.13);
+  --rf-teal: #17543e;
+  --rf-teal-soft: rgba(23, 84, 62, 0.13);
+  --rf-gold: #ffd27e;
+  --rf-gold-soft: #fff2d1;
+  --rf-gold-border: #cf9f42;
+  --rf-glass-fill: rgba(158, 179, 209, 0.28);
+  --rf-glass-stroke: #56739c;
+
+  min-height: 100vh;
+  background: var(--rf-cream);
+  color: var(--rf-ink);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+.rf-page,
+.rf-page * {
+  box-sizing: border-box;
+}
+
+/* Header */
+.rf-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  background: var(--rf-ivory);
+  border-bottom: 1px solid var(--rf-line);
+  flex-wrap: wrap;
+}
+
+.rf-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.rf-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--rf-line);
+  background: var(--rf-cream);
+  color: var(--rf-navy);
+  font: 700 14px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.rf-back:hover {
+  background: var(--rf-navy);
+  color: #fff;
+  border-color: var(--rf-navy);
+}
+
+.rf-title-wrap {
+  min-width: 0;
+}
+
+.rf-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rf-soft);
+}
+
+.rf-title {
+  margin: 1px 0 0;
+  font: 800 18px/1.2 Georgia, Cambria, serif;
+  color: var(--rf-navy-deep);
+}
+
+/* Stage navigation pills */
+.rf-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.rf-tab {
+  padding: 7px 12px;
+  min-height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--rf-line);
+  background: var(--rf-cream);
+  color: var(--rf-navy);
+  font: 700 13px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.rf-tab[aria-selected="true"] {
+  background: var(--rf-navy);
+  color: #fff;
+  border-color: var(--rf-navy);
+}
+
+.rf-tab[data-done="true"]:not([aria-selected="true"]) {
+  background: #e7f3ee;
+  color: var(--rf-teal);
+  border-color: var(--rf-teal);
+}
+
+/* Main single-screen teaching grid */
+.rf-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 14px 18px 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.28fr) minmax(310px, 0.92fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* Left column: interactive SVG teaching board */
+.rf-board-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.rf-board-frame {
+  background: var(--rf-ivory);
+  border: 1.5px solid var(--rf-border);
+  border-radius: 16px;
+  padding: 10px;
+  box-shadow: 0 4px 0 rgba(25, 47, 82, 0.08);
+}
+
+.rf-board-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--rf-soft);
+}
+
+.rf-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--rf-gold-soft);
+  border: 1px solid var(--rf-gold-border);
+  color: #6e480a;
+  font-size: 12px;
+}
+
+.rf-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 11px;
+  background: var(--rf-cream);
+  background-image: radial-gradient(rgba(210, 203, 187, 0.55) 0.85px, transparent 0.95px);
+  background-size: 16px 16px;
+  border: 1px solid var(--rf-line);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* SVG geometry classes */
+.rf-target {
+  cursor: pointer;
+  outline: none;
+}
+
+.rf-target:focus-visible {
+  outline: 3px solid var(--rf-navy);
+  outline-offset: 2px;
+}
+
+.rf-hit {
+  fill: transparent;
+  stroke: transparent;
+  pointer-events: all;
+}
+
+.rf-slab-fill {
+  fill: var(--rf-glass-fill);
+  stroke: var(--rf-glass-stroke);
+  stroke-width: 2;
+}
+
+.rf-slab-edge {
+  stroke: var(--rf-navy);
+  stroke-width: 2.5;
+}
+
+.rf-normal {
+  stroke: var(--rf-soft);
+  stroke-width: 1.8;
+  stroke-dasharray: 6 5;
+  stroke-linecap: round;
+}
+
+.rf-ray-incident {
+  stroke: var(--rf-navy);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+
+.rf-ray-refracted {
+  stroke: var(--rf-teal);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+
+.rf-ray-emergent {
+  stroke: var(--rf-accent);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+
+.rf-ray-extended {
+  stroke: var(--rf-navy);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  opacity: 0.58;
+  stroke-linecap: round;
+}
+
+.rf-disp-line {
+  stroke: var(--rf-gold-border);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.rf-arc-i {
+  fill: rgba(25, 47, 82, 0.11);
+  stroke: var(--rf-navy);
+  stroke-width: 2;
+}
+
+.rf-arc-r {
+  fill: var(--rf-teal-soft);
+  stroke: var(--rf-teal);
+  stroke-width: 2;
+}
+
+.rf-arc-e {
+  fill: var(--rf-accent-soft);
+  stroke: var(--rf-accent);
+  stroke-width: 2;
+}
+
+.rf-svg-label {
+  fill: var(--rf-ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  pointer-events: none;
+}
+
+.rf-svg-soft {
+  fill: var(--rf-soft);
+  font-size: 12px;
+  font-weight: 700;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  pointer-events: none;
+}
+
+.rf-svg-accent {
+  fill: var(--rf-accent);
+  font-size: 13.5px;
+  font-weight: 800;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  pointer-events: none;
+}
+
+.rf-svg-teal {
+  fill: var(--rf-teal);
+  font-size: 13.5px;
+  font-weight: 800;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  pointer-events: none;
+}
+
+.rf-svg-pill {
+  fill: var(--rf-ivory);
+  stroke: var(--rf-line);
+  stroke-width: 1.25;
+}
+
+.rf-svg-pill-gold {
+  fill: var(--rf-gold-soft);
+  stroke: var(--rf-gold-border);
+  stroke-width: 1.4;
+}
+
+/* Live Snell metrics strip + angle controls */
+.rf-controls-card {
+  background: var(--rf-ivory);
+  border: 1px solid var(--rf-line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rf-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rf-metric {
+  background: var(--rf-cream);
+  border: 1px solid var(--rf-line);
+  border-radius: 10px;
+  padding: 7px 8px;
+  text-align: center;
+}
+
+.rf-metric span {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--rf-soft);
+}
+
+.rf-metric strong {
+  display: block;
+  margin-top: 2px;
+  font: 800 16px/1.2 Georgia, serif;
+  color: var(--rf-navy);
+}
+
+.rf-metric[data-tone="teal"] strong {
+  color: var(--rf-teal);
+}
+
+.rf-metric[data-tone="accent"] strong {
+  color: var(--rf-accent);
+}
+
+.rf-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.rf-slider-row label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--rf-navy);
+  white-space: nowrap;
+}
+
+.rf-slider-row input[type="range"] {
+  flex: 1;
+  min-width: 120px;
+  accent-color: var(--rf-navy);
+  cursor: pointer;
+}
+
+.rf-presets {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.rf-chip {
+  padding: 5px 10px;
+  min-height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--rf-line);
+  background: var(--rf-cream);
+  color: var(--rf-navy);
+  font: 700 12.5px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.rf-chip[aria-pressed="true"] {
+  background: var(--rf-navy);
+  color: #fff;
+  border-color: var(--rf-navy);
+}
+
+.rf-inspect-note {
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: #e7f3ee;
+  border-left: 3px solid var(--rf-teal);
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--rf-ink);
+}
+
+/* Right column: teaching panel */
+.rf-panel {
+  background: var(--rf-ivory);
+  border: 1.5px solid var(--rf-line);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 4px 0 rgba(25, 47, 82, 0.06);
+}
+
+.rf-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rf-panel-head h2 {
+  margin: 0;
+  font: 800 19px/1.25 Georgia, Cambria, serif;
+  color: var(--rf-navy-deep);
+}
+
+.rf-step-counter {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--rf-soft);
+  white-space: nowrap;
+}
+
+.rf-progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: #e6dfd0;
+  overflow: hidden;
+}
+
+.rf-progress-fill {
+  height: 100%;
+  background: var(--rf-teal);
+  border-radius: 999px;
+}
+
+.rf-speech {
+  margin: 0;
+  font: 17.5px/1.55 Georgia, Cambria, serif;
+  color: var(--rf-ink);
+  background: var(--rf-cream);
+  border-left: 4px solid var(--rf-navy);
+  padding: 12px 14px;
+  border-radius: 0 10px 10px 0;
+}
+
+.rf-formula-box {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--rf-gold-soft);
+  border: 1px solid var(--rf-gold-border);
+  font: 700 15px/1.4 Cambria, Georgia, serif;
+  color: var(--rf-navy-deep);
+  text-align: center;
+}
+
+.rf-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rf-btn {
+  padding: 10px 16px;
+  min-height: 44px;
+  border-radius: 11px;
+  border: 1px solid #cabb9d;
+  background: #fff;
+  color: var(--rf-navy);
+  font: 700 14.5px/1.1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.rf-btn:hover:not(:disabled) {
+  background: var(--rf-cream);
+}
+
+.rf-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.rf-btn-primary {
+  background: var(--rf-navy);
+  color: #fff;
+  border-color: var(--rf-navy);
+}
+
+.rf-btn-primary:hover:not(:disabled) {
+  background: var(--rf-navy-deep);
+}
+
+.rf-btn-teal {
+  background: var(--rf-teal);
+  color: #fff;
+  border-color: var(--rf-teal);
+}
+
+/* Worked steps list */
+.rf-steps-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.rf-steps-list li {
+  padding: 9px 11px;
+  border-radius: 9px;
+  border-left: 3px solid var(--rf-line);
+  background: var(--rf-cream);
+  font: 15.5px/1.45 Cambria, Georgia, serif;
+}
+
+.rf-steps-list li[aria-current="step"] {
+  background: #e7f3ee;
+  border-left-color: var(--rf-teal);
+  font-weight: 700;
+}
+
+/* Quiz choices & adaptive feedback */
+.rf-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rf-choice {
+  text-align: left;
+  padding: 11px 13px;
+  min-height: 44px;
+  border-radius: 11px;
+  border: 1.5px solid var(--rf-line);
+  background: #fff;
+  color: var(--rf-navy);
+  font: 600 14.5px/1.35 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.rf-choice:hover:not(:disabled) {
+  border-color: var(--rf-navy);
+  background: var(--rf-cream);
+}
+
+.rf-choice[data-state="correct"] {
+  background: #e7f3ee;
+  border-color: var(--rf-teal);
+  color: var(--rf-teal);
+}
+
+.rf-choice[data-state="wrong"] {
+  background: #fcebe4;
+  border-color: var(--rf-accent);
+  color: #8f2d11;
+}
+
+.rf-feedback {
+  padding: 11px 13px;
+  border-radius: 11px;
+  font-size: 14.5px;
+  line-height: 1.48;
+}
+
+.rf-feedback[data-tone="ok"] {
+  background: #e7f3ee;
+  border: 1px solid var(--rf-teal);
+  color: #103e2d;
+}
+
+.rf-feedback[data-tone="hint"] {
+  background: #fff4e4;
+  border: 1px solid var(--rf-gold-border);
+  color: #6b3c0b;
+}
+
+.rf-mini-remedial {
+  padding: 11px 13px;
+  border-radius: 11px;
+  background: #f3f6fb;
+  border: 1.5px solid var(--rf-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rf-mini-remedial strong {
+  font-size: 13.5px;
+  color: var(--rf-navy);
+}
+
+@media (max-width: 900px) {
+  .rf-header {
+    padding: 8px 12px;
+  }
+  .rf-title {
+    font-size: 16px;
+  }
+  .rf-main {
+    grid-template-columns: 1fr;
+    padding: 10px 10px 18px;
+    gap: 12px;
+  }
+  .rf-board-frame {
+    padding: 7px;
+  }
+  .rf-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rf-speech {
+    font-size: 16px;
+  }
+}
+
+/* Give the drawing and the current question priority over lab controls. */
+.rf-controls-card:empty {display:none}
+.rf-svg {max-height: min(53dvh,460px)}
+.rf-controls-card[data-explore=true] {gap:6px;padding:8px}
+.rf-board-col:has([data-explore=true]) .rf-svg {max-height:39dvh}
+.rf-panel {max-height:calc(100dvh - 108px);overflow-y:auto}
+.rf-tabs {flex-wrap:nowrap}
+.rf-back {white-space:nowrap}
+@media(max-width:900px){
+ .rf-header,.rf-main,.rf-panel,.rf-board-col,.rf-controls-card,.rf-metrics,.rf-actions {gap:6px;padding:6px}
+ .rf-main {grid-template-rows:auto 1fr;align-items:start;min-width:0;grid-template-columns:minmax(0,1fr)}
+ .rf-tabs {width:100%;justify-content:space-between;gap:2px}
+ .rf-tab {font-size:12px;padding:4px;flex:auto;min-height:30px}
+ .rf-board-top,.rf-kicker {display:none}
+ .rf-svg {max-height:30dvh}
+ .rf-board-col:has([data-explore=true]) .rf-svg {max-height:25dvh}
+ .rf-metrics {grid-template-columns:repeat(4,minmax(0,1fr));padding:0;gap:2px}
+ .rf-metric {padding:4px 0}
+ .rf-metric span {font-size:10px}
+ .rf-metric strong {font-size:14px}
+ .rf-slider-row,.rf-presets {gap:4px}
+ .rf-slider-row label {font-size:12px}
+ .rf-chip {padding:4px;font-size:12px}
+ .rf-slider-row [aria-label="Angle presets"] {display:none}
+ .rf-panel {min-width:0;max-height:calc(100dvh - 30dvh - 205px)}
+ .rf-panel-head h2 {font-size:17px}
+ .rf-speech,.rf-formula-box,.rf-choice,.rf-feedback {padding:6px;font-size:15px;line-height:1.35}
+ .rf-btn {padding:6px 9px;min-height:36px;font-size:13px}
+ .rf-actions {padding:0}
+ .rf-panel-head,.rf-actions {flex-wrap:wrap}
+ .rf-inspect-note {padding:4px;font-size:13px}
+}
+@media(max-width:900px){
+ .rf-page {height:100dvh;min-height:0}
+ .rf-main {min-height:0;grid-template-rows:auto minmax(0,1fr)}
+ .rf-panel {min-height:0;max-height:100%;overscroll-behavior:contain}
+ .rf-page:not([data-stage="lesson"]) .rf-svg {max-height:23dvh}
+ .rf-page:not([data-stage="lesson"]) .rf-choices {gap:4px}
+ .rf-page:not([data-stage="lesson"]) .rf-choice {min-height:36px;font-size:14px}
+ .rf-page:not([data-stage="lesson"]) .rf-controls-card {padding:3px}
+ .rf-page:not([data-stage="lesson"]) .rf-feedback {font-size:14px}
+ .rf-page:not([data-stage="lesson"]) .rf-speech {font-size:14px}
+}

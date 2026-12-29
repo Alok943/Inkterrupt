@@ -1,0 +1,73 @@
+/* The tutor page is one screen. The board takes what is left and scrolls inside itself. */
+@media (min-height:520px){
+  .studio.live-page { box-sizing:border-box; height:100vh; height:100dvh; min-height:0; overflow:hidden; display:flex; flex-direction:column; padding-bottom:0 }
+  .studio.live-page .live-bar { flex:none; min-height:clamp(44px,8vh,66px) }
+  .studio.live-page .live-layout { flex:1 1 0; min-height:0; display:grid; grid-template-columns:minmax(300px,4fr) minmax(0,6fr); grid-template-rows:minmax(0,1fr); gap:3%; align-items:stretch; padding:clamp(8px,2vh,22px) 0 }
+  .studio.live-page .live-intro { position:static; min-height:0; overflow-y:auto; display:flex; flex-direction:column; justify-content:safe center; padding:2px }
+  .studio.live-page .live-intro>* { flex:none }
+  .studio.live-page .live-intro h1 { font-size:clamp(34px,min(4.2vw,8vh),66px); margin:clamp(4px,1.4vh,14px) 0 }
+  .studio.live-page .live-intro>p { font-size:clamp(15px,2.2vh,18px); line-height:1.45; margin-bottom:clamp(6px,1.4vh,14px) }
+  .studio.live-page .live-langs { margin-bottom:clamp(4px,1.4vh,16px); align-self:flex-start }
+  .studio.live-page .live-ask,.studio.live-page .live-turn { margin:6px 0 }
+  .studio.live-page .spoken { max-height:min(125px,18vh); overflow-y:auto }
+  .studio.live-page .live-paper { min-height:0; display:flex; flex-direction:column }
+  .studio.live-page .live-tools { flex:none; min-height:40px; padding:4px 4% }
+  .studio.live-page .live-lesson { flex:1 1 0; min-height:0; overflow-y:auto; overscroll-behavior:contain }
+  .studio.live-page .live-sheet { flex:1 1 0; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:clamp(10px,2vh,24px) 5% }
+  .studio.live-page.guided-page .live-sheet { flex:0 1 auto; max-height:48%; min-height:0; padding:0 4% 10px; border-top:2px solid #d79e37 }
+  .studio.live-page .live-sheet[hidden] { display:none }
+  .studio.live-page .live-foot { flex:none; padding:5px 4%; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .studio.live-page footer { flex:none; font-size:12px; padding:4px 0 }
+  /* Chapter and Science: pictures fit the board, and the step's actions stay reachable. */
+  .studio.live-page .live-lesson .cs-svg { max-height:min(38vh,340px); width:100% }
+  .studio.live-page .live-lesson .chapter-board-stage>svg { max-height:min(34vh,340px) }
+  .studio.live-page .live-lesson .g-actions,.studio.live-page .live-lesson .chapter-actions { position:sticky; bottom:0; z-index:2; margin:6px 0 0; padding:6px 0; background:#fffdf6; box-shadow:0 -6px 8px -8px #19283e55 }
+}
+.live-caption { display:none }
+/* Opaque and pinned, so text passes under it and is never written over. */
+.sheet-head { position:sticky; top:0; z-index:2; display:flex; align-items:flex-start; justify-content:flex-end; gap:8px; margin:0 -2px; padding:5px 2px; background:#fffdf5 }
+.sheet-caption-only { display:none }
+.live-page button.sheet-close { flex:none; min-height:0; padding:4px 12px; border:1px solid #cabb9d; border-radius:999px; background:#fffdf5; color:#192f52; font:600 12px/1.6 system-ui; cursor:pointer }
+.live-page .start-call { touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
+
+@media (min-height:520px) and (max-width:850px){
+  .studio.live-page { padding-bottom:var(--dock,78px) }
+  .studio.live-page.guided-page { padding-bottom:var(--dock,98px) }
+  .studio.live-page .live-bar,.studio.live-page .live-layout { width:94% }
+  .studio.live-page .live-bar { min-height:40px }
+  .studio.live-page .live-bar a:first-child { font-size:20px }
+  .studio.live-page .live-layout { display:flex; flex-direction:column; gap:6px; padding:5px 0 }
+  .studio.live-page .live-intro { flex:none; width:100%; max-width:630px; margin-inline:auto; overflow:visible; display:block; text-align:center; padding:0 }
+  .studio.live-page .live-intro>.live-label,.studio.live-page .live-intro>p { display:none }
+  .studio.live-page .live-intro h1 { font-size:21px; line-height:1.15; margin:0 0 4px }
+  .studio.live-page .live-langs { margin:0 auto 4px }
+  .studio.live-page .live-langs button { padding:4px 12px }
+  .studio.live-page .live-ask,.studio.live-page .live-turn { margin:0 }
+  .studio.live-page .live-ask input { padding:7px 10px; font-size:16px }
+  .studio.live-page .live-ask button { padding:6px 12px }
+  .studio.live-page .live-turn { justify-content:center; margin-top:4px }
+  .studio.live-page .live-paper { flex:1 1 0; width:100%; max-width:630px; margin-inline:auto }
+  .studio.live-page .voice-actions { position:fixed; bottom:0; left:0; right:0; z-index:5; margin:0; padding:5px 6px max(7px,env(safe-area-inset-bottom)); background:#f7f2e5; border-top:1px solid #d8ceb7; justify-content:center; row-gap:2px }
+  .studio.live-page .voice-actions button { min-height:44px }
+  .studio.live-page .talk,.studio.live-page .talk[data-phase=off] { margin:0; min-height:0 }
+  /* On a phone the reply is on the board, so only messages that need action stay up here. */
+  .studio.live-page .spoken,.studio.live-page .signal-path { display:none }
+  .studio.live-page .voice-hint:not([data-alert]) { display:none }
+  .studio.live-page .voice-hint[data-alert] { font-size:12px; line-height:1.35; margin:3px auto 0 }
+  .studio.live-page .voice-hint button { min-height:30px }
+  /* The open tutor board has no lesson status, so keep one line saying what the mic is doing. */
+  .studio.live-page:not(.guided-page) .talk:not([data-phase=off]) .voice-hint { display:block; font-size:12px; line-height:1.35; margin:3px auto 0 }
+  .studio.live-page .live-foot,.studio.live-page footer { display:none }
+  .studio.live-page .live-tools { min-height:34px; padding:2px 4% }
+  .studio.live-page.guided-page .live-sheet { max-height:40% }
+  .studio.live-page .live-sheet { padding:0 4% 8px }
+  .studio.live-page .live-sheet p { font-size:15px; line-height:1.45; margin:8px 0 }
+  .studio.live-page .live-sheet h2,.studio.live-page .live-row.title button { font-size:20px }
+  .studio.live-page .live-row { margin:8px 0; gap:14px }
+  .studio.live-page .live-row>* { font-size:15px; padding:7px 9px }
+  .studio.live-page .live-sheet .live-caption { display:block; flex:1; margin:0; font-size:14px; line-height:1.35; text-align:left }
+  .studio.live-page .sheet-caption-only { display:flex }
+}
+@media (min-height:520px) and (max-height:780px) and (max-width:850px){
+  .studio.live-page.guided-page .live-intro h1 { display:none }
+}

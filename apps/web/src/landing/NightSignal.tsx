@@ -1,3 +1,4 @@
+import {picks} from '../studio/Showcase'
 import {Icon} from '../studio/Art'
 import {useEffect, useRef, useState} from 'react'
 import {subjectCatalog, cbseCurriculum, type Grade, type Practice} from './subjects'
@@ -45,12 +46,23 @@ function LearningChoices({grade}:{grade:Grade}){
     </section>
     <section className="night-labs">
       <div><h2>Interactive lessons</h2><a href="?page=lessons">View all <Icon id="arrow" size={16}/></a></div>
+      {grade==='10'&&picks.map(([subject,,summary,query],i)=>
+        <a key={subject} href={'?page='+query} data-tone={['sky','mint','gold'][i]}>
+          <span className="night-subject-mark" aria-hidden="true">{['Ω','H₂','Aa'][i]}</span>
+          <span className="night-subject-copy"><strong>{['Ohm’s law','Balancing equations','A Letter to God'][i]}</strong><span>{summary}</span></span>
+          <Icon id="arrow"/>
+        </a>)}
       {lessons.map(([id,title,description,tone]) =>
         <a key={id} href={'?lesson='+id} data-tone={tone}>
           <span className="night-subject-mark"><Icon id={id} size={24}/></span>
           <span className="night-subject-copy"><strong>{title}</strong><span>{description}</span></span>
           <Icon id="arrow"/>
         </a>)}
+      {grade==='10'&&<a href="?page=english&class=10" data-tone="gold">
+        <span className="night-subject-mark" aria-hidden="true">Aa</span>
+        <span className="night-subject-copy"><strong>English stories</strong><span>First story of Class 10 and Class 9.</span></span>
+        <Icon id="arrow"/>
+      </a>}
     </section>
   </div>
 }
@@ -117,10 +129,10 @@ export function SubjectBrowser({grade: initialGrade}: {grade: Grade}){
             <span className="night-subject-arrow" aria-hidden="true">→</span>
           </>
           const pilot=grade==='10'?(subject.name==='Science'?'S10-OPT-01':subject.name==='Mathematics'?'M10-POL-01':null):null
-          if (pilot && pilots.includes(pilot)) return <a key={subject.name} className="night-subject-card" data-tone={tone}
-            href={'?topic=playground&class=10&lang=en&pilot='+pilot+(pilot==='M10-POL-01'?'&chapter=polynomials':'')}>
+          if (pilot && (pilot==='S10-OPT-01' || pilots.includes(pilot))) return <a key={subject.name} className="night-subject-card" data-tone={tone}
+            href={pilot==='M10-POL-01'?'?page=course&class=10':'?page=science&class=10'}>
             <span className="night-subject-mark" aria-hidden="true">{subject.mark}</span>
-            <span className="night-subject-copy"><strong>{subject.name}</strong><span>{subject.name==='Science'?'Angles of reflection':'Chapter 2 · Polynomials'}</span></span>
+            <span className="night-subject-copy"><strong>{subject.name}</strong><span>{subject.name==='Science'?'Electricity · Chemistry · Light':'Chapter 2 · Polynomials'}</span></span>
             <span className="night-subject-arrow" aria-hidden="true">→</span>
           </a>
           return <button key={subject.name} className="night-subject-card" data-tone={tone} type="button"

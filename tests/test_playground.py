@@ -459,10 +459,10 @@ def test_four_sentence_cap_then_typed_answer_and_retry(monkeypatch):
         ws.send_bytes(bytes(1280))
         ws.send_text("speech_end")
         events = read_turn(ws)
-        assert any(e["type"] == "language" and e["data"] == "hi" for e in events)
+        assert any(e["type"] == "language" and e["data"] == "hinglish" for e in events)
     assert "y equals one" in prompts[1][-1]["content"]
     assert "When x is 0" in prompts[1][-1]["content"]
-    assert "pure Hindi" in prompts[2][0]["content"]
+    assert "Speak numbers, variable names, powers and operators in English" in prompts[2][0]["content"]
 
 
 def test_no_duplicate_closing_prompt_or_feedback_quiz(monkeypatch):
@@ -574,7 +574,9 @@ def test_chapter_explain_then_voice_same_connection(monkeypatch, tmp_path, revie
     monkeypatch.setenv("INKTERRUPT_REVIEW", "1" if review else "0")
     monkeypatch.setenv("INKTERRUPT_REVIEW_DIR", str(tmp_path))
     prompts, _ = fake_provider(monkeypatch, [
-        (None, ["[[step:Degree]]Look for the highest power."]),
+        (None, ["[[step:Degree]]Here x stands for a number. Squaring means multiplying it by itself. "
+                "Three copies give three x squared. Take one copy away. [[math:3 − 1 = 2]]Two copies remain. "
+                "The exponent stays the same."]),
         ("Degree kaise pata chalta hai?", ["[[step:घात]]सबसे बड़ा घातांक देखिए।"]),
     ], [], [])
     ref = {"chapter": "polynomials", "topic": 0, "lines": 1, "teaching": False}
@@ -593,6 +595,9 @@ def test_chapter_explain_then_voice_same_connection(monkeypatch, tmp_path, revie
         ws.send_bytes(bytes(1280))
         ws.send_text("speech_end")
         second = read_turn(ws, 40)
+        rules = prompts[0][0]["content"]
+        assert "prerequisite" in rules and "65 words" not in rules and "No lesson is assigned" not in rules
+        assert "The exponent stays the same." in " ".join(e["data"] for e in first if e["type"] == "text")
         assert '"selected": "term-2"' in prompts[-1][-1]["content"]
         assert "−x²" in prompts[-1][-1]["content"]
         assert any(p["type"] == "audio" for p in second)

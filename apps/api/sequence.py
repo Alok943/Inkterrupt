@@ -59,6 +59,8 @@ def load():
             continue
         for s in t["steps"]:
             localized(s["speech"])
+            if "reason" in s:
+                localized(s["reason"])
         a,b = t["diagnostic"],t["transfer"]
         for q,expected in zip((a,b),answers(t["order"],a["options"],b["options"])):
             localized(q["prompt"])
@@ -81,6 +83,7 @@ def public(t):
         return dict(prompt=localized(q["prompt"]), options=q["options"])
     return dict(info, **card(t["diagnostic"]), transfer=card(t["transfer"]),
                 board=[localized(s["speech"]) for s in steps],
+                notes=[dict(equation=s["equation"],reason=localized(s["reason"])) if "reason" in s else None for s in steps],
                 stages=[s.get("boardStage",i) for i,s in enumerate(steps)],
                 scene=(t["board"] or {}).get("topicIndex", -1),
                 examples=[dict(problem=localized(e["problem"]),
@@ -105,6 +108,7 @@ def context(ref, language):
     from .polynomials import selection
     scene = "factor" if t["order"] == 7 else (t["board"] or {}).get("topicIndex")
     stage = t["steps"][lines-1].get("boardStage", lines-1)
-    return json.dumps(dict(kind="polynomials", **selection(ref, scene, stage), section=t["section"], topic=t["title"][language],
+    current = t["steps"][lines-1]
+    return json.dumps(dict(reason=current.get("reason", {}).get(language, ""), equation=current.get("equation",""), kind="polynomials", **selection(ref, scene, stage), section=t["section"], topic=t["title"][language],
                            visible=[s["speech"][language] for s in t["steps"][:lines]],
                            exercise=q["prompt"][language] if lines == len(t["steps"]) else ""), ensure_ascii=False)

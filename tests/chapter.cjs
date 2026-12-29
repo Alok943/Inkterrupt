@@ -29,12 +29,26 @@ const {installFakes}=require('./offline-lesson.cjs')
       await button('Check').click()
     }else{
       await p.locator('.chapter-work li').first().waitFor()
+      if(extended&&index===0){
+        await p.getByText(/Let x stand for the side/).waitFor()
+        await p.locator('[data-target="term-0"]').press('Enter')
+        await p.getByText('Selected · 3x²',{exact:true}).waitFor()
+        assert(await p.locator('.cs-pointer').evaluate(el=>{
+          const a=el.getBoundingClientRect()
+          return a.width>0&&getComputedStyle(el).visibility==='visible'&&
+            [...el.ownerSVGElement.querySelectorAll('text')].every(t=>{
+              const b=t.getBoundingClientRect()
+              return b.right<=a.left||b.left>=a.right||b.bottom<=a.top||b.top>=a.bottom
+            })
+        }))
+      }
       if(index===1){
         await p.reload()
         await menu.waitFor()
         assert.equal(await menu.inputValue(),'1')
-        await button('हिन्दी').click()
-        await button('अगला चरण').click()
+        assert.equal(await button('हिन्दी').count(),0)
+        await button('Hinglish').click()
+        await button('Next step').click()
         await button('English').click()
         assert.equal(await p.locator('.chapter-work li').count(),2)
       }
@@ -47,7 +61,7 @@ const {installFakes}=require('./offline-lesson.cjs')
       await button(String(value)).click()
       if(extended){
         await p.getByText('New example',{exact:true}).waitFor()
-        await p.locator('.chapter-work details summary').first().click()
+        await p.locator('.chapter-work > details summary').first().click()
         assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
         await button(String(transfers[index])).click()
       }

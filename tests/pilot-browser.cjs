@@ -19,12 +19,19 @@ const {installFakes}=require('./offline-lesson.cjs')
   await p.goto(base+'?page=subjects')
   await p.locator('a.night-subject-card').filter({has:p.getByText(subject,{exact:true})}).first().click()
   if(subject==='Mathematics'){
+    // The subject card opens the contents. The graph lessons and the 11 topics are two steps in.
+    await p.getByRole('link',{name:/Chapter 2/}).click()
+    await p.getByText(/Graph lessons/).click()
+    await p.locator('a[href$="&lesson=1"]').click()
+    await p.getByRole('link',{name:'All 11 topics'}).click()
     const menu=p.getByLabel('Chapter topic')
     await menu.waitFor()
     assert.equal(await menu.inputValue(),'0')
     await menu.selectOption('3')
   }
   await btn('Play lesson').waitFor()
+  // Lessons open in Hinglish, like the tutor. This test reads the English labels.
+  await btn('English').click()
   await shot(subject)
   await btn('Start microphone').click()
   await btn('Hold to talk').waitFor()
@@ -93,7 +100,7 @@ const {installFakes}=require('./offline-lesson.cjs')
   await p.waitForTimeout(2700)
   assert.equal(await t(),second)
   const fraction=await ratio()
-  for(const l of ['हिन्दी','Hinglish','English']){
+  for(const l of ['Hinglish','English']){
     await switchTrack(l,fraction)
     assert.equal(await p.locator('.cs-pointer').getAttribute('data-pointer-target'),initial)
   }
@@ -110,13 +117,13 @@ const {installFakes}=require('./offline-lesson.cjs')
   await p.waitForTimeout(160)
   assert.equal(await t(),at)
   const frozen=await ratio()
-  for(const language of ['हिन्दी','Hinglish','English']){
+  for(const language of ['Hinglish','English']){
     await switchTrack(language,frozen)
     assert.equal(await p.locator('.cs-pointer').getAttribute('data-pointer-target'),initial)
   }
   await btn('Resume lesson').click()
   await p.waitForFunction(pos=>document.querySelector('.guided10 audio').currentTime>pos+.05,at)
-  for(const language of ['हिन्दी','Hinglish','English']){
+  for(const language of ['Hinglish','English']){
     const prior=await ratio()
     const old=await p.locator('.guided10 audio').getAttribute('src')
     await btn(language).click()
@@ -128,7 +135,7 @@ const {installFakes}=require('./offline-lesson.cjs')
   }
   await btn('Pause lesson').click()
   await btn('Next step').click()
-  for(const l of ['हिन्दी','Hinglish','English']){
+  for(const l of ['Hinglish','English']){
     await btn(l).click()
     assert.equal(await p.locator('.g-head b').innerText(),'Step 2 / 4')
   }

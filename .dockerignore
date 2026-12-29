@@ -13,6 +13,8 @@ content/**
 !content/class10/science/S10-OPT-01.json
 !content/class10/maths/M10-POL-01.json
 !content/class10/maths/M10-POL-02.json
+!content/class10/maths/chapter-02/
+!content/class10/maths/chapter-02/[0-9][0-9]-*.json
 !apps/
 !apps/api/
 !apps/api/**
@@ -53,3 +55,16 @@ apps/web/dist/
 apps/web/*.tsbuildinfo
 apps/web/board-preview.html
 apps/web/classroom-preview.html
+
+# Runtime lessons only. Keep preview caches and review samples out of the build.
+apps/web/public/class10/
+apps/web/public/class10/**
+!content/class10/maths/POL-course.json
+!content/class10/maths/POL-lessons.json
+!content/class10/maths/course-topics/
+content/class10/maths/course-topics/*
+!content/class10/maths/course-topics/[0-9][0-9].json
+!content/class10/maths/course-narration/
+content/class10/maths/course-narration/*
+!content/class10/maths/course-narration/manifest.json
+!content/class10/maths/course-narration/*.wav

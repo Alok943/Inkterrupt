@@ -1,0 +1,332 @@
+{
+ "ohms-law": {
+  "problem-0": [
+   "4df37220797877db6ce23c5c.wav",
+   "एक ही battery से torch bulb जोड़ो, फिर उसी जगह एक लंबा पतला wire। Ammeter की reading अलग आती है।"
+  ],
+  "problem-1": [
+   "4ac06a24f193d04836309442.wav",
+   "क्यों? किस चीज़ से तय होता है कि कितना current बहेगा? इसका जवाब है Ohm का law और resistance।"
+  ],
+  "experiment-0": [
+   "cb1be09986ef66972645d3bf.wav",
+   "Nichrome का एक wire लो। उसके साथ series में ammeter, और उसके दोनों सिरों पर voltmeter लगाओ।"
+  ],
+  "experiment-1": [
+   "e277a7305ad85f92fafeddcb.wav",
+   "पहले 1 cell लगाओ, फिर 2, 3 और 4। हर बार V और I लिख लो।"
+  ],
+  "readings-0": [
+   "b1a64914b0d288d96c197ba1.wav",
+   "Cells की गिनती बदलो। हर बार V ÷ I निकालकर देखो कि क्या बदलता है, और क्या नहीं।"
+  ],
+  "graph-0": [
+   "0364e15482a0b2da2802607f.wav",
+   "इन readings को graph पर रखो: I एक तरफ़, V दूसरी तरफ़। सारे points एक सीधी line पर आते हैं।"
+  ],
+  "graph-1": [
+   "e6f0798ec4555166f7620fc2.wav",
+   "Line origin से गुज़रती है। यानी V दोगुना करो, तो I भी दोगुना।"
+  ],
+  "graph-2": [
+   "56c0deead22a17a7591eecd4.wav",
+   "यही Ohm’s law है: temperature न बदले, तो V, I के directly proportional है। लिखते हैं V = IR।"
+  ],
+  "resistance-0": [
+   "540accad11bf2fccfddfc78e.wav",
+   "V ÷ I हर बार एक ही number देता है। उस number को wire का resistance, R, कहते हैं।"
+  ],
+  "resistance-1": [
+   "27f35f28b93cb6556a12bf2e.wav",
+   "अंदर क्या होता है? बहते electrons atoms से टकराते रहते हैं। यही रुकावट resistance है।"
+  ],
+  "resistance-2": [
+   "3b1d18b0a0537e8630a7e867.wav",
+   "Unit है ohm, Ω। 1 V लगाने पर 1 A बहे, तो resistance 1 Ω।"
+  ],
+  "name-0": [
+   "204776355f07f2f295dccf45.wav",
+   "एक quick check।"
+  ],
+  "r-0": [
+   "bf0091597b6c12c8693247e2.wav",
+   "अब साथ करेंगे।"
+  ],
+  "i-0": [
+   "f8c3155584e2c37aa9a0038c.wav",
+   "अब उसी law को घुमाओ।"
+  ],
+  "double-0": [
+   "e0e647b9f14c0347aa732515.wav",
+   "Battery वही रखो, resistance दोगुना करो।"
+  ],
+  "rheostat-0": [
+   "619b1334eefc797d59179a09.wav",
+   "कभी current घटाना-बढ़ाना होता है, पर battery नहीं बदलनी। तब resistance बदलते हैं।"
+  ],
+  "rheostat-1": [
+   "18ec6f62a9db31594120b006.wav",
+   "इस part को rheostat, या variable resistance, कहते हैं। Fan का speed control इसी idea से समझ सकते हो।"
+  ],
+  "factors-0": [
+   "94d1e1e2a21e48eb346bdccc.wav",
+   "पहला: लंबा wire, ज़्यादा टक्करें। Length दोगुनी, तो resistance दोगुना।"
+  ],
+  "factors-1": [
+   "f0557312a29e09e0044c6b0a.wav",
+   "दूसरा: मोटा wire, ज़्यादा चौड़ा रास्ता। Cross-section area दोगुना, तो resistance आधा।"
+  ],
+  "factors-2": [
+   "4a1d9ff553968d6b51c9a2f8.wav",
+   "तीसरा: material। एक जैसे size का copper wire, tungsten wire से कम resistance देता है।"
+  ],
+  "factors-3": [
+   "c08b0975a2bb7c2894223706.wav",
+   "एक साथ: R = ρ l / A। यहाँ ρ, rho, material की resistivity है, unit ohm metre।"
+  ],
+  "wire-0": [
+   "94f2268b59329f3d88fdbc41.wav",
+   "Length, thickness और material बदलो। Resistance और current को देखो।"
+  ],
+  "materials-0": [
+   "109421fa151e090477b3e11c.wav",
+   "Metals की resistivity बहुत कम होती है, इसलिए wires copper और aluminium के बनते हैं।"
+  ],
+  "materials-1": [
+   "7e15d110f78a6c8d2d39d46b.wav",
+   "Rubber और glass की resistivity बहुत ज़्यादा है, इसलिए वे insulators हैं।"
+  ],
+  "materials-2": [
+   "3e5eeafe0fc5bcf6dce5ae8f.wav",
+   "Nichrome जैसे alloys की resistivity अपनी metals से ज़्यादा है, और वे गर्म होकर आसानी से जलते नहीं। इसलिए heater में लगते हैं।"
+  ],
+  "len-0": [
+   "2e7ba1d10e899049b67df17f.wav",
+   "आपकी बारी। Material और area वही हैं।"
+  ],
+  "both-0": [
+   "115578a8ac22eaaa4e809af0.wav",
+   "इस बार दो बदलाव।"
+  ],
+  "from-graph-0": [
+   "7f23d92cc17084c3f57b9c2e.wav",
+   "Graph का एक point पढ़ो।"
+  ],
+  "recap-0": [
+   "47731d0a5b581d650298282d.wav",
+   "V = IR, जब temperature न बदले। V–I graph origin से गुज़रती सीधी line है।"
+  ],
+  "recap-1": [
+   "d7408c717c47d7757bb139f9.wav",
+   "R = ρl/A: लंबा wire ज़्यादा resistance, मोटा wire कम।"
+  ],
+  "recap-2": [
+   "c758f75653971dafec6ca8eb.wav",
+   "ρ material की पहचान है। अगले lesson में कई resistors को जोड़ेंगे।"
+  ]
+ },
+ "chem-3": {
+  "mass-0": [
+   "f3579e6e57cd33595fa9af54.wav",
+   "Class 9 का एक नियम याद करो: law of conservation of mass। Chemical reaction में mass न बनता है, न मिटता है।"
+  ],
+  "mass-1": [
+   "de0676c117b046106f0c30c7.wav",
+   "वजह सीधी है। Atoms वही रहते हैं, बस उनके जोड़ीदार बदलते हैं। इसलिए हर element के atoms reaction से पहले और बाद में बराबर होते हैं।"
+  ],
+  "mass-2": [
+   "44c711a2f523fa202038e3cc.wav",
+   "इसलिए equation में भी दोनों तरफ़ हर element के atoms बराबर होने चाहिए। ऐसी equation को balanced कहते हैं।"
+  ],
+  "zinc-0": [
+   "e96f6e4d55af96fc3b5eb187.wav",
+   "Zinc और sulphuric acid: Zn + H₂SO₄ → ZnSO₄ + H₂. एक-एक element गिनो।"
+  ],
+  "zinc-1": [
+   "7553df5fbe1845abbabf7e7f.wav",
+   "Zn 1 और 1, H 2 और 2, S 1 और 1, O 4 और 4। सब बराबर हैं, यानी यह equation पहले से balanced है।"
+  ],
+  "front-0": [
+   "b680117835d52d85a175ba6c.wav",
+   "Balance करते समय formula के अंदर कुछ नहीं बदलते। 4H₂O का मतलब है पानी के 4 molecules। आगे वाले 4 को coefficient कहते हैं।"
+  ],
+  "front-1": [
+   "96c5c2ca73b052968eb62fcf.wav",
+   "छोटा number बदलोगे, तो चीज़ ही बदल जाएगी। जैसे H₂O₂ पानी नहीं, hydrogen peroxide है।"
+  ],
+  "four-0": [
+   "5077fbd4ebc3ba818056d7f9.wav",
+   "आगे वाला number पूरे formula पर लगता है।"
+  ],
+  "iron-a-0": [
+   "1d196602d72750acbc8e1da3.wav",
+   "गर्म लोहे पर भाप गुज़ारो: Fe + H₂O → Fe₃O₄ + H₂. Step I: हर formula के चारों ओर box बनाओ। Box के अंदर कुछ नहीं बदलना।"
+  ],
+  "iron-a-1": [
+   "dcf2473248c678c341da87dc.wav",
+   "Step II: हर element के atoms की list बनाओ। Fe 1 और 3, H 2 और 2, O 1 और 4।"
+  ],
+  "iron-a-2": [
+   "06dfeab6e76bb11fa4e448c1.wav",
+   "Step III: सबसे ज़्यादा atoms वाले compound से शुरू करो, यानी Fe₃O₄. उसमें oxygen सबसे ज़्यादा है: 4। बाईं ओर 1 है, इसलिए H₂O के आगे 4 लगाओ।"
+  ],
+  "iron-b-0": [
+   "9b7102a87fe361d1cb4ee94d.wav",
+   "Step IV: अब hydrogen देखो। 4H₂O में 8 hydrogen हैं, दाईं ओर H₂ में 2। इसलिए H₂ के आगे भी 4 लगाओ।"
+  ],
+  "iron-b-1": [
+   "959039bba3d22ee5676cf310.wav",
+   "Step V: बचा iron। दाईं ओर Fe₃O₄ में 3 हैं, इसलिए Fe के आगे 3 लगाओ।"
+  ],
+  "iron-b-2": [
+   "3fee24d60e9a5acfc7370028.wav",
+   "Step VI: आख़िर में सब फिर गिनो। Fe 3 और 3, H 8 और 8, O 4 और 4। Equation balanced है।"
+  ],
+  "iron-b-3": [
+   "c9e9c2ce9b89db20a06a6be4.wav",
+   "इस तरीके को hit-and-trial method कहते हैं। कोशिश करते जाओ, और अंत में सबसे छोटे whole numbers रखो।"
+  ],
+  "try-mg-0": [
+   "d2ab52f6a49813329c9b5083.wav",
+   "अब पिछले lesson की skeletal equation पूरी करो। Numbers बदलो और atoms की गिनती देखो।"
+  ],
+  "try-nh-0": [
+   "1065e52461ff09e4c5d4a41f.wav",
+   "Hydrogen, nitrogen से जुड़कर ammonia, NH₃, बनाती है। सबसे छोटे numbers ढूँढो।"
+  ],
+  "hcl-0": [
+   "ff8c5d13e4041c7b6c43f33a.wav",
+   "NCERT का सवाल: hydrogen और chlorine मिलकर hydrogen chloride बनाते हैं।"
+  ],
+  "na-0": [
+   "f5f5d99f0ad2f99633c38962.wav",
+   "Na + H₂O → NaOH + H₂ को balance करो। दाईं ओर hydrogen दो जगह है, उसे ध्यान से गिनो।"
+  ],
+  "hno-0": [
+   "a1835de7e7a1be79c0a5f3a0.wav",
+   "HNO₃ + Ca(OH)₂ → Ca(NO₃)₂ + H₂O को balance करो। NO₃ को एक ही group मानो।"
+  ],
+  "h2s-0": [
+   "f8f2d284acb693c12e38777b.wav",
+   "H₂S हवा में जलकर पानी और SO₂ बनाती है: 2H₂S + O₂ → 2SO₂ + 2H₂O. बस oxygen बाकी है।"
+  ],
+  "bacl-0": [
+   "12300737c560e145b51f471d.wav",
+   "BaCl₂ + Al₂(SO₄)₃ → BaSO₄ + AlCl₃. SO₄ को एक group मानकर चलो।"
+  ],
+  "why-0": [
+   "76a9b7f93d9b4a9e5a74f40f.wav",
+   "NCERT Exercise 4 का सवाल।"
+  ],
+  "recap-0": [
+   "4cae141c605323b4d3ef0068.wav",
+   "Box बनाओ, atoms की list बनाओ, सबसे बड़े compound से शुरू करो।"
+  ],
+  "recap-1": [
+   "65fb6bb4f3532081cf6271c9.wav",
+   "एक-एक element बराबर करो, सिर्फ़ आगे के numbers बदलो, और अंत में सब फिर गिनो।"
+  ]
+ },
+ "eng10-1": {
+  "meet-0": [
+   "ae603379d24390294736953c.wav",
+   "यह कहानी G. L. Fuentes ने लिखी है। Lencho एक किसान है। उसकी पूरी फ़सल बर्बाद हो जाती है।"
+  ],
+  "meet-1": [
+   "b80dab81ddc0c0797efcd19c.wav",
+   "वो मदद के लिए सीधे God को चिट्ठी लिखता है, और 100 pesos माँगता है। Peso कई Latin American देशों की currency है।"
+  ],
+  "meet-2": [
+   "935c34a739a7edda9eab1ee5.wav",
+   "सोचो: क्या चिट्ठी पहुँचेगी? क्या पैसे आएँगे? अपना अंदाज़ा याद रखो, आगे मिलाएँगे।"
+  ],
+  "order-0": [
+   "1edcadf2330ded115c4a5d51.wav",
+   "कहानी में पैसे डाक से आते हैं। Post office से पैसे भेजने का एक तरीका रहा है money order।"
+  ],
+  "order-1": [
+   "ea8a09dda586099346f5ea06.wav",
+   "भेजने वाला, यानी sender, form भरता है और counter पर पैसे देता है। Postman पैसे receiver तक पहुँचाता है।"
+  ],
+  "order-2": [
+   "19202ef1cd53c234b13cec56.wav",
+   "Receiver sign करता है। Sign किया हुआ हिस्सा acknowledgement कहलाता है, यानी “पैसे मिल गए” का सबूत। वो sender को लौटता है।"
+  ],
+  "ack-0": [
+   "7d8cdd76b43937f78f8b9be5.wav",
+   "Receiver ने acknowledgement पर sign कर दिया।"
+  ],
+  "house-0": [
+   "db2e7fe99a2a3355c0d49b8e.wav",
+   "पूरी घाटी में सिर्फ़ एक घर है, एक छोटी पहाड़ी की crest पर। Crest यानी सबसे ऊपर का हिस्सा।"
+  ],
+  "house-1": [
+   "765a1246cc17d7f06fe4f20c.wav",
+   "वहाँ से नदी दिखती है, और पकी मक्का का खेत, जिसमें फूल खिले हैं। अच्छी फ़सल की उम्मीद है।"
+  ],
+  "wait-0": [
+   "7400f55398b1d56458f06f65.wav",
+   "खेत को बस एक चीज़ चाहिए: बारिश। Lencho अपने खेतों को अच्छी तरह जानता है। वो सुबह से north-east का आसमान देख रहा है।"
+  ],
+  "wait-1": [
+   "73c6edbb563b7a70ee4da3b4.wav",
+   "उसकी पत्नी खाना बना रही है। बड़े लड़के खेत में हैं, छोटे घर के पास खेल रहे हैं। Lencho कहता है कि अब पानी आएगा।"
+  ],
+  "hope-0": [
+   "1bcd5e2256918d28e50896d8.wav",
+   "Lencho सुबह से आसमान देख रहा था।"
+  ],
+  "rain-0": [
+   "5c666c898470e28424c689e5.wav",
+   "खाने के समय ही बड़ी-बड़ी बूँदें गिरने लगती हैं। बादल पहाड़ों जैसे बड़े हैं। Lencho बाहर जाता है, सिर्फ़ बारिश को महसूस करने के लिए।"
+  ],
+  "rain-1": [
+   "ac45dc2b5760eff5023d84a4.wav",
+   "लौटकर वो कहता है कि ये बूँदें नहीं, नए सिक्के हैं। बड़ी बूँदें दस cent के, और छोटी पाँच cent के।"
+  ],
+  "coins-0": [
+   "4faea6d937fe2461dbdbd10d.wav",
+   "Lencho को बारिश में पैसे क्यों दिखे?"
+  ],
+  "hail-0": [
+   "689227fe4d4b11e5cd4ab7ba.wav",
+   "खेत बारिश के पर्दे से ढका है। अचानक तेज़ हवा चलती है, और बारिश के साथ बड़े ओले, यानी hailstones, गिरने लगते हैं।"
+  ],
+  "hail-1": [
+   "2fc5d9b50fdce5c3f46c86b6.wav",
+   "लड़के दौड़कर ओले उठाते हैं, जैसे मोती हों। पर Lencho परेशान है। वो चाहता है कि यह जल्दी रुक जाए।"
+  ],
+  "hail-2": [
+   "963f826b602e52a1ccdcc43b.wav",
+   "ओले पूरे एक घंटे तक गिरते हैं। खेत ऐसा सफ़ेद हो जाता है, जैसे उस पर नमक बिछा हो।"
+  ],
+  "after-0": [
+   "d6fdca7923d0653902fe1d8f.wav",
+   "पेड़ों पर एक पत्ता नहीं बचा। मक्का पूरी तरह ख़त्म, और फूल भी गए। Lencho का मन दुख से भर गया।"
+  ],
+  "after-1": [
+   "32ab5cd21206d6dfeaea4fe8.wav",
+   "वो बेटों से कहता है कि locusts भी इससे ज़्यादा छोड़ जाते। Locusts यानी टिड्डियाँ, जो झुंड में आकर फ़सल खा जाती हैं।"
+  ],
+  "after-2": [
+   "bfe19a7e263d10b14737006a.wav",
+   "उस रात सबको एक ही डर है: सारी मेहनत बेकार गई, और इस साल खाने को कुछ नहीं होगा।"
+  ],
+  "left-0": [
+   "393e4e4937ccdfcf03d362cb.wav",
+   "Lencho ने ओलों की तुलना locusts से की।"
+  ],
+  "change-0": [
+   "f5315b50aaa7bce7f7a47f61.wav",
+   "पूरे दिन को एक बार याद करो।"
+  ],
+  "recap-0": [
+   "4ec2ec276ce525191c5ae578.wav",
+   "Lencho ने बारिश की उम्मीद की। बारिश आई, पर ओलों में बदल गई, और पूरी फ़सल चली गई।"
+  ],
+  "recap-1": [
+   "e61f1c9e13dde64b131c9fca.wav",
+   "अब घर में सिर्फ़ एक उम्मीद बची है। अगले lesson में वो चिट्ठी लिखी जाएगी।"
+  ]
+ }
+}

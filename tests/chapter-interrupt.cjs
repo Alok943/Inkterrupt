@@ -44,7 +44,7 @@ const {installFakes}=require('./offline-lesson.cjs')
     await p.waitForTimeout(250)
     assert.deepEqual(await state(),stop)
     let last=stop
-    for(const lang of ['हिन्दी','Hinglish','English']){
+    for(const lang of ['Hinglish','English']){
       await button(lang).click()
       await p.waitForFunction(src=>clip.src!==src&&clip.duration&&!clip.seeking,last.src)
       last=await state()

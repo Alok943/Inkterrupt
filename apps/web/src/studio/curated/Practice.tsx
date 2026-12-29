@@ -1,3 +1,4 @@
+import {follow as keepInView} from '../follow'
 import {useCallback,useEffect,useRef,useState,type MutableRefObject} from 'react'
 import {LessonScene,type LessonSceneKind} from './scenes'
 import type {Language} from '../../session'
@@ -8,11 +9,11 @@ type Local=Record<Language,string>
 type Params=Record<string,number>
 type Lesson={
   session:string,id:string,scene:{kind:LessonSceneKind,params:Params},
-  steps:{id:string,target:string,speech:Local}[],
+  steps:{id:string,target:string,speech:Local,reason?:Local}[],
   check:{prompt:Local,unit:string,choices:{id:string,value:number[]}[]}
 }
 type Transfer={params:Params,prompt:Local}
-export type LessonRef={chapter:'polynomials',topic:number,lines:number,sequence?:number,target?:string,phase?:string,teaching:false}|{session:string,step:number,target:string,teaching:boolean}
+export type LessonRef={chapter:'course',topic:number,step:number,line:number,target:string,solved:boolean,teaching:false}|{chapter:'discovery',lesson:string,step:number,target:string,value?:number,solved:boolean,teaching:false}|{chapter:'polynomials',topic:number,lines:number,sequence?:number,target?:string,phase?:string,teaching:false}|{session:string,step:number,target:string,teaching:boolean}
 export type PracticeControl={done?:(ref:LessonRef,checkin:boolean)=>void,ref?:LessonRef,pause?:()=>void,dictate?:(spoken:string)=>void}
 type Cache={voice:string,tracks:Record<Language,{file:string,id:string,text:string}[]>}
 type Props={onSolved?:()=>void,voice:string,onPlaying:(value:boolean)=>void,voiceReady:boolean,code:string,lang:Language,control:MutableRefObject<PracticeControl>,live:boolean,interrupt:()=>void}
@@ -87,7 +88,7 @@ export function Practice({onSolved,voice,onPlaying,voiceReady,code,lang,control,
     if(!follow&&!playing)return
     const frame=requestAnimationFrame(()=>{
       if(!document.activeElement?.matches('input,textarea'))
-        controls.current?.scrollIntoView({block:'nearest'})
+        keepInView(controls.current)
     })
     return ()=>cancelAnimationFrame(frame)
   },[follow,playing])
@@ -173,6 +174,7 @@ export function Practice({onSolved,voice,onPlaying,voiceReady,code,lang,control,
       onPoint={t=>{pause();if(live)interrupt();point(t)}}/>
     {focus&&<small>Selected · {focus} · Ask the tutor about this part.</small>}
     {!ready?<><p>{current.speech[lang]}</p>
+      {current.reason&&<section className="chapter-why"><h3>{{en:'Why this works',hi:'ऐसा क्यों होता है',hinglish:'ऐसा क्यों होता है'}[lang]}</h3><p>{current.reason[lang]}</p></section>}
       {src&&<audio key={src+step} ref={audio} preload="auto" src={src}
         onEnded={()=>next(true)} onError={()=>{read(true);play(false)}}/>}
       {follow&&<div className="lesson-checkin" role="status">
@@ -182,7 +184,7 @@ export function Practice({onSolved,voice,onPlaying,voiceReady,code,lang,control,
             {{en:'Ask a follow-up',hi:'सवाल पूछें',hinglish:'एक और सवाल'}[lang]}</button>
         </>}
       </div>}
-      <div className="g-buttons" ref={controls}>
+      <div className="g-buttons g-actions" ref={controls}>
         {!readable&&<button className="g-primary" onClick={()=>{
           if(playing)pause()
           else {if(live)interrupt();resume()}

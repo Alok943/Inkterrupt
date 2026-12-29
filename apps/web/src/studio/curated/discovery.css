@@ -1,0 +1,152 @@
+/* The lesson fills exactly the board it is given: tabs, a stage that adapts, and its controls. */
+.studio.live-page.lesson-live .live-paper { border:1px solid var(--line); border-radius:8px; background:#fffdf5; box-shadow:0 6px 0 #e7dfca }
+.studio.live-page.lesson-live .live-tools { display:flex; background:#192f52 }
+.studio.live-page.lesson-live .live-tools .live-label { color:#ffd27e; letter-spacing:.105em }
+.studio.live-page.lesson-live .live-tools a { color:#fffdf5; font-size:14px; font-weight:600; text-decoration:none; margin-left:auto }
+.studio.live-page.lesson-live .live-tools a:hover { text-decoration:underline }
+
+.discovery { display:flex; flex-direction:column; height:100%; min-height:0; color:#19283e; background:radial-gradient(#e9dfca .7px,transparent .8px) 0 0/18px 18px,#fffdf5; overflow-wrap:anywhere }
+.discovery.dl-loading { display:block; padding:24px 6% }
+.discovery :is(button,input) { font:600 14px "Segoe UI",system-ui,sans-serif; min-height:40px; border:1px solid #cabb9d; border-radius:10px; background:#fff; color:#19283e; padding:6px 12px }
+.discovery button { cursor:pointer; gap:4px; justify-content:center }
+.discovery[data-mode=idle] .dl-actions .dl-start { flex:1 1 180px; max-width:320px; min-height:46px; font-size:17px }
+.discovery button:hover:enabled { border-color:#192f52 }
+.discovery button:disabled { cursor:default; opacity:.65 }
+.discovery button[aria-pressed=true] { background:#192f52; border-color:#192f52; color:#fffdf5; opacity:1 }
+.discovery :focus-visible { outline:3px solid #4673ee; outline-offset:1px }
+.discovery p { margin:0 }
+
+.dl-tabs { flex:none; display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding:6px 4% 0 }
+.discovery .dl-tabs button { display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:1px; min-width:0; min-height:40px; border-width:0 0 3px; border-color:#e7dfca; border-radius:0; background:transparent; text-align:left; font-size:13px; line-height:1.25; padding:2px 2px 5px }
+.dl-tabs small { font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#a5351c }
+.dl-tabs span { max-width:100%; line-height:1.2 }
+.discovery .dl-tabs button[aria-current] { border-color:#d79e37 }
+
+.dl-stage { flex:1 1 0; min-height:0; overflow-y:auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:8px; padding:6px 4% 8px }
+.dl-stage>* { flex:none }
+.dl-head { flex:none; display:flex; align-items:center; gap:8px; padding:6px 4% 0 }
+.discovery h2 { flex:1; min-width:0; font:bold clamp(18px,2.2vw,28px)/1.2 Georgia,serif; letter-spacing:-.03em; margin:0 }
+.discovery .dl-head button { flex:none; min-height:36px; min-width:36px; padding:4px 12px }
+.dl-count { font-size:12px; color:#6a6f7a; white-space:nowrap }
+.discovery .dl-question { color:#4d5665; font-size:14px; line-height:1.4 }
+
+.dl-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; list-style:none; margin:0; padding:0 }
+.dl-cards li { position:relative; display:flex }
+.dl-cards li+li::before { content:'→'; position:absolute; left:-14px; top:calc(50% - 10px); color:#192f52; font-size:13px }
+.discovery .dl-cards button { flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:baseline; justify-content:center; column-gap:7px; padding:4px 6px; border-color:#d79e37; border-top-width:3px; background:linear-gradient(#fffdf5,#fff1cc); line-height:1.25 }
+.dl-cards small { font-size:11px; font-weight:600; color:#4d5665 }
+.dl-cards b { font-size:14px }
+.discovery .dl-cards button[aria-pressed=true] { background:#192f52; border-color:#ffd27e }
+.dl-cards button[aria-pressed=true] small { color:#e4e9f3 }
+
+.discovery .dl-prompt { font:600 15px/1.4 "Segoe UI",system-ui,sans-serif; padding:7px 12px; background:#f6f1e4; border:1px solid #d2cbbb; border-radius:10px }
+/* The graph takes whatever height is left, down to a size that stays readable. */
+.dl-stage>.dl-graph { flex:1 1 150px; min-height:150px; display:flex; flex-direction:column; position:relative; border:1px solid #d2cbbb; border-radius:10px; overflow:hidden; background:#fffefa }
+.discovery .dl-rule { position:absolute; z-index:1; top:4px; right:4px; min-height:30px; padding:2px 10px; font:italic 600 15px Georgia,serif }
+.dg { position:relative; flex:1 1 0; width:100%; min-height:0 }
+.dg svg { position:absolute; inset:0 auto auto 0; display:block; touch-action:manipulation }
+.dg-grid { stroke:#ece5d3; fill:none }
+.dg-tick { font:12px system-ui; fill:#5d6472 }
+.dg-name { font:italic 700 14px Georgia,serif; fill:#192f52 }
+.dg-axis { stroke:#5d6472; stroke-width:1.6; fill:none }
+.dg-ground { stroke:#08685e; stroke-width:2.5 }
+.dg-curve { stroke:#192f52; stroke-width:3; fill:none; stroke-linejoin:round }
+.dg-fold { stroke:#a5351c; stroke-width:2.5; stroke-dasharray:6 5; fill:none }
+.dg-drop { stroke:#a5351c; stroke-width:1.5; stroke-dasharray:3 4; fill:none }
+.dg-point { fill:#d79e37; stroke:#192f52; stroke-width:2 }
+.dg-dot { fill:#a5351c; stroke:#fff; stroke-width:2 }
+.dg-label { font:700 13px system-ui; fill:#19283e; paint-order:stroke; stroke:#fffefa; stroke-width:4px; cursor:pointer }
+.dg-hit { stroke:transparent; stroke-width:22; fill:none; pointer-events:stroke }
+circle.dg-hit { fill:transparent; stroke:none; pointer-events:all }
+.discovery .dg-target { cursor:pointer; outline:none }
+.dg-target:focus-visible :is(.dg-axis,.dg-curve,.dg-fold,.dg-point,.dg-dot) { stroke:#4673ee; stroke-width:5 }
+.dg-target[data-active=true] :is(.dg-axis,.dg-curve,.dg-fold) { stroke:#e0761f; stroke-width:5 }
+.dg-target[data-active=true] :is(.dg-point,.dg-dot) { fill:#192f52; stroke:#ffd27e; stroke-width:4 }
+.dl-work { flex:none; text-align:center; font:600 16px/1.35 Cambria,Georgia,serif; padding:4px 8px; background:#e5ebf6; white-space:pre-wrap }
+
+.dl-demo { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px }
+.dl-demo progress { flex:1; min-width:80px; height:5px; accent-color:#d79e37 }
+.discovery .dl-say { flex:0 0 100%; font:15px/1.4 Georgia,serif }
+.dl-slider { display:flex; align-items:center; gap:10px; font-size:13px; font-weight:600 }
+.dl-slider>span { white-space:nowrap }
+.dl-slider output { display:inline-block; min-width:36px; font:700 17px Cambria,Georgia,serif }
+.discovery .dl-slider input { flex:1; min-width:0; min-height:34px; padding:0; border:0; background:transparent; accent-color:#192f52; cursor:grab }
+.dl-choices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px }
+.dl-choices:has(button:nth-child(2):last-child) { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.dl-choices.dl-long { grid-template-columns:1fr }
+.discovery .dl-long button { min-height:36px; text-align:left }
+.discovery .dl-choices button { line-height:1.3 }
+.dl-answer { display:flex; flex-wrap:wrap; gap:6px }
+.discovery .dl-answer input { flex:1; min-width:120px; font-weight:400; font-size:16px }
+.discovery .dl-main,.discovery .dl-start { background:#192f52; border-color:#192f52; color:#fffdf5 }
+.discovery .dl-mark { border-color:#d79e37; background:#fff1cc }
+
+.dl-feedback:empty { display:none }
+.dl-feedback p { font:15px/1.4 Georgia,serif; padding:7px 12px; border-left:4px solid; border-radius:4px }
+.dl-feedback p+p { margin-top:6px }
+.dl-feedback b { font:800 11px system-ui; text-transform:uppercase; letter-spacing:.07em; margin-right:6px }
+.dl-hint { background:#fff1cc; border-color:#d79e37 }
+.dl-right { background:#e5f2eb; border-color:#08685e }
+.dl-retry { background:#fbe9e0; border-color:#a5351c }
+.dl-history { font-size:13px; color:#4d5665 }
+.dl-history p { padding:4px 0 }
+.discovery .dl-selected { font-size:13px; color:#4d5665 }
+.dl-summary { list-style:none; margin:0; padding:0 }
+.dl-summary li { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid #d2cbbb; font-size:14px }
+
+.dl-bar { flex:none; border-top:1px solid #d2cbbb; background:#f8f3e6; padding:4px 4% 8px }
+.discovery .dl-state { font-size:12px; color:#4d5665; line-height:1.4; margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.dl-actions { display:flex; align-items:center; flex-wrap:wrap; gap:6px }
+.discovery .dl-start { font-size:15px; font-weight:750; padding-inline:18px; min-width:128px }
+.discovery[data-mode=idle] .dl-start { background:#a5351c; border-color:#a5351c; box-shadow:0 2px 0 #6f2413 }
+.discovery .dl-head .dl-back { font-size:20px; line-height:1; padding:2px 8px }
+.discovery .dl-ask { margin-left:auto }
+
+/* Set by measuring the board: fold the least needed things first until the step fits. */
+.dl-stage:is([data-fit="1"],[data-fit="2"],[data-fit="3"],[data-fit="4"]) :is(.dl-question,.dl-selected) { display:none }
+.dl-stage:is([data-fit="2"],[data-fit="3"],[data-fit="4"]) .dl-cards { display:none }
+.dl-stage:is([data-fit="3"],[data-fit="4"]) .dl-history { display:none }
+.dl-stage[data-fit="2"]>.dl-graph { flex-basis:128px; min-height:128px }
+.dl-stage[data-fit="3"]>.dl-graph { flex-basis:112px; min-height:112px }
+.dl-stage:is([data-fit="3"],[data-fit="4"])[data-feedback] .dl-prompt { display:none }
+/* The last level, for the shortest screens with long answers. */
+.dl-stage[data-fit="4"] { gap:4px }
+.dl-stage[data-fit="4"]>.dl-graph { flex-basis:90px; min-height:90px }
+.dl-stage[data-fit="4"] :is(.dl-choices,.dl-answer) { gap:4px }
+.discovery .dl-stage[data-fit="4"] :is(.dl-choices,.dl-answer) button { min-height:32px; padding-block:2px; font-size:13px }
+.dl-stage[data-fit="4"] .dl-feedback p { font-size:13px; line-height:1.3; padding:4px 8px }
+.discovery .dl-stage[data-fit="4"] .dl-slider input { min-height:28px }
+/* While a live reply is on the board, keep the step, its picture and the controls. */
+.discovery[data-replying] :is(.dl-tabs,.dl-question,.dl-cards,.dl-prompt,.dl-history,.dl-selected) { display:none }
+.discovery[data-replying] .dl-stage>.dl-graph { flex-basis:120px; min-height:120px }
+
+@media(max-width:850px){
+  .dl-stage { gap:6px; padding:5px 3% 6px }
+  .dl-tabs { padding:4px 3% 0; gap:4px }
+  .dl-head { padding:4px 3% 0 }
+  .dl-bar { padding:3px 3% 6px }
+  .discovery .dl-ask { display:none }
+  .discovery .dl-actions button { padding:6px 10px }
+  .discovery .dl-start { min-width:0; padding-inline:13px }
+  .discovery[data-replying] :is(.dl-choices,.dl-answer,.dl-feedback,.dl-help) { display:none }
+}
+@media(max-width:520px){
+  .discovery .dl-tabs button { font-size:12px }
+  .dl-cards { gap:12px }
+  .dl-cards li+li::before { left:-11px; font-size:11px }
+  .discovery .dl-cards button { min-height:40px; padding:3px 4px }
+  .dl-cards small { font-size:10px }
+  .dl-cards b { font-size:12px }
+  .discovery h2 { font-size:17px }
+  .discovery .dl-prompt { font-size:14px; padding:5px 9px }
+  .discovery .dl-question { font-size:13px }
+  .dl-feedback p { font-size:14px; padding:5px 9px }
+  .dl-work { font-size:14px }
+  .dl-wide { display:none }
+  .discovery .dl-actions { gap:5px }
+  .discovery .dl-actions button { font-size:13px; padding:6px 9px }
+}
+@media(max-width:850px) and (max-height:780px){
+  .discovery[data-replying] .dl-stage>.dl-graph { flex-basis:96px; min-height:96px }
+  .discovery[data-replying] .dl-slider input { min-height:30px }
+}

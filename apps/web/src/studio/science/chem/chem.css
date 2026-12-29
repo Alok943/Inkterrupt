@@ -1,0 +1,17 @@
+/* Chemistry drawings. The board, labels and pause rule come from reflection.css and lesson.css. */
+.rx-board text.cx-atom{font:700 9px system-ui,sans-serif;stroke:none;fill:#19283e}
+.rx-board text.cx-atom[data-dark]{fill:#fff}
+.cx-rise{animation:cx-rise 2.4s linear infinite}
+.cx-fume{transform-box:fill-box;transform-origin:center;animation:cx-fume 3s ease-out infinite}
+.cx-flicker{transform-box:fill-box;transform-origin:50% 100%;animation:cx-flicker .7s ease-in-out infinite alternate}
+@keyframes cx-rise{0%{opacity:0}12%{opacity:1}85%{opacity:1}100%{transform:translateY(var(--rise));opacity:0}}
+@keyframes cx-fume{0%{transform:translateY(0) scale(.5);opacity:.2}30%{opacity:1}100%{transform:translateY(-52px) scale(1.7);opacity:0}}
+@keyframes cx-flicker{to{transform:scale(.93,1.06)}}
+@media(prefers-reduced-motion:reduce){.cx-rise,.cx-fume,.cx-flicker{animation:none}.cx-rise{transform:translateY(calc(var(--rise)/2))}}
+/* Serif subscripts look like full-size digits, which would turn H₂O into H2O. */
+.cx{display:contents}
+.cx .rx-board .sx-big,.cx .rx-prompt{font-family:"Segoe UI",Roboto,"Noto Sans",system-ui,sans-serif}
+/* Particles that stay inside their jar. */
+.cx-drift{animation:cx-drift 7s ease-in-out infinite}
+@keyframes cx-drift{25%{transform:translate(5px,-3px)}50%{transform:translate(-2px,3px)}75%{transform:translate(-5px,-2px)}}
+@media(prefers-reduced-motion:reduce){.cx-drift{animation:none}}

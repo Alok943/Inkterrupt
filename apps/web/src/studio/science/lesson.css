@@ -1,0 +1,64 @@
+/* Additions for the longer science lessons. The board itself is styled in reflection.css. */
+.rx-page .sx-outline{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;list-style:none;margin:2px 0;padding:0;max-width:560px}
+.sx-outline li{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:3px 11px;font-size:13px}
+.sx-segment>span{font-size:14px;font-weight:700}
+.sx-segment button{min-height:38px;padding:3px 11px;font-size:14px}
+.sx-readout{margin:0;font-weight:700;font-size:15px;color:#14603a;text-wrap:balance}
+
+.rx-board .sx-small{font-size:calc(12px*var(--k));font-weight:600}
+.rx-board .sx-mid{font-size:calc(17px*var(--k))}
+.rx-board .sx-big{font:700 calc(22px*(var(--k)*.8 + .2)) Georgia,serif}
+.rx-board text.sx-red{fill:var(--in)}
+.rx-board text.sx-green{fill:var(--out)}
+.rx-board text.sx-violet{fill:#53428a}
+.sx-line{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sx-thin{fill:none;stroke:#8b93a3;stroke-width:1.4}
+.sx-dash{fill:none;stroke:#8b93a3;stroke-width:1.6;stroke-dasharray:5 5}
+.sx-mirror{fill:none;stroke:#3f5f8a;stroke-width:5;stroke-linecap:round}
+.sx-hatch{stroke:#8a97ad;stroke-width:1.5}
+.sx-object{stroke:var(--navy);stroke-width:4;fill:var(--navy)}
+.sx-image{stroke:#6d5aa8;stroke-width:4;fill:#6d5aa8}
+.sx-image[data-virtual] line{stroke-dasharray:6 4}
+.sx-dot{fill:var(--gold);stroke:var(--ink);stroke-width:1.5}
+.sx-box{fill:#eef1f7;stroke:#c6cfdf;stroke-width:1.5}
+.sx-gold{fill:#fdf1d3;stroke:var(--gold);stroke-width:2}
+.sx-fill-in{fill:var(--in)}
+.sx-fill-out{fill:var(--out)}
+.sx-fill-navy{fill:var(--navy)}
+
+/* Circuits */
+.sx-wire{fill:none;stroke:#4a5262;stroke-width:2.5;stroke-linejoin:round}
+.sx-part{fill:var(--card);stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+.sx-flow{fill:none;stroke:#e0921a;stroke-width:5;stroke-linecap:round;stroke-dasharray:.1 16;animation:sx-flow 1s linear infinite;pointer-events:none}
+.rx-board svg[data-paused] *{animation-play-state:paused}
+.sx-flow[data-tone=electron]{stroke:#2f5d9b}
+.sx-flow[data-tone=spent]{stroke:#9aa7ba}
+.sx-glow{fill:#ffd45c;opacity:.75}
+.sx-electron{fill:#2f5d9b}
+.sx-atom{fill:#d9cfb6;stroke:#a89c7c}
+.sx-jiggle{animation:sx-jiggle .5s ease-in-out infinite alternate}
+.sx-hot{fill:#ef7a3a}
+@keyframes sx-flow{to{stroke-dashoffset:-32.2}}
+@keyframes sx-jiggle{to{transform:translate(2px,-2px)}}
+
+/* Illustrations and build-up pieces */
+.sx-pic :is(path,rect,circle,ellipse){stroke-width:calc(1.8px*(var(--k)*.5 + .5));stroke-linejoin:round;stroke-linecap:round}
+.sx-pic :is(path,rect,circle,ellipse):not([stroke]){stroke:var(--ink)}
+.sx-pic path:not([fill]){fill:none}
+.sx-solid{fill:var(--ink)}
+.sx-spin{transform-box:fill-box;transform-origin:center;animation:sx-spin 1s linear infinite}
+@keyframes sx-spin{to{transform:rotate(360deg)}}
+.rx-board text.sx-flat{stroke:none}
+.sx-leads path{fill:none;stroke:#8b93a3;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sx-strike{stroke:var(--ink);stroke-width:2.5;stroke-linecap:round}
+.sx-water{fill:#a9c6e4;stroke:none}
+.sx-glass{fill:none;stroke:#3f5f8a;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.sx-copper{fill:#e3a878;stroke:#a5642f;stroke-width:1.6}
+.rx-board text.sx-gold-text{fill:#7a5410}
+
+/* Free electrons drift about at random: two different loops keep neighbours out of step. */
+.sx-wander{animation:sx-wander 5s ease-in-out infinite}
+.sx-wander-b{animation-name:sx-wander-b;animation-duration:6.4s}
+@keyframes sx-wander{25%{transform:translate(18px,-12px)}50%{transform:translate(6px,14px)}75%{transform:translate(-14px,2px)}}
+@keyframes sx-wander-b{25%{transform:translate(-14px,12px)}50%{transform:translate(12px,8px)}75%{transform:translate(8px,-14px)}}
+@media(prefers-reduced-motion:reduce){.sx-flow,.sx-jiggle,.sx-spin,.sx-wander{animation:none}}

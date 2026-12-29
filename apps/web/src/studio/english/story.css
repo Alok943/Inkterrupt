@@ -1,0 +1,11 @@
+/* Moving parts of the story pictures. Pause is handled by the board's own rule. */
+.en-rain{animation:en-fall .7s linear infinite}
+.en-hail{animation:en-fall .55s linear infinite}
+.en-sway{transform-box:fill-box;transform-origin:50% 100%;animation:en-sway 2.6s ease-in-out infinite alternate}
+.en-turn{transform-box:fill-box;transform-origin:center;animation:en-turn 5s linear infinite}
+.en-shake{transform-box:fill-box;transform-origin:50% 100%;animation:en-shake .28s ease-in-out infinite alternate}
+@keyframes en-fall{from{transform:translate(8px,-44px)}to{transform:translate(0,0)}}
+@keyframes en-sway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+@keyframes en-turn{to{transform:rotate(360deg)}}
+@keyframes en-shake{to{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.en-rain,.en-hail,.en-sway,.en-turn,.en-shake{animation:none}}

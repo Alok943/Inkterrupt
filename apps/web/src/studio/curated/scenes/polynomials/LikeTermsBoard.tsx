@@ -154,7 +154,7 @@ export function LikeTermsBoard({
         id: 'cancelStroke',
         point: lerpPoint(
           {x: pA.x - pA.w / 2 + 4, y: row0Y + 14},
-          {x: pA.x + pA.w / 2 - 4, y: row0Y - 16},
+          {x: pA.x + pA.w / 2 - 4, y: cancelsToZero?row0Y - 16:row0Y + 14},
           cancelFirst,
         ),
       }
@@ -163,7 +163,7 @@ export function LikeTermsBoard({
         id: 'cancelStroke',
         point: lerpPoint(
           {x: pB.x - pB.w / 2 + 4, y: row0Y + 14},
-          {x: pB.x + pB.w / 2 - 4, y: row0Y - 16},
+          {x: pB.x + pB.w / 2 - 4, y: cancelsToZero?row0Y - 16:row0Y + 14},
           cancelSecond,
         ),
       }
@@ -184,10 +184,10 @@ export function LikeTermsBoard({
       reveal={reveal}
       paused={paused}
       width={BOARD_W}
-      height={BOARD_H}
+      height={stage===0?144:stage===1?224:BOARD_H}
     >
       {/* Header badge */}
-      <text x={24} y={32} className="cs-board-kicker">STEP 1 · COMBINE LIKE TERMS</text>
+      <text x={24} y={32} className="cs-board-kicker">{stage===0?'SPOT THE MATCHING POWERS':'COMBINE LIKE TERMS'}</text>
       <line x1={24} y1={42} x2={456} y2={42} className="cs-board-rule"/>
 
       {/* Row 0: Original expression (always retained) */}
@@ -272,13 +272,13 @@ export function LikeTermsBoard({
             ariaLabel={cancelsToZero ? 'Cancellation strokes eliminating opposite terms' : 'Cancellation strokes combining like terms'}
             active={target === 'cancelStroke'}
             onPoint={onPoint}
-            hitRect={{x: Math.min(pA.x, pB.x) - pA.w / 2, y: row0Y - 20, width: Math.abs(pB.x - pA.x) + pB.w, height: 42}}
+            hitRect={{x: 84, y: row1Y - 22, width: 312, height: 40}}
           >
             <CancellationStroke
               x1={pA.x - pA.w / 2 + 4}
               y1={row0Y + 14}
               x2={pA.x + pA.w / 2 - 4}
-              y2={row0Y - 16}
+              y2={cancelsToZero?row0Y - 16:row0Y + 14}
               progress={cancelFirst}
               tone={cancelsToZero ? 'accent' : 'gold'}
             />
@@ -286,7 +286,7 @@ export function LikeTermsBoard({
               x1={pB.x - pB.w / 2 + 4}
               y1={row0Y + 14}
               x2={pB.x + pB.w / 2 - 4}
-              y2={row0Y - 16}
+              y2={cancelsToZero?row0Y - 16:row0Y + 14}
               progress={cancelSecond}
               tone={cancelsToZero ? 'accent' : 'gold'}
             />

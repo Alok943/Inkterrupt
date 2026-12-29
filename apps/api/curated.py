@@ -97,7 +97,7 @@ async def start(code: str, response: Response):
     response.headers["Cache-Control"] = "no-store"
     check = lesson["check"]
     return {"session": token, "id": code, "scene": {k: lesson["scene"][k] for k in ("kind", "params")},
-            "steps": [{k: step[k] for k in ("id", "target", "speech")} for step in lesson["steps"]],
+            "steps": [{k: step[k] for k in ("id", "target", "speech", "reason") if k in step} for step in lesson["steps"]],
             "check": {"prompt": check["prompt"], "unit": check["unit"],
                       "choices": [{"id": c["id"], "value": c["value"]} for c in check["choices"]]}}
 
@@ -147,6 +147,12 @@ def lesson_context(ref, language):
     if ref.get("chapter") == "polynomials":
         from .polynomials import context
         return context(ref, language)
+    if ref.get("chapter") == "course":
+        from .course import context as course_context
+        return course_context(ref)
+    if ref.get("chapter") == "discovery":
+        from .discovery import context as discovery_context
+        return discovery_context(ref)
     state = current(ref.get("session"))
     lesson = state.lesson
     target, step = ref.get("target"), ref.get("step")
@@ -160,4 +166,6 @@ def lesson_context(ref, language):
             "kind": lesson["scene"]["kind"], "params": params, "selected": target,
             "visible": lesson["steps"][step]["speech"][language] if stage == "check"
             else lesson["transfer"]["prompt"][language], "attempts": state.attempts}
+    if info["teaching"] and "reason" in lesson["steps"][step]:
+        info["reason"] = lesson["steps"][step]["reason"][language]
     return json.dumps(info, ensure_ascii=False)

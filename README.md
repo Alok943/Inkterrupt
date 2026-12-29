@@ -1,5 +1,11 @@
 # Inkterrupt
 
+## Hackathon showcase
+
+Open [Featured lessons](https://inkterrupt-board-239831044724.asia-south1.run.app/?page=showcase). Start a lesson to hear the Hinglish explanation, pause to inspect the board, and change an input or answer a question. The three featured lessons cover Ohm’s law, balancing equations and the opening of *A Letter to God*.
+
+The recorded explanations use Sarvam Bulbul v4 Pro (Mohit). The lesson board follows the playback position. Adaptive feedback is text. No live language model generates those recorded lessons at playback time. The separate live tutor defaults to Sarvam 105B Conversations and requires server credentials. The local review server can simulate tutor replies and should not be presented as a live model test.
+
 **Point to the part you don’t understand. Interrupt the tutor. Ask “Yeh kaise hua?”** Inkterrupt lets learners ask questions in Hinglish while they work on a shared board. In the Class 9 motion lesson, draw a cyclist’s journey and ask why the line stays flat when she stops.
 
 [Watch the 38-second demo](docs/inkterrupt-demo.mp4) · [Try the board](#try-the-board-without-a-key) · [Setup and live voice](#local-voice-lab) · [Voice measurements](docs/guided-benchmark.md)

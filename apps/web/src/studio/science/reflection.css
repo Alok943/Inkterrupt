@@ -1,0 +1,132 @@
+/* Scoped to .rx-page. Cream paper, navy ink, one gold highlight: the lesson board look. */
+.rx-page{--paper:#f7f2e5;--card:#fffdf6;--ink:#19283e;--navy:#192f52;--gold:#d79e37;--line:#d8ceb7;--soft:#565e6c;--in:#a5351c;--out:#146c61;
+  display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+.rx-page *{box-sizing:border-box}
+.rx-page button,.rx-page input{font:inherit;color:inherit}
+.rx-page button{cursor:pointer;border:1px solid #cabb9d;border-radius:12px;background:var(--card);padding:6px 14px;min-height:44px;font-weight:700}
+.rx-page button:disabled{opacity:.45;cursor:default}
+.rx-page :is(button,input):focus-visible{outline:2px solid #2d6cdf;outline-offset:2px}
+.rx-page button.rx-solid{background:var(--navy);border-color:var(--navy);color:#fff}
+
+.rx-bar{flex:none;display:grid;grid-template-columns:minmax(64px,auto) minmax(0,1fr) minmax(64px,auto);align-items:center;gap:8px;background:var(--navy);color:#fff;padding:4px max(10px,calc((100% - 800px)/2))}
+.rx-bar strong{text-align:center;font-size:15px;line-height:1.2;color:#ffd978;text-wrap:balance}
+.rx-bar span{text-align:right;font-size:13px}
+.rx-page .rx-back{justify-self:start;background:transparent;border-color:#ffffff55;color:#fff;min-height:40px;padding:4px 12px}
+
+.rx-cover{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;width:100%;max-width:800px;margin-inline:auto;padding:20px;background:var(--card)}
+.rx-cover h1{margin:0;font:700 clamp(28px,7vw,44px)/1.12 Georgia,serif;letter-spacing:0;text-wrap:balance}
+.rx-cover p{margin:0;max-width:40ch;color:var(--soft);text-wrap:balance}
+.rx-cover .rx-eyebrow{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#8c3a1c}
+.rx-page .rx-go{margin-top:8px;width:min(320px,100%);min-height:56px;font-size:19px;border-radius:999px;background:var(--in);border-color:var(--in);color:#fff}
+.rx-cover small{color:var(--soft)}
+.rx-cover ul{list-style:none;padding:0;margin:6px 0;width:min(520px,100%);text-align:left}
+.rx-cover li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:7px 0;font-size:14px}
+.rx-cover li b{white-space:nowrap}
+
+.rx-main{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:800px;margin-inline:auto;background:var(--card);border-inline:1px solid var(--line)}
+.rx-heading{flex:none;padding:6px 14px 0;font-size:13px}
+.rx-heading p{margin:0 0 4px}
+.rx-heading b{color:#8c3a1c;text-transform:uppercase;letter-spacing:.05em;font-size:12px;margin-right:6px}
+.rx-heading ol{display:flex;gap:3px;list-style:none;margin:0;padding:0}
+.rx-heading li{flex:1;height:4px;border-radius:2px;background:#e6dcc4}
+.rx-heading li[data-done]{background:var(--navy)}
+.rx-heading li[data-now]{background:var(--gold)}
+
+.rx-board{flex:1 1 0;min-height:150px;position:relative;container-type:size}
+/* The drawing scales with the board, so labels and rays are thinned as it grows. --k is 1 on a phone. */
+.rx-board svg{--k:1}
+@container (min-width:480px) and (min-height:310px){.rx-board svg{--k:.86}}
+@container (min-width:560px) and (min-height:365px){.rx-board svg{--k:.76}}
+@container (min-width:650px) and (min-height:425px){.rx-board svg{--k:.68}}
+.rx-board svg{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);overflow:hidden;user-select:none;-webkit-user-select:none}
+.rx-board svg[data-drag]{touch-action:none;cursor:grab}
+.rx-board text{font:700 calc(14px*var(--k)) system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:calc(4px*var(--k));stroke-linejoin:round}
+.rx-board text.rx-soft{fill:var(--soft);font-weight:600;font-size:calc(13px*var(--k))}
+.rx-board text.rx-big{font:700 calc(34px*var(--k)) Georgia,serif;fill:var(--in)}
+.rx-board text.rx-in-text{fill:var(--in)}
+.rx-board text.rx-out-text{fill:var(--out)}
+.rx-board text.rx-choice{font-size:calc(18px*var(--k));fill:var(--soft)}
+.rx-board text.rx-choice[data-picked]{fill:var(--in);font-size:calc(22px*var(--k))}
+.rx-ray line{stroke-width:calc(3.5px*var(--k));stroke-linecap:round}
+.rx-ray path,.rx-ray circle{stroke:none}
+.rx-ray.rx-in line{stroke:var(--in)}
+.rx-ray.rx-in :is(path,circle),.rx-head.rx-in{fill:var(--in)}
+.rx-ray.rx-out line{stroke:var(--out)}
+.rx-ray.rx-out :is(path,circle),.rx-head.rx-out{fill:var(--out)}
+.rx-ray.rx-faint line{stroke:#8b93a3;stroke-width:calc(2.5px*var(--k))}
+.rx-head.rx-faint{fill:#8b93a3}
+.rx-ray.rx-back path{fill:#6d5aa8}
+.rx-ray.rx-back line{stroke:#6d5aa8;stroke-width:2}
+.rx-arc path{fill:none;stroke-width:2.5}
+.rx-arc.rx-in path{stroke:var(--in)}
+.rx-board .rx-arc.rx-in text{fill:var(--in)}
+.rx-arc.rx-out path{stroke:var(--out)}
+.rx-board .rx-arc.rx-out text{fill:var(--out)}
+.rx-arc.rx-faint path{stroke:var(--gold)}
+.rx-board .rx-arc.rx-faint text{fill:#7a5410}
+.rx-mirror>line:not(.rx-hatch){stroke:#3f5f8a;stroke-width:5}
+.rx-mirror .rx-hatch{stroke:#8a97ad;stroke-width:1.5}
+.rx-board .rx-mirror text{fill:var(--soft);font-weight:600;font-size:calc(13px*var(--k))}
+.rx-normal line{stroke:var(--ink);stroke-width:2;stroke-dasharray:7 6}
+.rx-normal path{fill:none;stroke:var(--ink);stroke-width:1.3}
+.rx-torch{fill:var(--navy)}
+.rx-wall{fill:#c9bd9f}
+.rx-star{fill:#efe3c2;stroke:var(--gold);stroke-width:2;stroke-linejoin:round}
+.rx-star[data-lit]{fill:#ffc93c;stroke:#a86e05}
+.rx-star[data-faint]{fill:none;stroke:#6d5aa8;stroke-dasharray:4 3}
+.rx-point{fill:var(--gold);stroke:var(--ink);stroke-width:2}
+.rx-plane{fill:#d79e3718;stroke:var(--gold);stroke-width:2;stroke-dasharray:5 5;pointer-events:none}
+.rx-handle{fill:#d79e3755;stroke:var(--gold);stroke-width:2}
+.rx-object line{stroke:var(--navy);stroke-width:5}
+.rx-object path{fill:var(--navy)}
+.rx-image line{stroke:#6d5aa8;stroke-width:4}
+.rx-image path{fill:#6d5aa8}
+.rx-board .rx-image text{fill:#53428a}
+.rx-eye circle{fill:var(--ink)}
+.rx-eye .rx-ball{fill:var(--card);stroke:var(--ink);stroke-width:2}
+.rx-measure path{stroke:var(--gold);stroke-width:2;fill:none}
+.rx-glass{stroke:#3f5f8a;stroke-width:4}
+
+.rx-panel{flex:none;padding:6px 16px 8px;border-top:1px solid var(--line);text-align:center}
+.rx-caption{margin:0 auto;max-width:64ch;font-size:clamp(15px,2.2vh,17px);line-height:1.5;text-wrap:pretty}
+.rx-panel progress{display:block;width:100%;height:3px;margin-top:6px;border:0;appearance:none;background:#e6dcc4}
+.rx-panel progress::-webkit-progress-bar{background:#e6dcc4}
+.rx-panel progress::-webkit-progress-value{background:var(--gold)}
+.rx-task{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:6px}
+.rx-prompt{margin:0;font:700 clamp(16px,2.4vh,18px)/1.3 Georgia,serif;text-wrap:balance}
+.rx-options,.rx-row,.rx-help{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+.rx-options button{min-width:64px}
+.rx-options button[aria-pressed=true]{background:#fdf1d3;border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.rx-number{display:flex;align-items:center;justify-content:center;gap:8px}
+.rx-number input{width:110px;min-height:44px;border:1px solid #b9ab8d;border-radius:12px;background:#fff;text-align:center;font-size:18px}
+.rx-slider{display:flex;align-items:center;gap:10px;width:min(520px,100%);font-size:14px;font-weight:700}
+.rx-slider span{white-space:nowrap}
+.rx-slider input{flex:1;min-width:0;height:32px;accent-color:var(--navy)}
+.rx-slider output{min-width:52px;text-align:right}
+.rx-row table{border-collapse:collapse;font-size:14px}
+.rx-row :is(th,td){border:1px solid var(--line);padding:1px 9px;min-width:44px;text-align:center}
+.rx-row th{font-style:italic;color:#8c3a1c}
+.rx-readings{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0;font-size:13px}
+.rx-readings span{background:#eef1f7;border-radius:8px;padding:2px 8px}
+.rx-feedback{margin:0;font-size:14px;line-height:1.4;color:#8f2410;max-width:60ch;text-wrap:pretty}
+.rx-feedback[data-ok]{color:#14603a;font-weight:600}
+.rx-help button{min-height:36px;padding:3px 14px;font-size:14px}
+
+.rx-foot{flex:none;display:flex;justify-content:center;gap:8px;padding:6px 10px max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.rx-foot button{min-width:52px}
+.rx-foot .rx-solid{min-width:104px}
+
+/* One screen: the page never scrolls and the diagram takes what is left. */
+@media(min-height:520px){.rx-page{height:100vh;height:100dvh;min-height:0;overflow:hidden}}
+@media(max-height:760px){
+  .rx-caption{font-size:15px;line-height:1.4}
+  .rx-task{gap:4px;margin-top:4px}
+  .rx-options button,.rx-number input,.rx-page .rx-number button{min-height:40px}
+}
+@media(max-width:420px){
+  .rx-panel,.rx-heading{padding-inline:10px}
+  .rx-foot{gap:6px}
+  .rx-foot button{padding:6px 11px}
+  .rx-foot .rx-solid{min-width:88px}
+  .rx-row :is(th,td){padding:1px 6px;min-width:36px}
+}

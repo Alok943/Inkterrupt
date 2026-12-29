@@ -49,9 +49,10 @@ RUN groupadd --system app \
     && chown -R app:app /app /data
 
 COPY --chown=app:app apps/api ./apps/api
-# Private packs are optional in development checkouts.
-RUN --mount=type=bind,target=/build-context \
-    if [ -d /build-context/content/class10 ]; then mkdir -p ./content && cp -R /build-context/content/class10 ./content/class10; fi
+# Cloud Build's Docker builder need not support BuildKit bind mounts.
+# .dockerignore restricts this folder to approved chapter and pilot packs.
+COPY --chown=app:app content/class10 ./content/class10
+RUN python -c "from apps.api.sequence import load; from apps.api.curated import PILOTS,load_lesson; assert len(load()) == 11; [load_lesson(code) for code in PILOTS]"
 COPY --from=web-builder --chown=app:app /src/apps/web/dist ./apps/web/dist
 
 USER app

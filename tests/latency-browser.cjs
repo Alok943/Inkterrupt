@@ -96,7 +96,7 @@ const origin='http://127.0.0.1:'+port
      const btn=name=>p.getByRole('button',{name,exact:true})
      if(i){
        await p.waitForFunction(()=>document.querySelector('[aria-label="Chapter topic"]')?.disabled===false)
-       await btn(i%2?'हिन्दी':'Hinglish').click()
+       await btn(i%2?'Hinglish':'English').click()
      }
      await btn('Play narration').click()
      await p.waitForFunction(()=>window.clip&&!clip.paused&&clip.currentTime>.65)

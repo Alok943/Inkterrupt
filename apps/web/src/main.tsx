@@ -19,6 +19,11 @@ import {NightHome,SubjectBrowser} from './landing/NightSignal'
 import type {Guide} from './studio/guide'
 import {PointLesson} from './studio/PointLesson'
 import {Playground} from './studio/Playground'
+import {CoursePage} from './studio/course/CoursePage'
+import {Showcase} from './studio/Showcase'
+import {Science} from './studio/science/Science'
+import {English} from './studio/english/English'
+import {CourseContents} from './studio/course/CourseContents'
 
 function voiceName(id:string){
   return id.charAt(0).toUpperCase()+id.slice(1)
@@ -37,7 +42,7 @@ function Lab({open,chemistry=false,board=false,dynamic=false}:{open:boolean,chem
   const [speakingIndex,setSpeakingIndex]=useState<number|null>(null)
   const [lang,setLang]=useState<Language>(() => {
     const raw=params.get('lang')
-    return raw==='en'||raw==='hi'?raw:'hinglish'
+    return raw==='en'?'en':'hinglish'
   })
   const [input,setInput]=useState<InputState>('idle')
   const meter=useRef<HTMLDivElement>(null)
@@ -164,7 +169,10 @@ function Lab({open,chemistry=false,board=false,dynamic=false}:{open:boolean,chem
   }
   // These pages listen continuously, which the public tier does not allow.
   const handsFree=limitOf(access,true)
-  if(dynamic) return <Playground pilot={pilot} control={control} blocks={blocks} target={target} speakingIndex={speakingIndex}
+  // ?course=N opens a full topic lesson. It shares this session with the open board.
+  const course=Number(params.get('course'))
+  const Page=Number.isInteger(course)&&course>0?CoursePage:Playground
+  if(dynamic) return <Page number={course} pilot={pilot} control={control} blocks={blocks} target={target} speakingIndex={speakingIndex}
     lang={lang} setLang={next=>{setLang(next);session.current?.setLanguage(next)}} grade={level} guide={guide}
     point={id=>{if(session.current?.point(id))setTarget(id)}}
     askText={(text,more)=>{control.current.pause?.();if(!active&&text){start(text);return true}
@@ -314,9 +322,14 @@ const home=!lesson&&!topic&&!page&&!params.has('theme')
 if(topic==='playground')document.title='Voice playground · Inkterrupt'
 if(home)document.title='Inkterrupt · Interactive learning'
 if(page==='subjects'&&!lesson&&!topic)document.title='Explore subjects · Inkterrupt'
+if(page==='course'&&!lesson&&!topic)document.title='Class 10 Maths · Inkterrupt'
 createRoot(document.getElementById('root')!).render(
   topic==='playground'?<Lab open dynamic/>:
   topic==='board'?<Lab open board/>:
+  page==='showcase'?<Showcase/>:
+  !lesson&&!topic&&page==='science'?<Science/>:
+  !lesson&&!topic&&page==='english'?<English/>:
+  !lesson&&!topic&&page==='course'?<CourseContents/>:
   !lesson&&!topic&&page==='subjects'?<SubjectBrowser grade={params.get('class')==='11'?'11':'10'}/>:
   home?<NightHome/>:<Studio>
     {lesson==='mixtures'?<Lab open chemistry/>:
