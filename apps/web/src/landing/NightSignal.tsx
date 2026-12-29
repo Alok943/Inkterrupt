@@ -11,25 +11,6 @@ function Wordmark(){
   </span>
 }
 
-export function NightHome(){
-  return <div className="night-signal">
-    <header className="night-wrap night-header"><Wordmark/></header>
-    <main className="night-wrap night-landing">
-      <section className="night-copy" aria-labelledby="night-headline">
-        <p className="night-kicker">Classes 10 &amp; 11 · Hinglish voice tutor</p>
-        <h1 id="night-headline">A tutor you can <span>interrupt.</span></h1>
-        <p className="night-intro">Ask out loud. Stop the explanation the moment you get stuck. Point to the diagram and ask “Yeh kya hai?”</p>
-        <a className="night-start" href="?page=subjects">Start learning <span aria-hidden="true">→</span></a>
-      </section>
-      <picture className="night-art">
-        <source media="(max-width: 680px)" srcSet="/art/night-subjects-compact.png" width="1254" height="1254"/>
-        <img src="/art/night-subjects-wide.png" fetchPriority="high" width="2172" height="724"
-          alt="Geometry tools, an open book, a glass sphere, a globe, coins, a microchip and a paintbrush joined by a red light trail."/>
-      </picture>
-    </main>
-  </div>
-}
-
 const lessons = [
   ['eclipse', 'Solar eclipses', 'Move the Moon to cover the Sun.', 'gold'],
   ['mixtures', 'Separating mixtures', 'Predict what passes through the filter.', 'mint'],

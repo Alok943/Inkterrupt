@@ -15,7 +15,7 @@ import './home.css'
 import {FilterLab,type Guess,type Focus} from './lesson/FilterLab'
 
 import {Studio} from './studio/Studio'
-import {NightHome,SubjectBrowser} from './landing/NightSignal'
+import {SubjectBrowser} from './landing/NightSignal'
 import type {Guide} from './studio/guide'
 import {PointLesson} from './studio/PointLesson'
 import {Playground} from './studio/Playground'
@@ -317,10 +317,8 @@ const params=new URLSearchParams(location.search)
 const lesson=params.get('lesson')
 const topic=params.get('topic')
 const page=params.get('page')
-const home=!lesson&&!topic&&!page&&!params.has('theme')
 
 if(topic==='playground')document.title='Voice playground · Inkterrupt'
-if(home)document.title='Inkterrupt · Interactive learning'
 if(page==='subjects'&&!lesson&&!topic)document.title='Explore subjects · Inkterrupt'
 if(page==='course'&&!lesson&&!topic)document.title='Class 10 Maths · Inkterrupt'
 createRoot(document.getElementById('root')!).render(
@@ -331,7 +329,7 @@ createRoot(document.getElementById('root')!).render(
   !lesson&&!topic&&page==='english'?<English/>:
   !lesson&&!topic&&page==='course'?<CourseContents/>:
   !lesson&&!topic&&page==='subjects'?<SubjectBrowser grade={params.get('class')==='11'?'11':'10'}/>:
-  home?<NightHome/>:<Studio>
+  <Studio>
     {lesson==='mixtures'?<Lab open chemistry/>:
       lesson==='draw'?<DrawRide/>:
       lesson==='motion'||lesson==='guided'?<MotionLesson guided={lesson==='guided'}/>:

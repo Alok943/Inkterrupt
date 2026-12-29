@@ -13,7 +13,7 @@ const styles={
 type Theme=keyof typeof styles
 const themes=Object.keys(styles) as Theme[]
 const params=new URLSearchParams(location.search)
-const paths={home:'?page=preview',lessons:'?page=lessons',saved:'?page=saved',tutor:'?topic=open'}
+const paths={home:'./',lessons:'?page=lessons',saved:'?page=saved',tutor:'?topic=open'}
 type Page=keyof typeof paths | 'activity'
 const activities=[
   {id:'mixtures',subject:'Chemistry',title:'Separating mixtures',type:'Experiment',time:3,art:0},
@@ -28,7 +28,9 @@ function read(key:string){
   try{return localStorage.getItem('inkterrupt.'+key)}catch{return null}
 }
 
+const landing=!params.has('lesson')&&!params.has('topic')&&(!params.has('page')||params.get('page')==='preview')
 function initialTheme():Theme{
+  if(landing&&!params.has('theme'))return 'field'
   const value=params.get('theme')??read('theme')
   return themes.find(t=>t===value)??'field'
 }
@@ -160,7 +162,7 @@ export function Studio({children}:{children?:ReactNode}){
   }
   useEffect(()=>{
     if(params.has('theme'))change(theme)
-    const refresh=()=>update(themes.find(t=>t===read('theme'))??initialTheme())
+    const refresh=()=>update(landing ? (themes.find(t=>t===new URLSearchParams(location.search).get('theme'))??'field') : themes.find(t=>t===read('theme'))??initialTheme())
     window.addEventListener('pageshow',refresh)
     return ()=>window.removeEventListener('pageshow',refresh)
   },[])

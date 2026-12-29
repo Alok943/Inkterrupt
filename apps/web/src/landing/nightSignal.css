@@ -28,31 +28,13 @@
 .night-mark i { height: 7px; width: 2px; background: currentColor; border-radius: 2px; }
 .night-mark i:nth-child(2), .night-mark i:nth-child(4) { height: 13px; }
 .night-mark i:nth-child(3) { height: 19px; }
-.night-landing { display: flex; flex-direction: column; gap: 19px; padding: 18px 0 30px; }
-.night-copy { text-align: center; }
 .night-kicker { margin: 0; color: var(--night-accent); font-size: .8rem; letter-spacing: .12em; font-weight: 800; text-transform: uppercase; }
-.night-copy h1 {
-  margin: 16px 0 0; font-family: "Bahnschrift", "Arial Black", sans-serif;
-  font-size: clamp(40px, 6.8vw, 100px); font-weight: 800; line-height: .96; letter-spacing: -.065em; text-wrap: balance;
-}
-.night-intro {
-  max-width: 54ch; margin: 16px auto 0; color: var(--night-muted);
-  font-size: clamp(1.08rem, 1.6vw, 1.37rem); line-height: 1.5; text-wrap: balance;
-}
 .night-signal .night-start {
   margin-top: 20px; min-height: 54px; padding: 0 22px; border-radius: 100px;
   display: inline-flex; align-items: center; gap: 27px;
   background: var(--night-button); color: var(--night-button-ink); font-weight: 800;
 }
 .night-start:hover { background: #e0edff; }
-.night-art {
-  display: block; overflow: hidden; aspect-ratio: 3; border-radius: 20px;
-  mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent);
-}
-.night-art img {
-  display: block; width: 100%; height: 100%; object-fit: contain;
-  mask-image: linear-gradient(180deg, transparent, black 10%, black 86%, transparent);
-}
 /* The subject browser uses warm paper, ink and a single chalkboard. */
 .night-signal:has(> .night-catalog) {
   --night-page: #f7f2e5;
@@ -140,7 +122,6 @@
 .night-feedback:empty { display: none; }
 .night-feedback[data-correct="true"] { color: #1f4071; background: #e1e9f8; }
 .night-feedback[data-correct="false"] { color: #82351f; background: #f8dfc4; }
-.night-copy h1 span { color: var(--night-accent); }
 .night-start { border: 0; }
 .night-catalog-nav a { gap: 5px; }
 .night-catalog h2 { margin: 0; font-size: clamp(23px, 2.2vw, 31px); letter-spacing: -.04em; line-height: 1.15; }
@@ -199,8 +180,6 @@
   .night-header { min-height: 70px; }
   .night-wordmark { font-size: 1.37rem; }
   .night-mark { width: 31px; height: 31px; border-radius: 10px; }
-  .night-landing { gap: 10px; padding: 17px 0 18px; }
-  .night-art { aspect-ratio: 1.07; }
   .night-catalog { padding-top: 19px; }
 }
 @media (max-width: 560px) {
@@ -209,8 +188,6 @@
   .night-subject-mark { width: 40px; height: 40px; }
   .night-filters button { padding-inline: 9px; }
   .night-catalog-nav { gap: 4px 12px; }
-  .night-copy h1 { font-size: 12vw; }
-  .night-copy .night-kicker { font-size: .69rem; letter-spacing: .08em; }
   .night-catalog-nav a { font-size: .8rem; }
   .night-header { gap: 6px; }
   .night-labs > div h2 { font-size: 1.27rem; }
